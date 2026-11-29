@@ -19,20 +19,21 @@
 .dojo-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
   border-radius: var(--radius-sm);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .dojo-card:hover {
-  border-color: var(--gold-border);
-  background: #191512;
+  border-color: var(--gold);
+  background: var(--bg-subtle);
   box-shadow: var(--shadow-lift);
 }
 

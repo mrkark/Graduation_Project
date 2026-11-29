@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-02T08:37:48.073Z",
+  "timestamp": "2026-11-28T16:30:12.569Z",
   "checks": [
     {
       "name": "LazySection Component",
@@ -8,13 +8,13 @@
     },
     {
       "name": "HomePage Above-The-Fold",
-      "passed": true,
-      "details": "LazySection: true, Eager Hero LCP image: true"
+      "passed": false,
+      "details": "LazySection: true, Eager Hero LCP image: false"
     },
     {
       "name": "KataListPage 1st Screen & Pavilions",
-      "passed": true,
-      "details": "Павильоны LazySection: true, Spotlight eager: true"
+      "passed": false,
+      "details": "Павильоны LazySection: false, Spotlight eager: false"
     },
     {
       "name": "Three.js 3D Preload Optimization",
@@ -57,5 +57,5 @@
       "details": "Production bundle собран и готов к раздаче Nginx"
     }
   ],
-  "allPassed": true
+  "allPassed": false
 }

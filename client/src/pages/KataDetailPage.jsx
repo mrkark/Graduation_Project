@@ -344,7 +344,7 @@ export default function KataDetailPage() {
         )}
       </header>
 
-      {/* 2. ЦЕНТРАЛЬНАЯ 3D АРЕНА БИОМЕХАНИКИ КАТА */}
+      {/* 2. СТИЛЬ 2 ВЕРСТАК: 3D-АРЕНА + ТАКТИЧЕСКИЙ СВИТОК РАЗБОРА */}
       <section className="kata-study__stage-wrap">
         <div className="kata-study__stage-frame-header">
           <div className="kata-study__stage-badge">
@@ -353,124 +353,148 @@ export default function KataDetailPage() {
           </div>
 
           <span className="kata-study__stage-slug">
-            {kataSlug ? kataSlug.toUpperCase() : 'KATA'}
+            {kataSlug ? kataSlug.toUpperCase() : 'KATA'} · {techniqueCount} ДВИЖЕНИЙ
           </span>
         </div>
 
-        <div className="kata-study__canvas-container">
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  height: 560,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: '#060709',
-                  color: 'var(--gold, #d4a24c)',
-                }}
+        <div className="kata-workbench">
+          <div className="kata-workbench__stage">
+            <div className="kata-study__canvas-container">
+              <Suspense
+                fallback={
+                  <div
+                    style={{
+                      height: 540,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: '#0d0b09',
+                      color: 'var(--gold, #d2a84e)',
+                    }}
+                  >
+                    <ShotokanTiger size={36} color="var(--gold, #d2a84e)" />
+                    <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
+                      Инициализация 3D сцены Додзё и кинематики ката…
+                    </p>
+                  </div>
+                }
               >
-                <ShotokanTiger size={36} color="var(--gold, #d4a24c)" />
-                <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
-                  Инициализация 3D сцены Додзё и кинематики ката…
-                </p>
-              </div>
-            }
-          >
-            <KataSequencer
-              kataTitle={kata.Title}
-              steps={effectiveSteps}
-              height={560}
-              activeStepIndex={activeStepIdx}
-              onStepChange={setActiveStepIdx}
-            />
-          </Suspense>
-        </div>
-
-        {/* 3. КОМПАКТНАЯ ПАНЕЛЬ ШАГА И УПРАВЛЕНИЯ ПЕРЕМЕЩЕНИЕМ */}
-        <div className="kata-stepper">
-          <button
-            type="button"
-            className="btn btn-subtle kata-stepper__nav-btn"
-            onClick={() => setActiveStepIdx((prev) => Math.max(0, prev - 1))}
-            disabled={activeStepIdx === 0}
-          >
-            ← Пред. шаг
-          </button>
-
-          <div className="kata-stepper__info">
-            <div className="kata-stepper__step-badge">
-              {activeStep?.isYoiStart ? (
-                <span className="kata-yoi-badge">Начало формы</span>
-              ) : activeStep?.isYoiEnd ? (
-                <span className="kata-yoi-badge">Завершение формы</span>
-              ) : (
-                <span>Шаг {activeStep?.techniqueNumber || activeStep?.moveNumber || activeStepIdx} из {techniqueCount}</span>
-              )}
-              {isKiai && (
-                <div className="kata-kiai-badge">
-                  <HankoSeal text="気合" size="sm" variant="vermilion" shape="square" />
-                  <span className="kata-kiai-text">КИАЙ!</span>
-                </div>
-              )}
+                <KataSequencer
+                  kataTitle={kata.Title}
+                  steps={effectiveSteps}
+                  height={540}
+                  activeStepIndex={activeStepIdx}
+                  onStepChange={setActiveStepIdx}
+                />
+              </Suspense>
             </div>
-            <div className="kata-stepper__technique">
-              {activeStep?.Technique || activeStep?.Title || 'Стойка готовности'}
-            </div>
-            <div className="kata-stepper__stance-line">
-              <span className="kata-stance-pill">
-                <span className="kata-stance-kanji">{stanceKanjiChar}</span>
-                <span>Стойка: <strong>{activeStep?.stance || 'Дзэнкуцу-дати'}</strong></span>
-              </span>
-              <span className="kata-stance-sep">·</span>
-              <span className="kata-direction-pill">
-                <span>Ось: <strong>{activeStep?.Direction || '0° (Север)'}</strong></span>
-              </span>
-              {canEdit && (
-                <>
-                  <span className="kata-stance-sep">·</span>
-                  <Link to={`/kata/${id}/edit`} className="kata-direction-pill" style={{ color: 'var(--gold)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Нажмите для редактирования этого шага">
-                    <Edit3 size={12} /> Редактировать
-                  </Link>
-                </>
-              )}
+
+            {/* Минималистичная лента точек шагов */}
+            <div className="kata-dots-track">
+              {effectiveSteps.map((step, idx) => {
+                const stepKiai = step.Title?.includes('КИАЙ') || step.Technique?.includes('КИАЙ') || step.kiai;
+                const isActive = idx === activeStepIdx;
+                const isYoi = Boolean(step.isYoi || step.isYoiStart || step.isYoiEnd);
+                let dotLabel = `${idx + 1}`;
+                if (step.isYoiStart) dotLabel = 'Нач';
+                else if (step.isYoiEnd) dotLabel = 'Кон';
+                else if (step.techniqueNumber !== undefined) dotLabel = `${step.techniqueNumber}`;
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`kata-dot-btn ${isActive ? 'active' : ''} ${stepKiai ? 'kiai' : ''} ${isYoi ? 'yoi' : ''}`}
+                    onClick={() => setActiveStepIdx(idx)}
+                    title={step.Title || step.Technique}
+                  >
+                    {dotLabel}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary kata-stepper__nav-btn"
-            onClick={() => setActiveStepIdx((prev) => Math.min(stepsCount - 1, prev + 1))}
-            disabled={activeStepIdx === stepsCount - 1}
-          >
-            {activeStepIdx === stepsCount - 1 ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Завершено <Check size={14} /></span> : 'След. шаг →'}
-          </button>
-        </div>
+          {/* ПРАВЫЙ СВИТОК ВАСИ: РАСШИФРОВКА АКТИВНОГО ШАГА И ЛЕДЖЕР ДВИЖЕНИЙ */}
+          <aside className="kata-rail">
+            <div className="kata-rail__head">
+              <div>
+                <div className="kata-rail__eyebrow">
+                  {activeStep?.isYoiStart
+                    ? 'Начало формы · Йой'
+                    : activeStep?.isYoiEnd
+                    ? 'Завершение формы · Ямэ'
+                    : `Узел ${String(activeStep?.techniqueNumber || activeStepIdx).padStart(2, '0')} из ${techniqueCount}`}
+                </div>
+                <h2 className="kata-rail__title">Расшифровка движения</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {isKiai && (
+                  <span className="kata-rail__kiai">КИАЙ!</span>
+                )}
+                <HankoSeal text="型" size="sm" variant="vermilion" shape="square" />
+              </div>
+            </div>
 
-        {/* Минималистичная лента точек шагов */}
-        <div className="kata-dots-track">
-          {effectiveSteps.map((step, idx) => {
-            const stepKiai = step.Title?.includes('КИАЙ') || step.Technique?.includes('КИАЙ') || step.kiai;
-            const isActive = idx === activeStepIdx;
-            const isYoi = Boolean(step.isYoi || step.isYoiStart || step.isYoiEnd);
-            let dotLabel = `${idx + 1}`;
-            if (step.isYoiStart) dotLabel = 'Нач';
-            else if (step.isYoiEnd) dotLabel = 'Кон';
-            else if (step.techniqueNumber !== undefined) dotLabel = `${step.techniqueNumber}`;
+            <div className="kata-rail__tech-card">
+              <div className="kata-rail__tech-name">
+                {activeStep?.Technique || activeStep?.Title || 'Стойка готовности'}
+              </div>
+              <div className="kata-rail__specs">
+                <div className="kata-rail__spec">
+                  <span className="kata-rail__spec-lbl">Стойка ({stanceKanjiChar})</span>
+                  <span className="kata-rail__spec-val">{activeStep?.stance || 'Дзэнкуцу-дати'}</span>
+                </div>
+                <div className="kata-rail__spec">
+                  <span className="kata-rail__spec-lbl">Ось эмбусэна</span>
+                  <span className="kata-rail__spec-val">{activeStep?.Direction || '0° (Север)'}</span>
+                </div>
+              </div>
+              {activeStep?.Description && (
+                <p className="kata-rail__note">{activeStep.Description}</p>
+              )}
+            </div>
 
-            return (
+            <div className="kata-rail__nav">
               <button
-                key={idx}
                 type="button"
-                className={`kata-dot-btn ${isActive ? 'active' : ''} ${stepKiai ? 'kiai' : ''} ${isYoi ? 'yoi' : ''}`}
-                onClick={() => setActiveStepIdx(idx)}
-                title={step.Title || step.Technique}
+                className="kata-rail__nav-btn"
+                onClick={() => setActiveStepIdx((prev) => Math.max(0, prev - 1))}
+                disabled={activeStepIdx === 0}
               >
-                {dotLabel}
+                ← Пред. шаг
               </button>
-            );
-          })}
+              <button
+                type="button"
+                className="kata-rail__nav-btn kata-rail__nav-btn--primary"
+                onClick={() => setActiveStepIdx((prev) => Math.min(stepsCount - 1, prev + 1))}
+                disabled={activeStepIdx === stepsCount - 1}
+              >
+                {activeStepIdx === stepsCount - 1 ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Финал <Check size={13} /></span> : 'След. шаг →'}
+              </button>
+            </div>
+
+            <div className="kata-rail__list" role="listbox" aria-label="Пошаговый реестр ката">
+              {effectiveSteps.map((step, idx) => {
+                const isActive = idx === activeStepIdx;
+                const stepKiai = step.Title?.includes('КИАЙ') || step.Technique?.includes('КИАЙ') || step.kiai;
+                const num = step.isYoiStart ? 'НАЧ' : step.isYoiEnd ? 'КОН' : String(step.techniqueNumber || idx).padStart(2, '0');
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`kata-rail__step-btn ${isActive ? 'active' : ''}`}
+                    onClick={() => setActiveStepIdx(idx)}
+                  >
+                    <span className="kata-rail__step-num">{num}</span>
+                    <span className="kata-rail__step-label">{step.Technique || step.Title}</span>
+                    {stepKiai && <span className="kata-rail__step-kiai">気</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
         </div>
       </section>
 

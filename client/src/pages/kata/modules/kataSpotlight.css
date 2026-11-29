@@ -1,114 +1,70 @@
-/* --- 5. СПОТЛАЙТ КАТА (ФОКУС ФОРМЫ) --- */
+/* =========================================================
+   АТЛАС КАТА СТИЛЬ 2 — СПОТЛАЙТ ВЫБРАННОЙ КАТА (ЛЕВАЯ КОЛОНКА)
+   ========================================================= */
 .atlas-spotlight {
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  background: #171310;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent-red);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-lift);
-  transition: all 0.25s ease;
-  position: relative;
-}
-
-@media (max-width: 900px) {
-  .atlas-spotlight {
-    grid-template-columns: 1fr;
-  }
-}
-
-.atlas-spotlight__body {
-  padding: 2.5rem;
+  position: sticky;
+  top: 88px;
+  background: var(--bg-surface);
+  border: 1px solid var(--wood-highlight);
+  border-top: 2px solid var(--gold);
+  border-radius: 2px;
+  padding: 1.35rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 1rem;
+}
+
+@media (max-width: 1020px) {
+  .atlas-spotlight {
+    position: static;
+  }
 }
 
 .atlas-spotlight__eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 1rem;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.atlas-spotlight__eyebrow-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
 .atlas-spotlight__badge-kanji {
-  font-family: var(--font-kanji);
-  font-size: 1.15rem;
-  color: var(--gold);
-  letter-spacing: 0.08em;
+  font-family: var(--font-jp);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
 }
 
 .atlas-spotlight__title {
-  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  margin: 0.25rem 0 0;
   font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.4vw, 2.05rem);
   font-weight: 600;
-  line-height: 1.15;
-  margin: 0 0 0.9rem;
+  line-height: 1.12;
   color: var(--text-primary);
 }
 
-.atlas-spotlight__desc {
-  font-size: 1.02rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-  margin-bottom: 1.6rem;
-  max-width: 580px;
-}
-
-.atlas-spotlight__stats {
-  display: flex;
-  gap: 2.2rem;
-  padding: 1.15rem 0;
-  margin-bottom: 1.6rem;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.atlas-spotlight__stat-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.atlas-spotlight__stat-val {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: var(--gold-bright);
-}
-
-.atlas-spotlight__stat-lbl {
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.atlas-spotlight__subtitle-meta {
+  font-size: 0.8rem;
   color: var(--text-muted);
-}
-
-.atlas-spotlight__actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+  margin-top: 0.2rem;
 }
 
 .atlas-spotlight__visual {
   position: relative;
-  background: #0d0b09;
-  min-height: 320px;
   aspect-ratio: 16 / 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  background: var(--bg-void);
+  border: 1px solid var(--wood-highlight);
+  border-radius: 2px;
   overflow: hidden;
-  border-left: 1px solid var(--border);
-}
-
-@media (max-width: 900px) {
-  .atlas-spotlight__visual {
-    border-left: none;
-    border-top: 1px solid var(--border);
-    min-height: 240px;
-  }
 }
 
 .atlas-spotlight__img {
@@ -118,13 +74,92 @@
   display: block;
 }
 
-.atlas-spotlight__watermark {
+.atlas-spotlight__visual-caption {
   position: absolute;
-  bottom: 12px;
-  right: 16px;
-  font-family: var(--font-kanji);
-  font-size: 4rem;
-  color: rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-  line-height: 1;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  background: rgba(13, 11, 9, 0.9);
+  border: 1px solid var(--wood-highlight);
+  padding: 0.28rem 0.65rem;
+  font-size: 0.72rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.atlas-spotlight__fav-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 2px;
+  background: rgba(13, 11, 9, 0.84);
+  border: 1px solid var(--wood-highlight);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.atlas-spotlight__fav-btn:hover,
+.atlas-spotlight__fav-btn.active {
+  border-color: var(--gold);
+  background: rgba(21, 17, 13, 0.96);
+}
+
+.atlas-spotlight__desc {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.atlas-spotlight__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  padding: 0.75rem;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+}
+
+.atlas-spotlight__stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.atlas-spotlight__stat-val {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.atlas-spotlight__stat-lbl {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.atlas-spotlight__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.atlas-spotlight__launch {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.atlas-spotlight__secondary {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }

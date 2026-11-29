@@ -5,8 +5,8 @@
   "adminUsersTableUsecases": true,
   "adminLogsFiltersWorking": true,
   "adminBackupsWorking": true,
-  "moderatorPanelClean": true,
-  "moderatorRestrictedMenu": true,
-  "moderatorBunkaiTabs": true,
-  "moderatorCommentsList": true
+  "moderatorPanelClean": false,
+  "moderatorRestrictedMenu": false,
+  "moderatorBunkaiTabs": false,
+  "moderatorCommentsList": false
 }

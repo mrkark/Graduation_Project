@@ -33,16 +33,32 @@ export function HankoSeal({
 }
 
 /**
- * ShotokanTiger — Символ боевого духа Шотокан (открытый источник: Lucide Icons)
+ * ShotokanTiger — Традиционный круглый герб-камон школы Шотокан (虎)
  */
 export function ShotokanTiger({ size = 32, color = 'currentColor', className = '' }) {
   return (
-    <Swords
-      size={size}
-      color={color}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      fill="none"
       className={`shotokan-tiger-svg ${className}`}
       aria-hidden="true"
-    />
+    >
+      <circle cx="20" cy="20" r="18" stroke={color} strokeWidth="1.6" />
+      <circle cx="20" cy="20" r="14.5" stroke={color} strokeWidth="0.7" strokeOpacity="0.45" />
+      <text
+        x="20"
+        y="26"
+        textAnchor="middle"
+        fill={color}
+        fontSize="17"
+        fontWeight="700"
+        fontFamily="var(--font-kanji, serif)"
+      >
+        虎
+      </text>
+    </svg>
   );
 }
 

@@ -1,127 +1,127 @@
 /* =========================================================
-   VARIABLES.CSS — Эстетика традиционного японского додзё
-   Сочетание средневековой японской архитектуры (хиноки, кедр),
-   состаренной бумаги свитков васи, глубокой туши Суми,
-   киновари резных печатей ханко и благородной состаренной латуни.
+   VARIABLES.CSS — Стиль 2 «Будо-дзё» (Хонбу Додзё)
+   Чёрный лак Уруси, кипарис Хиноки, решётка Сёдзи,
+   позолота Кинцуги и киноварные печати Ханко.
    ========================================================= */
 
 :root {
-  /* --- Поверхности средневекового Додзё (Тёмное дерево, кедр, татами) --- */
-  --bg-canvas: #0c0a09;           /* Тёмный глубокий фон зала додзё */
-  --bg-surface: #151310;          /* Морёное тёмное дерево (хиноки) панелей */
-  --bg-subtle: #1c1814;           /* Вторичный деревянный тон */
-  --bg-hover: #26211c;            /* Наведение на деревянный элемент */
-  --bg-panel: #151310;
-  --bg-panel-light: #1c1814;
-  --bg-panel-elevated: #241f1a;
-  --bg-surface-translucent: rgba(12, 10, 9, 0.94);
+  /* --- Поверхности: Лак Уруси и тёплое дерево Хиноки --- */
+  --bg-canvas: #0d0b09;           /* Чёрный лак Уруси */
+  --bg-surface: #15110d;          /* Тёмный кипарис Хиноки */
+  --bg-subtle: #1b1610;           /* Приподнятая панель Хиноки */
+  --bg-hover: #241c14;            /* Подсветка деревянной секции */
+  --bg-panel: #15110d;
+  --bg-panel-light: #1d1711;
+  --bg-panel-elevated: #251d15;
+  --bg-surface-translucent: rgba(13, 11, 9, 0.94);
 
-  /* --- Материалы традиционного японского интерьера --- */
-  --wood-dark: #120e0c;
-  --wood-medium: #1f1915;
-  --wood-border: #352b22;
-  --wood-grain: #3d3126;
-  --wood-highlight: #4a3b2f;
-  --wood-frame: #2c231c;
-  --wood-lacquer: #1c130d;
+  /* --- Архитектурные материалы Додзё --- */
+  --wood-dark: #110d0a;
+  --wood-medium: #1d1711;
+  --wood-border: #3a2c1e;         /* Кедровый стык */
+  --wood-grain: #493827;
+  --wood-highlight: #5a442e;      /* Высветленный кедровый брус */
+  --wood-frame: #2e2318;
+  --wood-lacquer: #14100c;
+  --timber-medium: #3a2c1e;
 
   /* Татами (плетёные соломенные маты и окантовка хэри) */
-  --tatami-base: #1b1914;
-  --tatami-straw: #383226;
-  --tatami-border: #4a3e2f;
-  --tatami-accent: #96896f;
-  --tatami-heriborder: #2b261e;
+  --tatami-base: #191611;
+  --tatami-straw: #362f23;
+  --tatami-border: #4a3d2b;
+  --tatami-accent: #9b8c6e;
+  --tatami-heriborder: #282219;
 
-  /* Рисовая бумага Васи и старинный пергамент свитка (鳥の子色 / 生漉紙) */
-  --paper-washi: #f4eee2;         /* Натуральная небелистая бумага козо */
-  --paper-washi-dim: #e6ddce;
-  --paper-parchment: #ede4d3;
+  /* Рисовая бумага Васи (для вкладок Менкё и акцентов) */
+  --paper-washi: #f1e9dc;
+  --paper-washi-dim: #e3d7c3;
+  --paper-parchment: #ece2d0;
   --paper-aged: #dfd4c0;
-  --paper-dark: #221d18;          /* Тёмная текстура бумаги для карточек */
-  --paper-card-bg: #181512;
-  --paper-card-border: #382e25;
+  --paper-dark: #201a14;
+  --paper-card-bg: #15110d;
+  --paper-card-border: #3a2c1e;
 
-  /* Сёдзи (Бумажные раздвижные перегородки и решетка кумико) */
-  --shoji-frame: #36291f;
-  --shoji-grid: rgba(191, 161, 95, 0.18);
-  --shoji-paper: rgba(244, 238, 226, 0.04);
-  --shoji-paper-glow: rgba(244, 238, 226, 0.08);
+  /* Решётка Сёдзи и Кумико */
+  --shoji-frame: #3a2c1e;
+  --shoji-grid: rgba(210, 168, 78, 0.12);
+  --shoji-paper: rgba(245, 236, 218, 0.045);
+  --shoji-paper-glow: rgba(245, 236, 218, 0.08);
 
-  /* --- Типографика (Хлопок доги, состаренная бумага свитков) --- */
-  --text-primary: #f6f3ec;        /* Натуральный небелёный хлопок традиционного кимоно */
-  --text-secondary: #cec7b9;      /* Тёплый серебристый тон бумаги васи */
-  --text-muted: #91897c;          /* Приглушённая патина дерева */
-  --text-faint: #564f44;          /* Глубокий пепельный штрих */
+  /* --- Типографика (Небелёный хлопок доги) --- */
+  --text-primary: #f4efe6;
+  --text-secondary: #c9bfb0;
+  --text-muted: #8b8071;
+  --text-faint: #574e42;
   --text-main: var(--text-primary);
   --paper: var(--bg-canvas);
   --washi: var(--text-primary);
   --washi-dim: var(--text-secondary);
   --washi-muted: var(--text-muted);
 
-  /* --- Традиционная киноварная печать (Ханко / 印鑑 / 朱色) --- */
-  --accent-red: #ba1d1d;          /* Благородный тёмно-красный оттиск печати */
-  --accent-red-hover: #d32f2f;
-  --accent-red-subtle: rgba(186, 29, 29, 0.16);
-  --accent-red-border: rgba(186, 29, 29, 0.42);
+  /* --- Киноварная печать Ханко (Шу-иро / 朱色) --- */
+  --accent-red: #bc2a22;
+  --accent-red-hover: #d4372e;
+  --accent-red-subtle: rgba(188, 42, 34, 0.16);
+  --accent-red-border: rgba(188, 42, 34, 0.45);
   --crimson: var(--accent-red);
-  --crimson-bright: #d93838;
-  --crimson-glow: rgba(186, 29, 29, 0.28);
+  --crimson-bright: #d94138;
+  --crimson-glow: rgba(188, 42, 34, 0.3);
   --red: var(--accent-red);
-  --red-light: #d32f2f;
-  --red-seal: #ba1d1d;
-  --hanko-bg: #a81c1c;
-  --hanko-border: #dc2626;
+  --red-light: #d4372e;
+  --red-seal: #bc2a22;
+  --hanko-bg: #bc2a22;
+  --hanko-border: #d94138;
 
-  /* --- Благородная состаренная латунь и старая бронза (金具 / 古銅) --- */
-  --vector-line: #3d3429;         /* Тонкая линия разметки пола додзё */
-  --vector-active: #ba1d1d;       /* Активная ось атаки */
-  --gold: #c29f55;                /* Состаренная латунь */
-  --gold-soft: #d4b778;
-  --gold-bright: #e4ce95;
-  --gold-dark: #8a6c2f;
-  --gold-border: #52432e;
-  --gold-glow: rgba(194, 159, 85, 0.25);
-  --gold-subtle: rgba(194, 159, 85, 0.1);
+  /* --- Позолота Кинцуги и состаренная латунь (金継ぎ) --- */
+  --vector-line: #3a2c1e;
+  --vector-active: #bc2a22;
+  --gold: #d2a84e;
+  --gold-soft: #e0be72;
+  --gold-bright: #eccf8c;
+  --gold-dark: #9d7d3a;
+  --gold-border: #5a442e;
+  --gold-glow: rgba(210, 168, 78, 0.25);
+  --gold-subtle: rgba(210, 168, 78, 0.1);
 
-  /* --- Архитектурные деревянные разделители и стыки --- */
-  --border: #2e261f;              /* Стык деревянных брусьев */
-  --border-subtle: #231c16;       /* Внутренняя лёгкая линия */
-  --border-faint: #1a1511;
-  --border-focus: #c29f55;        /* Латунный фокус элементов ввода */
-  --border-highlight: #46392c;
+  /* --- Архитектурные границы и фокусы --- */
+  --border: #3a2c1e;
+  --border-subtle: #251d14;
+  --border-faint: #19140e;
+  --border-focus: #d2a84e;
+  --border-highlight: #5a442e;
 
   /* --- Пояса Шотокан (Оби / 帯) --- */
-  --belt-white: #eae6dd;
-  --belt-yellow: #d8a51d;
+  --belt-white: #f4efe6;
+  --belt-yellow: #d6a222;
   --belt-orange: #dd6e1c;
-  --belt-green: #2c8c4a;
-  --belt-blue: #2e74bf;
-  --belt-brown: #8a5322;
-  --belt-black: #f6f3ec;
+  --belt-green: #2e7d4b;
+  --belt-blue: #27619a;
+  --belt-brown: #804c24;
+  --belt-black: #14100c;
 
   /* --- Статусы --- */
-  --danger: #c93434;
-  --success: #318a5d;
-  --warning: #c75b24;
+  --danger: #d4372e;
+  --success: #4a8f63;
+  --warning: #d2a84e;
 
-  /* --- Шрифты --- */
+  /* --- Шрифты (Cormorant Garamond для кириллицы + Noto Serif JP + Inter) --- */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Cinzel', 'Shippori Mincho', 'Playfair Display', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
   --font-display: var(--font-serif);
-  --font-kanji: 'Shippori Mincho', 'Noto Serif JP', serif;
-  --font-brush: 'Yuji Boku', 'Shippori Mincho', serif;
+  --font-kanji: 'Noto Serif JP', 'Shippori Mincho', serif;
+  --font-brush: 'Yuji Boku', 'Noto Serif JP', serif;
   --font-body: var(--font-sans);
 
-  /* --- Архитектурные пропорции и глубокие тени додзё --- */
+  /* --- Строгие плотницкие пропорции Додзё --- */
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
   --radius-pill: 9999px;
-  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 4px 22px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-lift: 0 8px 32px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-dojo: 0 16px 50px rgba(0, 0, 0, 0.85);
+  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.72);
+  --shadow-dojo: 0 18px 50px rgba(0, 0, 0, 0.85);
 
   /* --- Z-индексы --- */
   --z-header: 1000;

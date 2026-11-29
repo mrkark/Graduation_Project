@@ -1,7 +1,8 @@
 import {
   Trophy, Swords, MapPin, Target, Shield, AlertTriangle,
   Ruler, Compass, CheckCircle2, RotateCcw, Play, Pause,
-  ChevronLeft, ChevronRight, Zap, Eye, Footprints, Sliders, ListOrdered
+  ChevronLeft, ChevronRight, Zap, Eye, Footprints, Sliders, ListOrdered,
+  Maximize2, Minimize2
 } from 'lucide-react';
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
@@ -859,20 +860,77 @@ export default function BunkaiMultiAvatarPlayer({
     return { label: 'То-ма (遠間)', desc: 'Дальняя дистанция маневрирования и поклона', color: '#cbd5e1' };
   }, [placement.finalDist]);
 
+  const stageRootRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    const next = !isFullscreen;
+    setIsFullscreen(next);
+    if (next) {
+      stageRootRef.current?.requestFullscreen?.().catch(() => {});
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    function handleFsChange() {
+      if (!document.fullscreenElement) {
+        setIsFullscreen((prev) => (prev ? false : prev));
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+    }
+    document.addEventListener('fullscreenchange', handleFsChange);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isFullscreen]);
+
   return (
     <div
-      style={{
+      ref={stageRootRef}
+      style={isFullscreen ? {
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#0d0b09',
+        borderRadius: 0,
+        overflow: 'hidden',
+        border: '1px solid #3a2c1e',
+      } : {
         position: 'relative',
         width: '100%',
-        background: '#0a0a0c',
-        borderRadius: 12,
+        background: '#0d0b09',
+        borderRadius: 2,
         overflow: 'hidden',
-        border: '1.5px solid var(--color-border)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+        border: '1px solid #3a2c1e',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.65)',
       }}
     >
       {/* 3D Canvas арены Бункая */}
-      <div style={{ width: '100%', height, position: 'relative' }}>
+      <div style={isFullscreen ? { width: '100%', flex: 1, minHeight: 0, position: 'relative' } : { width: '100%', height, position: 'relative' }}>
         <Canvas
           shadows
           camera={INITIAL_CAMERA_CONFIG}
@@ -1048,29 +1106,83 @@ export default function BunkaiMultiAvatarPlayer({
           />
         </Canvas>
 
-        {/* Компактный бейдж текущего шага */}
+        {/* Верхняя планка сцены: шаг слева + камера и полноэкранный режим справа */}
         <div
           style={{
             position: 'absolute',
             top: 12,
             left: 12,
+            right: 12,
             zIndex: 10,
-            background: 'rgba(10, 10, 14, 0.78)',
-            backdropFilter: 'blur(6px)',
-            border: '1px solid rgba(212, 162, 76, 0.35)',
-            borderRadius: 6,
-            padding: '5px 10px',
-            color: '#f8fafc',
-            fontSize: '0.78rem',
-            fontWeight: 600,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 8,
             pointerEvents: 'none',
-            maxWidth: 'calc(100% - 24px)',
           }}
         >
-          <span style={{ color: 'var(--gold, #d4a24c)', marginRight: 6 }}>
-            Шаг {currentStepIdx + 1}/{chainedEpisodes.length}
-          </span>
-          <span>{currentEpisode.title?.replace(/^Шаг\s*\d+:\s*/i, '') || ''}</span>
+          <div
+            style={{
+              background: 'rgba(13, 11, 9, 0.88)',
+              backdropFilter: 'blur(6px)',
+              border: '1px solid #3a2c1e',
+              borderRadius: 2,
+              padding: '6px 12px',
+              color: '#efe6d5',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              pointerEvents: 'auto',
+              maxWidth: '68%',
+            }}
+          >
+            <span style={{ color: '#d2a84e', marginRight: 6 }}>
+              Шаг {currentStepIdx + 1}/{chainedEpisodes.length}
+            </span>
+            <span>{currentEpisode.title?.replace(/^Шаг\s*\d+:\s*/i, '') || ''}</span>
+          </div>
+
+          <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto' }}>
+            <button
+              type="button"
+              onClick={resetCamera}
+              style={{
+                background: 'rgba(13, 11, 9, 0.9)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid #3a2c1e',
+                borderRadius: 2,
+                padding: '6px 10px',
+                color: '#efe6d5',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+              title="Сбросить ракурс камеры"
+            >
+              Сброс камеры
+            </button>
+            <button
+              type="button"
+              data-testid="bunkai-fullscreen-toggle"
+              onClick={toggleFullscreen}
+              style={{
+                background: isFullscreen ? '#bc2a22' : 'rgba(21, 17, 13, 0.94)',
+                backdropFilter: 'blur(8px)',
+                border: isFullscreen ? '1px solid #e03e36' : '1px solid #d2a84e',
+                borderRadius: 2,
+                padding: '6px 11px',
+                color: isFullscreen ? '#ffffff' : '#d2a84e',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+              title={isFullscreen ? 'Свернуть (Esc)' : 'Открыть демонстрацию во весь экран'}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                {isFullscreen ? 'Свернуть' : 'Во весь экран'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Баннер обнаруженных отсутствующих клипов */}
@@ -1098,26 +1210,48 @@ export default function BunkaiMultiAvatarPlayer({
       </div>
 
       {/* Панель управления воспроизведением */}
-      <div style={{ background: 'var(--color-surface)', padding: '10px 14px', borderTop: '1px solid var(--color-border)', overflowX: 'hidden' }}>
+      <div style={{ background: '#15110d', padding: '10px 14px', borderTop: '1px solid #3a2c1e', overflowX: 'hidden' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
           {/* Переключение шагов */}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <button
-              className="btn"
+              type="button"
+              className="btn btn-subtle"
               disabled={currentStepIdx === 0}
               onClick={handlePrevStep}
-              style={{ padding: '6px 10px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              style={{
+                padding: '6px 10px',
+                fontSize: '0.82rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: '#0d0b09',
+                border: '1px solid #3a2c1e',
+                color: '#efe6d5',
+                opacity: currentStepIdx === 0 ? 0.45 : 1,
+              }}
             >
               <ChevronLeft size={14} /> Предыдущий
             </button>
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-gold)', minWidth: 56, textAlign: 'center' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#d2a84e', minWidth: 56, textAlign: 'center' }}>
               {currentStepIdx + 1} / {chainedEpisodes.length}
             </span>
             <button
-              className="btn"
+              type="button"
+              className="btn btn-subtle"
               disabled={currentStepIdx === chainedEpisodes.length - 1}
               onClick={handleNextStep}
-              style={{ padding: '6px 10px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              style={{
+                padding: '6px 10px',
+                fontSize: '0.82rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: '#0d0b09',
+                border: '1px solid #3a2c1e',
+                color: '#efe6d5',
+                opacity: currentStepIdx === chainedEpisodes.length - 1 ? 0.45 : 1,
+              }}
             >
               Следующий <ChevronRight size={14} />
             </button>
@@ -1126,16 +1260,14 @@ export default function BunkaiMultiAvatarPlayer({
           {/* Основные кнопки плеера */}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <button
-              className="btn"
+              type="button"
+              className="btn btn-primary"
               style={{
                 minWidth: 130,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '5px',
-                background: '#f8fafc',
-                color: '#0f172a',
-                border: '1px solid #ffffff',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 cursor: 'pointer',
@@ -1149,7 +1281,7 @@ export default function BunkaiMultiAvatarPlayer({
               )}
             </button>
             {/* Режимы демонстрации: Пошагово / Цельно (Весь бункай) */}
-            <div style={{ display: 'flex', gap: 4, background: 'rgba(0,0,0,0.3)', padding: 3, borderRadius: 6 }}>
+            <div style={{ display: 'flex', gap: 4, background: '#0d0b09', border: '1px solid #3a2c1e', padding: 3, borderRadius: 2 }}>
               <button
                 type="button"
                 className="btn"
@@ -1164,9 +1296,10 @@ export default function BunkaiMultiAvatarPlayer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  border: !autoAdvance ? '1px solid var(--gold, #c29f55)' : '1px solid transparent',
-                  background: !autoAdvance ? 'rgba(194, 159, 85, 0.2)' : 'transparent',
-                  color: !autoAdvance ? 'var(--gold-soft, #d4b778)' : '#a0a0a0',
+                  borderRadius: 2,
+                  border: !autoAdvance ? '1px solid #d2a84e' : '1px solid transparent',
+                  background: !autoAdvance ? 'rgba(210, 168, 78, 0.18)' : 'transparent',
+                  color: !autoAdvance ? '#d2a84e' : '#a8a29e',
                   fontWeight: !autoAdvance ? 700 : 500,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1184,9 +1317,10 @@ export default function BunkaiMultiAvatarPlayer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  border: autoAdvance ? '1px solid #68d391' : '1px solid transparent',
-                  background: autoAdvance ? 'rgba(104, 211, 145, 0.2)' : 'transparent',
-                  color: autoAdvance ? '#68d391' : '#a0a0a0',
+                  borderRadius: 2,
+                  border: autoAdvance ? '1px solid #bc2a22' : '1px solid transparent',
+                  background: autoAdvance ? 'rgba(188, 42, 34, 0.22)' : 'transparent',
+                  color: autoAdvance ? '#fca5a5' : '#a8a29e',
                   fontWeight: autoAdvance ? 700 : 500,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1199,10 +1333,18 @@ export default function BunkaiMultiAvatarPlayer({
               </button>
             </div>
             <button
-              className="btn"
+              type="button"
+              className="btn btn-subtle"
               onClick={handleReplayStep}
               title="Повторить текущий шаг"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: '#0d0b09',
+                border: '1px solid #3a2c1e',
+                color: '#efe6d5',
+              }}
             >
               <RotateCcw size={13} /> Повтор
             </button>
@@ -1265,7 +1407,12 @@ export default function BunkaiMultiAvatarPlayer({
                 </button>
               </>
             )}
-            <button className="btn btn-subtle" onClick={resetCamera} style={{ border: '1px solid #475569', color: '#f8fafc' }}>
+            <button
+              type="button"
+              className="btn btn-subtle"
+              onClick={resetCamera}
+              style={{ background: '#0d0b09', border: '1px solid #3a2c1e', color: '#efe6d5' }}
+            >
               Сброс камеры
             </button>
           </div>
@@ -1282,12 +1429,12 @@ export default function BunkaiMultiAvatarPlayer({
                     padding: '5px 9px',
                     fontSize: '0.78rem',
                     fontWeight: 700,
-                    borderRadius: 6,
+                    borderRadius: 2,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
-                    border: isActive ? '1px solid #ffffff' : '1px solid rgba(255, 255, 255, 0.2)',
-                    background: isActive ? '#f8fafc' : 'rgba(255, 255, 255, 0.08)',
-                    color: isActive ? '#0f172a' : '#f1f5f9',
+                    border: isActive ? '1px solid #d2a84e' : '1px solid #3a2c1e',
+                    background: isActive ? '#d2a84e' : '#0d0b09',
+                    color: isActive ? '#0d0b09' : '#efe6d5',
                   }}
                   onClick={() => setSpeed(s)}
                 >

@@ -16,41 +16,40 @@
   padding-bottom: 4rem;
 }
 
-/* --- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (72px) --- */
+/* --- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (72px · Стиль 2 Будо-дзё) --- */
 .navbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
   z-index: var(--z-header, 1000);
   height: 72px;
-  background: rgba(18, 15, 12, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(24, 19, 14, 0.97) 0%, rgba(15, 12, 9, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--wood-highlight);
   display: flex;
   align-items: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
 }
 
-/* Верхняя тонкая золотая кромка (Камидза) */
+/* Верхняя тонкая золотая кромка Кинцуги (Камидза) */
 .navbar__top-trim {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--gold-border) 20%, var(--gold) 50%, var(--gold-border) 80%, transparent 100%);
-  opacity: 0.8;
+  background: linear-gradient(90deg, transparent 0%, var(--wood-border) 18%, var(--gold) 50%, var(--wood-border) 82%, transparent 100%);
+  opacity: 0.9;
 }
 
-/* Нижний тонкий японский орнамент Кумико */
+/* Нижний тонкий орнамент Кумико */
 .navbar__bottom-border {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(194, 159, 85, 0.25) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(210, 168, 78, 0.28) 50%, transparent 100%);
   pointer-events: none;
 }
 
@@ -156,8 +155,10 @@
   text-decoration: none;
   padding: 0.5rem 0.2rem;
   position: relative;
-  transition: all 0.18s ease;
-  letter-spacing: 0.02em;
+  transition: color 0.18s ease;
+  letter-spacing: 0.015em;
+  background: transparent;
+  border: none;
 }
 
 /* Скрытие страницы Мокап 3D на планшетах и сенсорных экранах */
@@ -181,7 +182,7 @@
 }
 
 .navbar__link:hover {
-  color: var(--text-primary);
+  color: var(--gold-bright);
 }
 
 .navbar__link:hover .navbar__link-kanji {
@@ -204,7 +205,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--accent-red) 50%, transparent 100%);
+  background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold) 100%);
   border-radius: 1px;
 }
 

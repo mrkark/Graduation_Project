@@ -89,7 +89,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[2.08, 0.04, 0]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.85)',
+              background: 'rgba(13, 11, 9, 0.9)',
               color: '#fca5a5',
               border: '1px solid #ef4444',
               padding: '1px 5px',
@@ -119,7 +119,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[0, 1.86, 0]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.85)',
+              background: 'rgba(13, 11, 9, 0.9)',
               color: '#86efac',
               border: '1px solid #22c55e',
               padding: '1px 5px',
@@ -153,7 +153,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[0, 0.04, 2.68]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.85)',
+              background: 'rgba(13, 11, 9, 0.9)',
               color: '#93c5fd',
               border: '1px solid #3b82f6',
               padding: '1px 5px',
@@ -188,7 +188,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[0.42, 0.04, -0.22]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.88)',
+              background: 'rgba(13, 11, 9, 0.92)',
               color: '#fde68a',
               border: '1px solid #f59e0b',
               padding: '1px 6px',
@@ -219,7 +219,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[0, 0.04, 0.74]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.85)',
+              background: 'rgba(13, 11, 9, 0.9)',
               color: '#93c5fd',
               border: '1px solid #3b82f6',
               padding: '1px 5px',
@@ -249,7 +249,7 @@ function BunkaiCoordinateSystem3D({
         <Html position={[0, 0.04, 0.74]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(15, 23, 42, 0.85)',
+              background: 'rgba(13, 11, 9, 0.9)',
               color: '#e9d5ff',
               border: '1px solid #c084fc',
               padding: '1px 5px',
@@ -502,7 +502,7 @@ export default function BunkaiVisualAids({
           <Html position={[attackPoints[1].x, 0.95, attackPoints[1].z]} center distanceFactor={9} zIndexRange={[10, 0]}>
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.85)',
+                background: 'rgba(13, 11, 9, 0.9)',
                 color: '#38bdf8',
                 border: '1px solid #0284c7',
                 padding: '1px 6px',

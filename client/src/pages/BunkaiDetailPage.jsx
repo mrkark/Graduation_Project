@@ -208,7 +208,7 @@ export default function BunkaiDetailPage() {
         )}
       </header>
 
-      {/* 2. БОЛЬШАЯ 3D АРЕНА БОЕВОГО СПАРРИНГА ТОРИ И УКЭ */}
+      {/* 2. СТИЛЬ 2 ВЕРСТАК: 3D-АРЕНА ТОРИ И УКЭ + СВИТОК РАСШИФРОВКИ */}
       <section className="bunkai-detail__arena-wrap">
         <div className="bunkai-detail__arena-header">
           <div className="bunkai-detail__arena-badge">
@@ -218,44 +218,134 @@ export default function BunkaiDetailPage() {
 
           <div className="bunkai-detail__arena-roles">
             <span className="bunkai-role-tag bunkai-role-tag--uke">
-              <span className="bunkai-role-kanji">受</span> Укэ
+              <span className="bunkai-role-kanji">受</span> Укэ (Белое доги)
             </span>
             <span className="bunkai-unit__role-arrow">⇄</span>
             <span className="bunkai-role-tag bunkai-role-tag--tori">
-              <span className="bunkai-role-kanji">取</span> Тори
+              <span className="bunkai-role-kanji">取</span> Тори (Синее доги)
             </span>
           </div>
         </div>
 
-        <Suspense
-          fallback={
-            <div
-              style={{
-                height: 540,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#060709',
-                color: 'var(--gold, #d4a24c)',
-              }}
+        <div className="bunkai-workbench-detail">
+          <div className="bunkai-workbench-detail__stage">
+            <Suspense
+              fallback={
+                <div
+                  style={{
+                    height: 540,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: '#0d0b09',
+                    color: 'var(--gold, #d2a84e)',
+                  }}
+                >
+                  <ShotokanTiger size={36} color="var(--gold, #d2a84e)" />
+                  <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
+                    Инициализация 3D моделей Тори и Укэ…
+                  </p>
+                </div>
+              }
             >
-              <ShotokanTiger size={36} color="var(--gold, #d4a24c)" />
-              <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
-                Инициализация 3D моделей Тори и Укэ…
-              </p>
-            </div>
-          }
-        >
-          <BunkaiMultiAvatarPlayer
-            steps={effectiveSteps}
-            defaultParticipantMode="2-person"
-            height={540}
-            activeStepIndex={activeStepIndex}
-            onStepChange={setActiveStepIndex}
-            canEdit={false}
-          />
-        </Suspense>
+              <BunkaiMultiAvatarPlayer
+                steps={effectiveSteps}
+                defaultParticipantMode="2-person"
+                height={540}
+                activeStepIndex={activeStepIndex}
+                onStepChange={setActiveStepIndex}
+                canEdit={false}
+              />
+            </Suspense>
+          </div>
+
+          {/* ПРАВЫЙ СВИТОК ВАСИ: РАСШИФРОВКА ТЕКУЩЕГО УЗЛА БУНКАЙ */}
+          {(() => {
+            const activeBStep = effectiveSteps[activeStepIndex] || effectiveSteps[0] || {};
+            const desc = String(activeBStep.description || '');
+            const toriMatch = desc.match(/1\s*\(Тори\):\s*([\s\S]*?)(?=\s*2\s*\(Укэ\):|$)/i);
+            const ukeMatch = desc.match(/2\s*\(Укэ\):\s*([\s\S]*)/i);
+            const toriPart = (activeBStep.participants || []).find((p) => p.role === 'tori') || {};
+            const ukePart = (activeBStep.participants || []).find((p) => p.role === 'uke1' || p.role === 'uke') || {};
+            const toriText = (toriMatch?.[1] || activeBStep.title || toriPart.clipName || 'Атакующий вход').trim();
+            const ukeText = (ukeMatch?.[1] || ukePart.clipName || 'Блок и контратака').trim();
+
+            return (
+              <aside className="bunkai-rail">
+                <div className="bunkai-rail__head">
+                  <div>
+                    <div className="bunkai-rail__eyebrow">
+                      Узел {String(activeBStep.stepNumber || activeStepIndex + 1).padStart(2, '0')} из {effectiveSteps.length}
+                    </div>
+                    <h2 className="bunkai-rail__title">Расшифровка Бункай</h2>
+                  </div>
+                  <HankoSeal text="分解" size="sm" variant="vermilion" shape="square" />
+                </div>
+
+                <div className="bunkai-rail__duel-grid">
+                  <div className="bunkai-rail__duel-cell">
+                    <span className="bunkai-rail__duel-lbl">Тори · Атака</span>
+                    <span className="bunkai-rail__duel-val">{toriText}</span>
+                  </div>
+                  <div className="bunkai-rail__duel-cell">
+                    <span className="bunkai-rail__duel-lbl">Укэ · Защита</span>
+                    <span className="bunkai-rail__duel-val">{ukeText}</span>
+                  </div>
+                </div>
+
+                <div className="bunkai-rail__specs">
+                  <div className="bunkai-rail__spec-row">
+                    <span>Дистанция Ма-ай</span>
+                    <strong>{activeBStep.optimalDistance ? `${activeBStep.optimalDistance} м` : '1.45 м (Иссоку-итто)'}</strong>
+                  </div>
+                  {activeBStep.notes && (
+                    <p className="bunkai-rail__note">{activeBStep.notes}</p>
+                  )}
+                </div>
+
+                <div className="bunkai-rail__nav">
+                  <button
+                    type="button"
+                    className="bunkai-rail__nav-btn"
+                    onClick={() => setActiveStepIndex((prev) => Math.max(0, prev - 1))}
+                    disabled={activeStepIndex === 0}
+                  >
+                    ← Назад
+                  </button>
+                  <button
+                    type="button"
+                    className="bunkai-rail__nav-btn bunkai-rail__nav-btn--primary"
+                    onClick={() => setActiveStepIndex((prev) => Math.min(effectiveSteps.length - 1, prev + 1))}
+                    disabled={activeStepIndex >= effectiveSteps.length - 1}
+                  >
+                    Вперёд →
+                  </button>
+                </div>
+
+                <div className="bunkai-rail__list" role="listbox" aria-label="Шаги бункай">
+                  {effectiveSteps.map((st, idx) => {
+                    const isAct = idx === activeStepIndex;
+                    const lbl = st.title?.replace(/^Шаг\s*\d+:\s*/i, '') || `Фаза ${st.stepNumber || idx + 1}`;
+                    return (
+                      <button
+                        key={st.stepNumber || idx + 1}
+                        type="button"
+                        className={`bunkai-rail__step-btn ${isAct ? 'active' : ''}`}
+                        onClick={() => setActiveStepIndex(idx)}
+                      >
+                        <span className="bunkai-rail__step-num">
+                          {String(st.stepNumber || idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="bunkai-rail__step-label">{lbl}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+            );
+          })()}
+        </div>
       </section>
 
       {/* 3. ТАКТИЧЕСКИЙ РАЗБОР И НАСТАВЛЕНИЯ ПРИМЕНЕНИЯ */}

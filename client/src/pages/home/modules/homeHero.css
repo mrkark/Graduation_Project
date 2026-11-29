@@ -1,33 +1,27 @@
 /* =========================================================
-   HOMEPAGE.CSS — Главная страница в эстетике традиционного Додзё
-   Фоновое изображение мастера карате, свиток какэмоно,
-   состаренное дерево, татами и киноварные печати ханко
+   HOMEHERO.CSS — Стиль 2 «Будо-дзё» (Уруси, Сёдзи и Хиноки)
+   Двухсекционная архитектурная сцена первого экрана
    ========================================================= */
 
 .home {
   display: flex;
   flex-direction: column;
-  gap: 5.5rem;
+  gap: 4.5rem;
+  margin-top: -2rem;
 }
 
 @media (max-width: 768px) {
   .home {
-    gap: 4rem;
+    gap: 3.5rem;
   }
 }
 
-/* =========================================================
-   1. ПЕРВЫЙ ЭКРАН (HERO): МАСТЕР В ДОДЗЁ + СВИТОК КАКЭМОНО
-   ========================================================= */
-
 .hero-dojo {
   position: relative;
-  min-height: 88vh;
   display: flex;
-  align-items: center;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background-color: #0c0a09;
+  flex-direction: column;
+  background-color: var(--bg-canvas);
+  border-bottom: 2px solid var(--wood-highlight);
 }
 
 /* Верхний деревянный карниз Додзё */
@@ -36,190 +30,92 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #1b1612 0%, var(--gold-border) 30%, var(--gold) 50%, var(--gold-border) 70%, #1b1612 100%);
+  height: 2px;
+  background: linear-gradient(90deg, #1b1612 0%, var(--wood-highlight) 25%, var(--gold) 50%, var(--wood-highlight) 75%, #1b1612 100%);
   z-index: 10;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
-/* Фоновый слой с фотографией мастера в традиционном додзё */
-.hero-dojo__bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: url('/karate_master_realistic.jpg');
-  background-size: cover;
-  background-position: right 18% center;
-  background-repeat: no-repeat;
-  filter: contrast(1.08) brightness(0.92);
-  z-index: 1;
+/* Двухсекционный пролёт Сёдзи */
+.hero-dojo__stage {
+  display: grid;
+  grid-template-columns: minmax(460px, 600px) 1fr;
+  min-height: clamp(540px, 68vh, 650px);
+  border-bottom: 2px solid var(--wood-highlight);
 }
 
-.hero-dojo__bg-img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right 18% center;
-  filter: contrast(1.08) brightness(0.92);
-  pointer-events: none;
-}
-
-/* Деликатный многослойный градиент для идеальной читаемости текста слева */
-.hero-dojo__scrim {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    linear-gradient(90deg, #0c0a09 0%, rgba(12, 10, 9, 0.96) 44%, rgba(12, 10, 9, 0.65) 70%, rgba(12, 10, 9, 0.25) 100%),
-    linear-gradient(180deg, rgba(12, 10, 9, 0.6) 0%, transparent 25%, transparent 75%, #0c0a09 100%);
-  z-index: 2;
-  pointer-events: none;
-}
-
-@media (max-width: 960px) {
-  .hero-dojo {
-    min-height: 82vh;
-    padding: 3.5rem 0;
-  }
-  .hero-dojo__bg {
-    background-position: center top;
-  }
-  .hero-dojo__scrim {
-    background: 
-      linear-gradient(180deg, rgba(12, 10, 9, 0.45) 0%, rgba(12, 10, 9, 0.88) 45%, #0c0a09 90%),
-      linear-gradient(90deg, rgba(12, 10, 9, 0.92) 0%, rgba(12, 10, 9, 0.7) 100%);
+@media (max-width: 980px) {
+  .hero-dojo__stage {
+    grid-template-columns: 1fr;
+    min-height: auto;
   }
 }
 
-/* Контейнер первого экрана */
-.hero-dojo__container {
-  position: relative;
-  z-index: 3;
-  padding-top: 3.5rem;
-  padding-bottom: 3.5rem;
-}
-
-/* Композиция: Свиток Какэмоно + Текстовый контент */
-.hero-dojo__composite {
+/* Левый пролёт: подсвеченная решётка Сёдзи Кумико */
+.hero-dojo__left {
+  padding: 2.8rem 2.8rem 2.2rem 3.2rem;
+  background:
+    linear-gradient(90deg, var(--shoji-grid) 1px, transparent 1px),
+    linear-gradient(0deg, var(--shoji-grid) 1px, transparent 1px),
+    radial-gradient(circle at 80% 35%, rgba(210, 168, 78, 0.08), transparent 62%),
+    var(--bg-surface);
+  background-size: 120px 120px, 120px 120px, 100% 100%, 100% 100%;
+  border-right: 2px solid var(--wood-highlight);
   display: flex;
-  align-items: flex-start;
-  gap: 3rem;
-  max-width: 780px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
 }
 
-.hero-dojo__scroll-col {
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-}
-
-@media (max-width: 768px) {
-  .hero-dojo__composite {
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .hero-dojo__scroll-col {
-    display: none; /* На мобильных экранах свиток скрывается, чтобы текст занимал всю ширину */
+@media (max-width: 980px) {
+  .hero-dojo__left {
+    padding: 2.2rem 1.5rem;
+    border-right: none;
+    border-bottom: 2px solid var(--wood-highlight);
   }
 }
 
-.hero-dojo__content {
-  flex: 1;
-}
-
-/* Кикер с печатью */
 .hero-dojo__kicker-wrap {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.2rem;
 }
 
 .hero-dojo__kicker {
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--gold);
 }
 
 .hero-dojo__headline {
-  font-size: clamp(2.3rem, 4.2vw, 3.8rem);
+  font-size: clamp(2.6rem, 4.2vw, 4rem);
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.14;
+  font-weight: 700;
+  line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin-bottom: 1.4rem;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  margin: 0 0 1.25rem;
 }
 
 .hero-dojo__description {
-  font-size: 1.08rem;
-  line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.62;
   color: var(--text-secondary);
-  max-width: 580px;
-  margin-bottom: 2rem;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-
-/* Телеметрия традиционного додзё */
-.hero-dojo__telemetry {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  padding: 0.65rem 1.1rem;
-  background: rgba(22, 18, 14, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-xs);
-  font-size: 0.84rem;
-  font-family: var(--font-sans);
-  color: var(--text-secondary);
-  margin-bottom: 2.2rem;
-  flex-wrap: wrap;
-  width: fit-content;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-
-.hero-dojo__telemetry-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.hero-dojo__telemetry-kanji {
-  font-family: var(--font-kanji);
-  font-size: 0.9rem;
-  color: var(--gold);
-  font-weight: 700;
-}
-
-.hero-dojo__telemetry strong {
-  color: var(--text-primary);
-}
-
-.hero-dojo__telemetry-sep {
-  color: var(--gold-border);
+  max-width: 480px;
+  margin: 0 0 1.85rem;
 }
 
 .hero-dojo__actions {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.95rem;
   flex-wrap: wrap;
 }
 
 .hero-dojo__btn-main {
-  font-size: 0.96rem;
-  padding: 0.85rem 1.95rem;
+  font-size: 0.92rem;
+  padding: 0.85rem 1.65rem;
 }
 
 .btn-arrow {
@@ -231,13 +127,136 @@
 }
 
 .hero-dojo__btn-secondary {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
+  padding: 0.78rem 1.35rem;
   color: var(--text-primary);
-  background: rgba(21, 18, 15, 0.85);
-  border-color: var(--border);
+  background: rgba(13, 11, 9, 0.82);
+  border-color: var(--wood-highlight);
 }
 
 .hero-dojo__btn-secondary:hover {
-  border-color: var(--accent-red);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+/* Нижняя философская балка левого пролёта */
+.hero-dojo__kun-bar {
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hero-dojo__kun-quote {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.hero-dojo__kun-jp {
+  font-family: var(--font-kanji);
+  font-size: 0.88rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Правый пролёт: фотография мастера в зале + настенная табличка + Кинцуги HUD */
+.hero-dojo__right {
+  position: relative;
+  overflow: hidden;
+  background: #090705;
+  min-height: 440px;
+}
+
+.hero-dojo__bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  pointer-events: none;
+}
+
+.hero-dojo__right-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(13, 11, 9, 0.52) 0%, transparent 28%),
+    linear-gradient(0deg, rgba(13, 11, 9, 0.78) 0%, transparent 42%);
+  pointer-events: none;
+}
+
+/* Вертикальная табличка-свиток в углу */
+.hero-dojo__kakejiku-plate {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 3;
+  background: rgba(21, 17, 13, 0.92);
+  border: 1px solid var(--wood-highlight);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.hero-dojo__kakejiku-plate > span:first-child {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-kanji);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  letter-spacing: 0.16em;
+}
+
+/* Кинцуги телеметрия в правом нижнем углу */
+.hero-dojo__kintsugi-hud {
+  position: absolute;
+  right: 26px;
+  bottom: 22px;
+  z-index: 3;
+  background: rgba(15, 12, 9, 0.9);
+  border: 1px solid var(--gold-dark);
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 24px;
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .hero-dojo__kintsugi-hud {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+}
+
+.hero-dojo__hud-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-dojo__hud-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.hero-dojo__hud-val {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.1;
 }

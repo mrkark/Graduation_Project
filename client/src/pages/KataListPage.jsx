@@ -551,7 +551,7 @@ export default function KataListPage() {
               value={sort}
               onChange={(e) => updateParam('sort', e.target.value)}
             >
-              <option value="oldest">Традиционный порядок канона (1–26)</option>
+              <option value="oldest">Традиционный порядок</option>
               <option value="newest">Сначала новые добавления</option>
               <option value="title">По алфавиту (А–Я)</option>
             </select>
@@ -583,51 +583,14 @@ export default function KataListPage() {
         </div>
       </div>
 
-      {/* 3. НАВИГАЦИЯ ПО КАНОНИЧЕСКИМ ПАВИЛЬОНАМ (УСТРАНЯЕТ ПУСТЫЕ РЯДЫ ПО 1 КАТА) */}
-      <div className="atlas-pavilion-tabs">
-        <button
-          type="button"
-          className={`pavilion-tab ${selectedPavilion === 'all' ? 'active' : ''}`}
-          onClick={() => handleSelectPavilion('all')}
-        >
-          <span className="tab-title">Все 26 Ката Шотокан</span>
-          <span className="tab-count">26 форм</span>
-        </button>
-        {CANON_PAVILIONS.map((pav) => {
-          const count = items.filter(pav.matcher).length;
-          return (
-            <button
-              key={pav.id}
-              type="button"
-              className={`pavilion-tab ${selectedPavilion === pav.id ? 'active' : ''}`}
-              onClick={() => handleSelectPavilion(pav.id)}
-            >
-              <span className="tab-seal">{pav.seal}</span>
-              <span className="tab-title">{pav.badgeText}</span>
-              <span className="tab-count">({count})</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className={`pavilion-tab ${selectedPavilion === 'favorites' ? 'active' : ''}`}
-          onClick={() => handleSelectPavilion('favorites')}
-          title="Только избранные ката"
-        >
-          <span className="tab-seal" style={{ display: "inline-flex", verticalAlign: "middle" }}><Heart size={13} fill="#ef4444" color="#ef4444" /></span>
-          <span className="tab-title">Избранное</span>
-          <span className="tab-count">({kataFavorites.length})</span>
-        </button>
-      </div>
-
-      {/* 4. ПАНЕЛЬ ГРАДАЦИИ ПОЯСОВ (КЮ И ДАНЫ) */}
-      <div className="atlas-belt-strip" role="tablist" aria-label="Фильтрация по рангам поясов">
+      {/* 3. ПАНЕЛЬ ГРАДАЦИИ ПОЯСОВ (КЮ И ДАНЫ) */}
+      <div className="atlas-belt-strip" role="tablist" aria-label="Фильтрация по рангам поясов" style={{ marginBottom: '1.25rem' }}>
         <button
           type="button"
           className={`atlas-belt-pill ${selectedBelt === 'all' ? 'active' : ''}`}
           onClick={() => handleSelectBelt('all')}
         >
-          <span>Все пояса ({items.length})</span>
+          <span>Все {items.length} ката</span>
         </button>
         {BELT_GRADATION.map((b) => {
           const count = groupedKataByBelt[b.id]?.length || 0;
@@ -649,14 +612,14 @@ export default function KataListPage() {
 
       {loading ? (
         <p className="loading">Загрузка атласа ката…</p>
-      ) : filteredItems.length === 0 ? (
+      ) : filteredItems.length === 0 && selectedPavilion !== 'favorites' ? (
         <div className="empty-state-box">
           <ShotokanTiger size={56} color="var(--gold-soft)" opacity={0.35} />
           <h3>Ката не найдены</h3>
           <p>Попробуйте изменить поисковый запрос или сбросить фильтры поясов.</p>
           <button
             type="button"
-            className="btn btn-gold btn-sm"
+            className="btn btn-primary btn-sm"
             onClick={() => {
               updateParam('search', '');
               setSelectedBelt('all');
@@ -667,92 +630,30 @@ export default function KataListPage() {
           </button>
         </div>
       ) : viewMode === 'atlas' ? (
-        <>
-          {/* 5. ИНТЕРАКТИВНЫЙ ФОКУС ВЫБРАННОЙ КАТА (ДЭНСЁ СПОТЛАЙТ) */}
-          {activeKata && (
-            <section className="atlas-spotlight">
-              <div className="atlas-spotlight__body">
-                <div>
-                  <div className="atlas-spotlight__eyebrow">
-                    <BeltBadge belt={getKataBeltInfo(activeKata)} size="md" />
-                    <HankoSeal
-                      text={getKataKanji(activeKata).slice(0, 2)}
-                      size="sm"
-                      variant="vermilion"
-                      shape="square"
-                    />
-                    <span className="atlas-spotlight__badge-kanji">{getKataKanji(activeKata)}</span>
-                  </div>
-
-                  <h2 className="atlas-spotlight__title">{activeKata.Title}</h2>
-                  <p className="atlas-spotlight__desc">
-                    {activeKata.Description ||
-                      'Каноническая форма Шотокан с выверенной биомеханикой перемещений и концентрацией силы кимэ.'}
-                  </p>
+        /* 4. СТИЛЬ 2 «БУДО-ДЗЁ» — 2-КОЛОНОЧНЫЙ ВЕРСТАК (СПОТЛАЙТ + РЕЕСТР КАТА) */
+        <div className="atlas-workbench">
+          {/* ЛЕВАЯ КОЛОНКА: ИЗБРАННАЯ КАТА В ФОКУСЕ */}
+          {activeKata ? (
+            <aside className="atlas-spotlight">
+              <div className="atlas-spotlight__eyebrow">
+                <div className="atlas-spotlight__eyebrow-left">
+                  <BeltBadge belt={getKataBeltInfo(activeKata)} size="sm" />
+                  <span className="atlas-spotlight__badge-kanji">
+                    {getKataKanji(activeKata)} · {formatSteps(activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34))}
+                  </span>
                 </div>
+                <HankoSeal
+                  text={getKataKanji(activeKata).slice(0, 2)}
+                  size="sm"
+                  variant="vermilion"
+                  shape="square"
+                />
+              </div>
 
-                <div>
-                  <div className="atlas-spotlight__stats">
-                    <div className="atlas-spotlight__stat-item">
-                      <span className="atlas-spotlight__stat-val">
-                        {activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34)}
-                      </span>
-                      <span className="atlas-spotlight__stat-lbl">Движений формы</span>
-                    </div>
-                    <div className="atlas-spotlight__stat-item">
-                      <span className="atlas-spotlight__stat-val">
-                        {activeKata.Style || 'Шотокан'}
-                      </span>
-                      <span className="atlas-spotlight__stat-lbl">Стиль / Традиция</span>
-                    </div>
-                    <div className="atlas-spotlight__stat-item">
-                      <span className="atlas-spotlight__stat-val">3D</span>
-                      <span className="atlas-spotlight__stat-lbl">Анимированный аватар</span>
-                    </div>
-                  </div>
-
-                  <div className="atlas-spotlight__actions">
-                    <Link
-                      to={`/kata/${activeKata.Kata_ID}`}
-                      className="btn btn-primary"
-                    >
-                      <span>Запустить 3D-разбор формы</span>
-                      <span className="btn-arrow">→</span>
-                    </Link>
-                    <button
-                      type="button"
-                      className={`btn ${isKataFavorite(activeKata.Kata_ID) ? 'btn-primary' : 'btn-secondary'}`}
-                      onClick={() => toggleFavorite('kata', activeKata.Kata_ID)}
-                      title={isKataFavorite(activeKata.Kata_ID) ? 'Удалить из избранного' : 'Добавить в избранное'}
-                    >
-                      {isKataFavorite(activeKata.Kata_ID) ? <><Heart size={15} fill='#ef4444' color='#ef4444' style={{ marginRight: '6px' }} /> В избранном</> : <><Heart size={15} color='#f3f4f6' strokeWidth={2} style={{ marginRight: '6px' }} /> В избранное</>}
-                    </button>
-                    {activeKata.Video_URL && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() =>
-                          setActiveVideo({
-                            url: activeKata.Video_URL,
-                            title: activeKata.Title,
-                            subtitle: `${getKataKanji(activeKata)} · Мастера JKS (Japan Karate Shoto Federation) / Масао Кагава`,
-                          })
-                        }
-                        title="Смотреть эталонное видео мастеров JKS"
-                      >
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <Play size={13} fill="currentColor" /> Видео канона (JKS)
-                        </span>
-                      </button>
-                    )}
-                    <Link
-                      to={`/bunkai?search=${encodeURIComponent(activeKata.Title?.split(' ')[0] || '')}`}
-                      className="btn btn-subtle"
-                    >
-                      <span>Смотреть бункай этой ката</span>
-                      <HankoSeal text="解" size="sm" variant="vermilion" shape="circle" />
-                    </Link>
-                  </div>
+              <div>
+                <h2 className="atlas-spotlight__title">{activeKata.Title}</h2>
+                <div className="atlas-spotlight__subtitle-meta">
+                  {activeKata.Style || 'Шотокан Каратэдо'} · 3D-разбор с моделью додзё
                 </div>
               </div>
 
@@ -765,296 +666,246 @@ export default function KataListPage() {
                   fetchpriority="high"
                   decoding="async"
                 />
-                <div className="atlas-spotlight__watermark">
-                  <span>{getKataKanji(activeKata)}</span>
+                <button
+                  type="button"
+                  className={`atlas-spotlight__fav-btn ${isKataFavorite(activeKata.Kata_ID) ? 'active' : ''}`}
+                  onClick={() => toggleFavorite('kata', activeKata.Kata_ID)}
+                  title={isKataFavorite(activeKata.Kata_ID) ? 'Удалить из избранного' : 'Добавить в избранное'}
+                  aria-label="Избранное"
+                >
+                  {isKataFavorite(activeKata.Kata_ID) ? (
+                    <Heart size={16} fill="#ef4444" color="#ef4444" />
+                  ) : (
+                    <Heart size={16} color="#efe6d5" strokeWidth={2} />
+                  )}
+                </button>
+                <span className="atlas-spotlight__visual-caption">
+                  3D Аватар · Биомеханика и эмбусэн
+                </span>
+              </div>
+
+              <p className="atlas-spotlight__desc">
+                {activeKata.Description ||
+                  'Каноническая форма Шотокан с выверенной биомеханикой перемещений и концентрацией силы кимэ.'}
+              </p>
+
+              <div className="atlas-spotlight__stats">
+                <div className="atlas-spotlight__stat-item">
+                  <span className="atlas-spotlight__stat-val">
+                    {activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34)}
+                  </span>
+                  <span className="atlas-spotlight__stat-lbl">Движений</span>
+                </div>
+                <div className="atlas-spotlight__stat-item">
+                  <span className="atlas-spotlight__stat-val">
+                    {activeKata.Style || 'Шотокан'}
+                  </span>
+                  <span className="atlas-spotlight__stat-lbl">Традиция</span>
+                </div>
+                <div className="atlas-spotlight__stat-item">
+                  <span className="atlas-spotlight__stat-val">3D</span>
+                  <span className="atlas-spotlight__stat-lbl">Пошагово</span>
                 </div>
               </div>
-            </section>
+
+              <div className="atlas-spotlight__actions">
+                <Link
+                  to={`/kata/${activeKata.Kata_ID}`}
+                  className="btn btn-primary atlas-spotlight__launch"
+                >
+                  <span>Запустить 3D-разбор</span>
+                  <span>→</span>
+                </Link>
+
+                <div className="atlas-spotlight__secondary">
+                  <Link
+                    to={`/bunkai?search=${encodeURIComponent(activeKata.Title?.split(' ')[0] || '')}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Бункай ката
+                  </Link>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${isKataFavorite(activeKata.Kata_ID) ? 'btn-primary' : 'btn-subtle'}`}
+                    onClick={() => toggleFavorite('kata', activeKata.Kata_ID)}
+                  >
+                    {isKataFavorite(activeKata.Kata_ID) ? (
+                      <><Heart size={14} fill="#ef4444" color="#ef4444" /> В избранном</>
+                    ) : (
+                      <><Heart size={14} /> В избранное</>
+                    )}
+                  </button>
+                  {activeKata.Video_URL && (
+                    <button
+                      type="button"
+                      className="btn btn-subtle btn-sm"
+                      onClick={() =>
+                        setActiveVideo({
+                          url: activeKata.Video_URL,
+                          title: activeKata.Title,
+                          subtitle: `${getKataKanji(activeKata)} · Мастера JKS / Масао Кагава`,
+                        })
+                      }
+                    >
+                      <Play size={12} fill="currentColor" /> Видео JKS
+                    </button>
+                  )}
+                </div>
+              </div>
+            </aside>
+          ) : (
+            <aside className="atlas-spotlight">
+              <div className="empty-state-box">
+                <Heart size={32} color="var(--gold)" />
+                <h3>Нет выбранной ката</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                  Сбросьте фильтр или выберите раздел справа.
+                </p>
+              </div>
+            </aside>
           )}
 
-          {/* 6. ДИНАМИЧЕСКИЙ BENTO-АТЛАС КАТА: БОЛЬШИЕ HERO КАРТОЧКИ + СТАНДАРТНЫЕ */}
-          {selectedPavilion === 'favorites' ? (
-            <section className="atlas-pavilion">
-              <div className="atlas-pavilion__header">
-                <div className="atlas-pavilion__title-group">
-                  <HankoSeal text="愛" size="md" variant="gold" shape="square" />
-                  <div>
-                    <h3 className="atlas-pavilion__title">
-                      <span>Избранные Ката Шотокан</span>
-                      <span className="atlas-pavilion__kanji">愛好 · {filteredItems.length} форм</span>
-                    </h3>
-                    <p className="atlas-pavilion__desc">
-                      Ваша персональная коллекция ката для углубленного изучения техники и бункай.
-                    </p>
-                  </div>
-                </div>
-                <span className="atlas-pavilion__count">{filteredItems.length} форм</span>
+          {/* ПРАВАЯ КОЛОНКА: ПАВИЛЬОНЫ + 2-КОЛОНОЧНАЯ СЕТКА КЕДРОВЫХ ЯЧЕЕК */}
+          <div className="atlas-ledger-col">
+            <div className="atlas-pavilion-tabs">
+              <button
+                type="button"
+                className={`pavilion-tab ${selectedPavilion === 'all' ? 'active' : ''}`}
+                onClick={() => handleSelectPavilion('all')}
+              >
+                <span className="tab-title">Все ката</span>
+                <span className="tab-count">({items.length})</span>
+              </button>
+              {CANON_PAVILIONS.map((pav) => {
+                const count = items.filter(pav.matcher).length;
+                return (
+                  <button
+                    key={pav.id}
+                    type="button"
+                    className={`pavilion-tab ${selectedPavilion === pav.id ? 'active' : ''}`}
+                    onClick={() => handleSelectPavilion(pav.id)}
+                  >
+                    <span className="tab-seal">{pav.seal}</span>
+                    <span className="tab-title">{pav.badgeText}</span>
+                    <span className="tab-count">({count})</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                className={`pavilion-tab ${selectedPavilion === 'favorites' ? 'active' : ''}`}
+                onClick={() => handleSelectPavilion('favorites')}
+                title="Только избранные ката"
+              >
+                <Heart size={13} fill="#ef4444" color="#ef4444" />
+                <span className="tab-title">Избранное</span>
+                <span className="tab-count">({kataFavorites.length})</span>
+              </button>
+            </div>
+
+            {filteredItems.length === 0 ? (
+              <div className="empty-state-box">
+                <Heart size={36} color="var(--gold-soft)" />
+                <h3>В избранном пока нет ката</h3>
+                <p style={{ color: 'var(--text-muted)' }}>
+                  Нажмите на сердечко на любой плитке каталога, чтобы добавить форму в избранное.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-subtle btn-sm"
+                  onClick={() => handleSelectPavilion('all')}
+                >
+                  Показать все ката
+                </button>
               </div>
+            ) : (
+              <div className="atlas-ledger-grid">
+                {filteredItems.map((item, idx) => {
+                  const isSelected = item.Kata_ID === activeKata?.Kata_ID;
+                  const kanji = getKataKanji(item);
+                  const belt = getKataBeltInfo(item);
+                  const stepsCount = item.Steps?.length || (belt.id === 'white' ? 21 : 34);
 
-              {filteredItems.length === 0 ? (
-                <div className="empty-state-box" style={{ padding: '2.5rem 1rem', marginTop: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><Heart size={36} color='var(--gold-soft)' /></div>
-                  <h3>В избранном пока нет ката</h3>
-                  <p style={{ color: 'var(--text-muted)' }}>
-                    Нажмите на сердечко на карточке любой ката в каталоге, чтобы добавить её в избранное.
-                  </p>
-                </div>
-              ) : (
-                <div className="atlas-bento-grid">
-                  {filteredItems.map((item, idx) => {
-                    const isSelected = item.Kata_ID === activeKata?.Kata_ID;
-                    const isHero = isHeroKata(item);
-                    const kanji = getKataKanji(item);
-                    const thumbnail = getKataThumbnail(item);
-                    const belt = getKataBeltInfo(item);
-                    const stepsCount = item.Steps?.length || (belt.id === 'white' ? 21 : 34);
-
-                    return (
-                      <div
-                        key={item.Kata_ID}
-                        className={`atlas-card ${isHero ? 'atlas-card--hero' : 'atlas-card--standard'} ${
-                          isSelected ? 'active' : ''
-                        }`}
-                        onClick={() => navigate(`/kata/${item.Kata_ID}`)}
-                        role="button"
-                        tabIndex={0}
-                        title={`Открыть форму ${item.Title} в 3D`}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            navigate(`/kata/${item.Kata_ID}`);
-                          }
-                        }}
-                      >
-                        {/* Кнопка добавления в избранное */}
+                  return (
+                    <div
+                      key={item.Kata_ID}
+                      className={`atlas-tile ${isSelected ? 'active' : ''}`}
+                      onClick={() => setSelectedId(item.Kata_ID)}
+                      onDoubleClick={() => navigate(`/kata/${item.Kata_ID}`)}
+                      role="button"
+                      tabIndex={0}
+                      title="Нажмите для обзора слева или «Открыть 3D →» для перехода в 3D-додзё"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') navigate(`/kata/${item.Kata_ID}`);
+                        else if (e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedId(item.Kata_ID);
+                        }
+                      }}
+                    >
+                      <div className="atlas-tile__media">
+                        <img
+                          src={getKataThumbnail(item)}
+                          alt={item.Title}
+                          className="atlas-tile__img"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <div className="atlas-tile__media-overlay" />
                         <button
                           type="button"
-                          className={`atlas-fav-btn ${isKataFavorite(item.Kata_ID) ? 'active' : ''}`}
+                          className={`atlas-tile__fav-btn ${isKataFavorite(item.Kata_ID) ? 'active' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleFavorite('kata', item.Kata_ID);
                           }}
-                          title={isKataFavorite(item.Kata_ID) ? 'Удалить из избранного' : 'Добавить в избранное'}
+                          title={isKataFavorite(item.Kata_ID) ? 'Удалить из избранного' : 'В избранное'}
                           aria-label="Избранное"
                         >
-                          {isKataFavorite(item.Kata_ID) ? <Heart size={16} fill='#ef4444' color='#ef4444' /> : <Heart size={16} color='#f3f4f6' strokeWidth={2} />}
-                        </button>
-
-                        <div className="atlas-card__media">
-                          <img
-                            src={thumbnail}
-                            alt={item.Title}
-                            className="atlas-card__img"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                          <div className="atlas-card__media-overlay" />
-                          <div
-                            className="atlas-card__belt-ribbon"
-                            style={{ backgroundColor: belt.colorHex, borderColor: belt.borderColor }}
-                          />
-
-                          <span className="atlas-card__watermark-kanji">{kanji}</span>
-
-                          <div className="atlas-card__media-badges">
-                            <span className="atlas-card__idx-pill">#{String(idx + 1).padStart(2, '0')}</span>
-                            {isHero && <span className="atlas-card__hero-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Star size={11} fill='currentColor' /> Ключевая форма</span>}
-                          </div>
-                          {item.Video_URL && (
-                            <button
-                              type="button"
-                              className="atlas-card__video-badge-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveVideo({
-                                  url: item.Video_URL,
-                                  title: item.Title,
-                                  subtitle: `${kanji} · Мастера JKS (Japan Karate Shoto Federation) / Масао Кагава`,
-                                });
-                              }}
-                              title="Смотреть эталонное видео мастеров JKS"
-                            >
-                              <Video size={13} style={{ flexShrink: 0 }} /> Видео JKS
-                            </button>
+                          {isKataFavorite(item.Kata_ID) ? (
+                            <Heart size={15} fill="#ef4444" color="#ef4444" />
+                          ) : (
+                            <Heart size={15} color="#efe6d5" strokeWidth={2} />
                           )}
-                        </div>
-
-                        <div className="atlas-card__body">
-                          <div className="atlas-card__header-row">
-                            <div className="atlas-card__titles">
-                              <span className="atlas-card__kanji-subtitle">{kanji}</span>
-                              <h4 className="atlas-card__title">{item.Title}</h4>
-                            </div>
-                            <HankoSeal text="型" size="sm" variant="vermilion" shape="square" />
-                          </div>
-
-                          <p className="atlas-card__desc">
-                            {item.Description
-                              ? (isHero ? item.Description.slice(0, 140) : item.Description.slice(0, 75)) + '…'
-                              : 'Каноническая форма Шотокан с выверенной биомеханикой перемещений.'}
-                          </p>
-
-                          <div className="atlas-card__footer">
-                            <div className="atlas-card__meta-badges">
-                              <BeltBadge belt={belt} size="sm" showKanji={false} />
-                              <span className="atlas-card__steps-pill">{formatSteps(stepsCount)}</span>
-                            </div>
-                          </div>
-                        </div>
+                        </button>
+                        <div
+                          className="atlas-tile__belt-ribbon"
+                          style={{ backgroundColor: belt.colorHex }}
+                        />
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          ) : (
-            CANON_PAVILIONS.filter((pav) => (!search.trim() ? (selectedPavilion === 'all' || pav.id === selectedPavilion) : true)).map((pav, pavIndex) => {
-              const matcherFn = selectedPavilion === pav.id ? pav.matcher : (pav.sectionMatcher || pav.matcher);
-              const pavItems = filteredItems.filter(matcherFn);
-              if (pavItems.length === 0) return null;
 
-              const pavilionContent = (
-                <section key={pav.id} className="atlas-pavilion">
-                  {/* Заголовок павильона */}
-                  <div className="atlas-pavilion__header">
-                    <div className="atlas-pavilion__title-group">
-                      <HankoSeal text={pav.seal} size="md" variant="gold" shape="square" />
-                      <div>
-                        <h3 className="atlas-pavilion__title">
-                          <span>{pav.title}</span>
-                          <span className="atlas-pavilion__kanji">{pav.kanji}</span>
-                        </h3>
-                        <p className="atlas-pavilion__desc">{pav.description}</p>
+                      <div className="atlas-tile__content">
+                        <div>
+                          <div className="atlas-tile__top">
+                            <span className="atlas-tile__num-kyu">
+                              #{String(idx + 1).padStart(2, '0')} · {belt.kyu}
+                            </span>
+                            <span className="atlas-tile__kanji">{kanji}</span>
+                          </div>
+
+                          <h4 className="atlas-tile__title">{item.Title}</h4>
+                        </div>
+
+                        <div className="atlas-tile__footer">
+                          <span className="atlas-tile__meta">
+                            {formatSteps(stepsCount)} · {belt.name}
+                          </span>
+                          <Link
+                            to={`/kata/${item.Kata_ID}`}
+                            className="atlas-tile__open"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            Открыть 3D →
+                          </Link>
+                        </div>
                       </div>
                     </div>
-                    <span className="atlas-pavilion__count">{pavItems.length} форм</span>
-                  </div>
-
-                  {/* Динамическая сетка Bento: сочетание карточек разного размера (Featured и Standard) */}
-                  <div className="atlas-bento-grid">
-                    {pavItems.map((item, idx) => {
-                      const isSelected = item.Kata_ID === activeKata?.Kata_ID;
-                      const isHero = isHeroKata(item);
-                      const kanji = getKataKanji(item);
-                      const thumbnail = getKataThumbnail(item);
-                      const belt = getKataBeltInfo(item);
-                      const stepsCount = item.Steps?.length || (belt.id === 'white' ? 21 : 34);
-
-                      return (
-                        <div
-                          key={item.Kata_ID}
-                          className={`atlas-card ${isHero ? 'atlas-card--hero' : 'atlas-card--standard'} ${
-                            isSelected ? 'active' : ''
-                          }`}
-                          onClick={() => navigate(`/kata/${item.Kata_ID}`)}
-                          role="button"
-                          tabIndex={0}
-                          title={`Открыть форму ${item.Title} в 3D`}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              navigate(`/kata/${item.Kata_ID}`);
-                            }
-                          }}
-                        >
-                          {/* Кнопка добавления в избранное (Задача 8) */}
-                          <button
-                            type="button"
-                            className={`atlas-fav-btn ${isKataFavorite(item.Kata_ID) ? 'active' : ''}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavorite('kata', item.Kata_ID);
-                            }}
-                            title={isKataFavorite(item.Kata_ID) ? 'Удалить из избранного' : 'Добавить в избранное'}
-                            aria-label="Избранное"
-                          >
-                            {isKataFavorite(item.Kata_ID) ? <Heart size={16} fill='#ef4444' color='#ef4444' /> : <Heart size={16} color='#f3f4f6' strokeWidth={2} />}
-                          </button>
-
-                          {/* Фоновое изображение формы (16:9 widescreen, полностью видно без обрезки) */}
-                          <div className="atlas-card__media">
-                            <img
-                              src={thumbnail}
-                              alt={item.Title}
-                              className="atlas-card__img"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                            <div className="atlas-card__media-overlay" />
-                            <div
-                              className="atlas-card__belt-ribbon"
-                              style={{ backgroundColor: belt.colorHex, borderColor: belt.borderColor }}
-                            />
-
-                            {/* Каллиграфический водяной знак */}
-                            <span className="atlas-card__watermark-kanji">{kanji}</span>
-
-                            {/* Бейдж номера формы и ранга */}
-                            <div className="atlas-card__media-badges">
-                              <span className="atlas-card__idx-pill">#{String(idx + 1).padStart(2, '0')}</span>
-                              {isHero && <span className="atlas-card__hero-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Star size={11} fill='currentColor' /> Ключевая форма</span>}
-                            </div>
-                            {item.Video_URL && (
-                              <button
-                                type="button"
-                                className="atlas-card__video-badge-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveVideo({
-                                    url: item.Video_URL,
-                                    title: item.Title,
-                                    subtitle: `${kanji} · Мастера JKS (Japan Karate Shoto Federation) / Масао Кагава`,
-                                  });
-                                }}
-                                title="Смотреть эталонное видео мастеров JKS"
-                              >
-                                <Video size={13} style={{ flexShrink: 0 }} /> Видео JKS
-                              </button>
-                            )}
-                          </div>
-
-                          {/* Тело карточки */}
-                          <div className="atlas-card__body">
-                            <div className="atlas-card__header-row">
-                              <div className="atlas-card__titles">
-                                <span className="atlas-card__kanji-subtitle">{kanji}</span>
-                                <h4 className="atlas-card__title">{item.Title}</h4>
-                              </div>
-                              <HankoSeal text="型" size="sm" variant="vermilion" shape="square" />
-                            </div>
-
-                            <p className="atlas-card__desc">
-                              {item.Description
-                                ? (isHero ? item.Description.slice(0, 140) : item.Description.slice(0, 75)) + '…'
-                                : 'Каноническая форма Шотокан с выверенной биомеханикой перемещений.'}
-                            </p>
-
-                            {/* Нижняя панель с мета-информацией */}
-                            <div className="atlas-card__footer">
-                              <div className="atlas-card__meta-badges">
-                                <BeltBadge belt={belt} size="sm" showKanji={false} />
-                                <span className="atlas-card__steps-pill">{formatSteps(stepsCount)}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-
-              // 1-й павильон (Хэйан) рендерим сразу на первом экране; остальные павильоны (Сэнтэй, Юданся) — отложенно
-              if (pavIndex === 0) {
-                return pavilionContent;
-              }
-
-              return (
-                <LazySection key={pav.id} minHeight="450px" rootMargin="350px">
-                  {pavilionContent}
-                </LazySection>
-              );
-            })
-          )}
-        </>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       ) : (
         /* 7. СВОДНЫЙ ТАБЛИЧНЫЙ РЕЕСТР */
         <div className="atlas-table-wrap">

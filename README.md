@@ -1,8 +1,8 @@
 # 🥋 Bunkai Explorer · 分解探検家
-### Интерактивная веб-платформа для изучения карате, прикладного анализа техник (бункай) и 3D-визуализации движений
+### Интерактивная веб-платформа для изучения 26 ката Шотокан, 3D-симуляции боевого применения (бункай) и мультикамерного AI-захвата движений
 
 <p align="center">
-  <img src="docs/screenshots/01_home_page.png" alt="Главная страница Bunkai Explorer" width="100%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);" />
+  <img src="docs/screenshots/01_home_page.png" alt="Главная страница Bunkai Explorer" width="100%" />
 </p>
 
 <p align="center">
@@ -10,95 +10,147 @@
   <img src="https://img.shields.io/badge/Three.js-0.163-black?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" />
   <img src="https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/Express-4.19-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
-  <img src="https://img.shields.io/badge/Microsoft%20SQL%20Server-2022-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="MSSQL" />
+  <img src="https://img.shields.io/badge/Microsoft%20SQL%20Server-2025-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="MSSQL" />
   <img src="https://img.shields.io/badge/Socket.IO-4.7-010101?style=for-the-badge&logo=socket.io&logoColor=white" alt="Socket.IO" />
+  <img src="https://img.shields.io/badge/Python%20AI%20MoCap-MediaPipe-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python AI MoCap" />
+  <img src="https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="Nginx" />
 </p>
 
 ---
 
 ## 📌 О проекте
 
-**Bunkai Explorer** — дипломный программный комплекс, объединяющий современный веб-стек, интерактивную 3D-графику и строгую реляционную архитектуру баз данных для глубокого изучения традиционного боевого искусства (Шотокан карате-до). 
+**Bunkai Explorer** — программный комплекс для углублённого изучения традиционного каратэ-до Шотокан, объединяющий интерактивную 3D-графику (Three.js / React Three Fiber), биомеханический движок парного взаимодействия, мультикамерный AI-захват движений со смартфонов (MediaPipe + OpenCV) и строгую реляционную архитектуру базы данных на **Microsoft SQL Server** с парадигмой **Zero-SQL**.
 
-Платформа решает ключевую проблему понимания боевых искусств: переход от формальных комплексов (**Ката**) к их практическому боевому применению (**Бункай**). Интерактивный 3D-сенсей в аутентичном виртуальном Додзё позволяет рассматривать стойки, удары и блоки со всех ракурсов, управлять скоростью анимации и разбирать боевые связки.
+Платформа решает ключевую методическую задачу: переход от формального заучивания комплексов (**Ката**) к пониманию их реального прикладного боевого применения (**Бункай**) с точным расчётом боевой дистанции (**Ма-ай**), углов ухода с линии атаки (**Тай-сабаки**) и контакта конечностей без взаимопроникновения 3D-моделей.
+
+> 📄 **Документация и пояснительная записка:** полная пояснительная записка к проекту доступна в репозитории — [`docs/Пояснительная_Записка_Пятько.docx`](docs/Пояснительная_Записка_Пятько.docx).
 
 ---
 
-## 🖥️ Интерфейс приложения
+## 🎥 Видео-демонстрация работы 3D-моделей (Ката и Бункай)
 
-### 🥋 3D Motion Lab & Виртуальное Додзё
-* **Процедурное 3D Додзё** — традиционный японский зал с татами, деревянными балками, сёдзи и атмосферным освещением на Three.js / React Three Fiber.
-* **Реалистичный 3D Сенсей** — детальная модель мастера в карате-ги с черным поясом и скелетной анимацией.
-* **Библиотека стоек и ударов**:
-  * *Стойки (Дачи)*: Шидзентай (Ёй), Дзенкуцу-дачи, Киба-дачи, Кокуцу-дачи, Фудо-дачи, Ганкаку-дачи.
-  * *Удары руками (Цуки/Учи)*: Чоку-дзуки, Гяку-дзуки, Ой-дзуки, Кизами-дзуки, Рен-дзуки, Мороте-дзуки, Эмпи-учи, Уракен-учи, Тетцуи-учи, Шуто-учи.
-  * *Блоки (Уке)*: Агэ-уке, Гэдан-барай, Сото-уке, Учи-уке, Шуто-уке.
-  * *Удары ногами (Гери)*: Маэ-гери, Маваши-гери, Йоко-гери, Уширо-гери.
-* **Интерактивное управление**: вращение камеры 360°, плавный зум, пауза/воспроизведение, контроль скорости (0.25x – 2.0x), пошаговая навигация.
+### 1. Выполнение Ката «Хэйан Шодан» (Heian Shodan) в 3D Додзё
+3D-сенсей последовательно выполняет канонические связки (Гэдан-барай в Дзэнкуцу-дати, развороты по траектории эмбусэн, Ой-цуки тюдан) с синхронным отображением активного шага, стойки, оси эмбусэн и тактического свитка справа.
 
 <p align="center">
-  <img src="docs/screenshots/04_motion_lab_3d.png" alt="3D Motion Lab и виртуальный Сенсей" width="100%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+  <img src="docs/media/kata_heian_shodan_demo.gif" alt="Демонстрация 3D-анимации Ката Хэйан Шодан" width="100%" />
+</p>
+
+🎬 **Видео в HD-качестве (MP4):** [`docs/media/kata_heian_shodan_demo.mp4`](docs/media/kata_heian_shodan_demo.mp4)
+
+---
+
+### 2. Парный разбор Бункай (Тори и Укэ) в 3D
+Синхронное взаимодействие атакующего **Тори** (синее доги) и защищающегося **Укэ** (белое доги): сближение на боевую дистанцию Иссоку-итто, уход Тай-сабаки под углом, блок и встречный контрудар Гяку-дзуки / Тэтцуи с динамическим контролем дистанции Ма-ай и автоматическим переключением фаз в режиме «Весь бункай».
+
+<p align="center">
+  <img src="docs/media/bunkai_heian_shodan_demo.gif" alt="Демонстрация 3D-симуляции Бункай (Тори и Укэ)" width="100%" />
+</p>
+
+🎬 **Видео в HD-качестве (MP4):** [`docs/media/bunkai_heian_shodan_demo.mp4`](docs/media/bunkai_heian_shodan_demo.mp4)
+
+---
+
+## 🖥️ Интерфейс и функциональные модули
+
+### 📚 Атлас 26 канонических Ката Шотокан
+* Полный реестр всех 26 официальных ката Шотокан (от *Heian Shodan* до *Unsu* и *Gojushiho Dai*).
+* Фильтрация по уровню пояса (*9–8 Кю* … *1+ Дан*), павильонам (*Базовые*, *Главные*, *Высшие*), поиск, сортировка и добавление в *Избранное*.
+* Два режима просмотра: динамический атлас и сводный табличный реестр.
+
+<p align="center">
+  <img src="docs/screenshots/02_kata_catalog.png" alt="Атлас 26 Ката Шотокан" width="100%" />
 </p>
 
 ---
 
-### 📚 Интерактивный каталог 26 Ката Шотокан
-* Полный иллюстрированный реестр всех 26 официальных ката Шотокан (от *Heian Shodan* до *Unsu* и *Gojushiho Dai*).
-* Пошаговый разбор движений с таймингами, ключевыми акцентами и видео-вставками.
-* Гибкий поиск, фильтрация по сложности (ученические, мастерские), тегам и авторам.
+### 🥋 3D Арена Ката и пошаговый разбор
+* **Процедурное 3D Додзё** (`TraditionalDojo`) с татами, деревянными балками, сёдзи, тенями и канонической траекторией эмбусэн.
+* **Скелетная 3D-анимация 60 FPS** на базе библиотеки клипов Шотокан v4 (`karateka_techniques_v4.glb` / `karateka_lowpoly.glb`).
+* Режимы **«Пошагово»** (с автопереходом или зацикливанием) и **«Всё ката»** (с таймлайном), выбор скорости (`0.5x`, `1x`, `1.5x`, `2x`), слежение камеры, полноэкранный режим, маркеры **КИАЙ** и встроенные эталонные видео JKS.
 
 <p align="center">
-  <img src="docs/screenshots/02_kata_catalog.png" alt="Каталог 26 Ката Шотокан" width="100%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+  <img src="docs/screenshots/03_kata_detail.png" alt="3D Арена Ката Хэйан Шодан" width="100%" />
 </p>
 
 ---
 
-### 🔍 Детальный разбор Ката и шагов техники
-* Подробные карточки каждого шага ката с указанием стойки, направления, типа блока или удара.
-* Интегрированный видеоплеер для синхронного изучения движений.
+### 📖 Каталог боевых сценариев (Бункай)
+* Библиотека практических расшифровок элементов ката (включая канонический пошаговый бункай *Хэйан Шодан*).
+* Фильтрация по связанному ката, уровню подготовки (*Базовый / Сэнсэй / Мастер*) и избранному.
+* Система обсуждений, комментариев и модерации авторских разборов.
 
 <p align="center">
-  <img src="docs/screenshots/03_kata_detail.png" alt="Детальная страница ката с разбором шагов" width="100%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+  <img src="docs/screenshots/04_bunkai_catalog.png" alt="Каталог Бункай" width="100%" />
 </p>
 
 ---
 
-### 📖 Каталог Бункаев (прикладных расшифровок)
-* Публикация и изучение практических боевых расшифровок элементов ката.
-* Система комментариев, обсуждений и модерации материалов сообщества.
+### ⚔️ 3D-симуляция Бункай (Тори, Укэ и Укэ-2)
+* Одновременная симуляция **2 или 3 участников** (*Тори* в синем доги, *Укэ* в белом доги и опциональный фланговый *Укэ-2* в графитовом доги).
+* Движок `bunkaiScenarioEngine` + `bodyColliderSystem`: динамический расчёт дистанции **Ма-ай** (*То-ма*, *Иссоку-итто*, *Чика-ма*, партер), анти-проникновение тел и конечностей, непрерывное сохранение координат и ориентации между шагами (*State Persistence*).
+* Переключатель режимов **«Пошагово» / «Весь бункай»**, регулировка скорости (`0.5x – 2x`), визуальные индикаторы дистанции и векторов атаки, правый тактический свиток с описанием действий Тори и Укэ.
 
 <p align="center">
-  <img src="docs/screenshots/06_bunkai_catalog.png" alt="Каталог Бункаев" width="100%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+  <img src="docs/screenshots/05_bunkai_detail_3d.png" alt="3D Арена Бункай: Тори и Укэ" width="100%" />
 </p>
 
 ---
 
-### 💬 Real-Time Сообщество и Чат Додзё
-* **Общий чат Додзё** для открытого общения всех практикующих в реальном времени.
-* **Приватные диалоги (1-на-1)** между подтвержденными друзьями.
-* **Система друзей**: поиск пользователей, отправка, подтверждение, отклонение заявок.
-* Надежная аутентификация WebSocket-соединения по JWT и автопереподключение на базе Socket.IO.
+### 🛠️ Конструктор Бункай («Студия»)
+* Создание собственных боевых сценариев в формате **Дуэт (2 участника)** или **Трио (3 участника)** с возможностью загрузки канонического шаблона.
+* Универсальная панель настройки движений (`BunkaiMotionControlPanel`): выбор клипов атак и блоков, начальных и конечных стоек (*Дзэнкуцу*, *Кокуцу*, *Фудо*, *Киба*, *Сико*, *Хэйко*), углов атаки/ухода *Тай-сабаки*, дистанции *Ма-ай*, задержек и скраббинга по фазе шага.
 
 <p align="center">
-  <img src="docs/screenshots/05_chat_dojo.png" alt="Чат Додзё в реальном времени" width="100%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+  <img src="docs/screenshots/06_bunkai_studio.png" alt="Конструктор Бункай" width="100%" />
 </p>
 
 ---
 
-## 🛡️ Безопасность и Архитектура Доступа (Guest-Gating)
+### 📹 3D Мокап Студия (AI Motion Capture со смартфонов)
+* Бесмаркерный захват движений в реальном времени через **1, 2 или 3 смартфона** в канонической **Т-схеме** (фронтальная камера + левый и правый 3D-профили).
+* Подключение телефонов по **QR-коду** через локальный защищённый HTTPS-шлюз (порт `8443` / `8088`) в одной Wi-Fi сети или через публичный **Cloudflare Tunnel** (`start_mocap_tunnel`) для работы через 4G/LTE.
+* Сервер компьютерного зрения на **FastAPI + MediaPipe + OpenCV**: трекинг скелета и пальцев, защита от анатомических перегибов, живой отклик 3D-аватара и два режима записи (**«Целиком»** или **«По слоям»**: ноги / корпус и руки / кисти).
 
-* **Строгая трехролевая модель**: `guest`, `user`, `admin`.
-* **Guest-Gating**: неавторизованные посетители не имеют доступа к содержимому платформы — автоматический редирект на регистрацию/вход. Сервер возвращает `401 Unauthorized` на любые защищенные эндпоинты при отсутствии токена.
-* **JWT Access + httpOnly Refresh Cookie** с автоматической ротацией токенов.
-* Защита от эскалации привилегий: пользователи не могут повысить себе роль через клиентское API.
+<p align="center">
+  <img src="docs/screenshots/07_mocap_studio.png" alt="3D Мокап Студия" width="100%" />
+</p>
 
 ---
 
-## ⚙️ Архитектура базы данных Zero-SQL (MSSQL Stored Procedures)
+### 💬 Real-Time Сообщество, Соратники и Залы Додзё
+* **Общий чат Додзё**, **чаты клубов (Додзё)** и **приватные диалоги 1-на-1** на базе **Socket.IO** с JWT-аутентификацией и индикаторами набора текста.
+* **Система соратников (друзей)**: поиск пользователей, отправка/принятие/отклонение заявок, уведомления в реальном времени.
+* **Раздел «Додзё»**: создание и вступление в тренировочные клубы с собственными комнатами общения.
 
-* **Сервер не генерирует сырой SQL**. Вся бизнес-логика (права, видимость по ролям, защита от накруток, каскады, модерация, аудит) полностью инкапсулирована в Microsoft SQL Server.
-* **~45 хранимых процедур, 3 пользовательские функции и триггеры автообновления**.
-* Единая точка вызова `execProc.js` транслирует ошибки процедур формата `ERR|<HTTP-код>|<сообщение>` в типизированные HTTP-ответы API.
+<p align="center">
+  <img src="docs/screenshots/08_chat_dojo.png" alt="Чат Додзё в реальном времени" width="100%" />
+</p>
+
+---
+
+### 🛡️ Панель администратора и модератора
+* **4-ролевая модель доступа**: `guest`, `user`, `moderator`, `admin`.
+* **Модератор** проверяет и утверждает/отклоняет пользовательские *Ката*, *Бункай* и *Комментарии*.
+* **Администратор** дополнительно управляет учётными записями (блокировка/разблокировка, смена ролей), просматривает **Журнал системного аудита** (`ActivityLogs`), отслеживает запросы недостающих 3D-клипов (`Реестр 3D-анимаций`) и создаёт резервные копии БД MSSQL.
+
+<p align="center">
+  <img src="docs/screenshots/09_admin_dashboard.png" alt="Панель администратора" width="100%" />
+</p>
+
+---
+
+## 🔒 Безопасность и Архитектура Zero-SQL
+
+### Контроль доступа (Guest-Gating & RBAC)
+* **Guest-Gating**: неавторизованный посетитель (`guest`) имеет доступ только к страницам `/register`, `/login` и публичным маршрутам студии захвата. Все защищённые API-эндпоинты проверяют JWT и возвращают `401 Unauthorized` без токена.
+* **JWT Access + httpOnly Refresh Cookie**: ротация токенов, хеширование паролей `bcryptjs`, защита заголовков через `helmet`.
+
+### Zero-SQL (Microsoft SQL Server 2025)
+* **Бэкенд не выполняет сырые SQL-запросы** к таблицам. Вся бизнес-логика, фильтрация видимости по ролям, модерация, аудит, уведомления и каскадные операции инкапсулированы в СУБД.
+* **17 таблиц** (`schema.sql`), **71 хранимая процедура** (`procedures.sql`) и **5 триггеров** автообновления (`triggers.sql`).
+* Единый мост `execProc.js` транслирует прикладные ошибки из хранимых процедур формата `ERR|<HTTP-код>|<сообщение>` в структурированные ответы REST API.
 
 ---
 
@@ -106,43 +158,35 @@
 
 ```mermaid
 graph TD
-    subgraph Frontend ["Клиентская часть (React 18 + Vite)"]
-        UI[UI Pages & Components]
-        Store[Zustand Auth Store]
-        Canvas3D["Three.js / React Three Fiber<br/>(3D Sensei & Dojo)"]
-        SocketClient[Socket.IO Client]
-        AxiosClient[Axios REST Client]
+    subgraph Client ["Клиент и Прокси"]
+        Browser["React 18 SPA + Three.js<br/>(3D Ката, Бункай, Студия, Чат)"]
+        Nginx["Nginx Reverse Proxy & Cache<br/>(Порты 80 / 8080, Gzip, SPA)"]
+        Phones["Смартфоны (1–3 камеры)<br/>HTTPS Gateway :8443 / :8088"]
     end
 
-    subgraph Backend ["Серверная часть (Node.js + Express)"]
-        Router[Express Router & Middlewares]
-        AuthMid["authMiddleware (JWT Verify)"]
-        RoleMid["roleMiddleware (RBAC)"]
-        Controllers[API Controllers]
-        SocketServer["Socket.IO Server (Dojo & Private Chats)"]
-        RepoLayer["Repository Layer (*Repo.js)"]
-        ExecProc["execProc.js (DB Driver Bridge)"]
+    subgraph Backend ["Серверные сервисы"]
+        NodeAPI["Node.js + Express 4.19<br/>REST API & JWT/RBAC (:5000)"]
+        SocketIO["Socket.IO 4.7<br/>(Чаты Додзё и ЛС)"]
+        Repo["Repository Layer + execProc.js"]
+        MoCap["Python AI MoCap Studio<br/>FastAPI + MediaPipe + OpenCV (:8000)"]
     end
 
-    subgraph Database ["СУБД (Microsoft SQL Server 2022)"]
-        Procedures["45+ Stored Procedures<br/>(sp_Kata_*, sp_Bunkai_*, sp_Chat_*)"]
-        Triggers["Triggers & Constraints"]
-        Tables[("Таблицы: Users, Roles, Katas,<br/>Bunkai, Messages, Friends, Logs")]
+    subgraph Database ["СУБД Microsoft SQL Server 2025 (:1433)"]
+        SP["71 хранимая процедура<br/>(sp_Auth_*, sp_Kata_*, sp_Bunkai_*, sp_Admin_*)"]
+        Triggers["5 триггеров & ограничения"]
+        Tables[("17 таблиц: Users, Roles, Kata, KataSteps,<br/>Bunkai, Comments, ChatRooms, ChatMessages,<br/>Dojos, Friends, Favorites, Notifications, Logs, Backups")]
     end
 
-    UI --> AxiosClient
-    UI --> Canvas3D
-    UI --> SocketClient
-    Store --> AxiosClient
+    Browser --> Nginx
+    Nginx --> NodeAPI
+    Nginx <--> SocketIO
+    Nginx --> MoCap
+    Phones --> MoCap
 
-    AxiosClient --> Router
-    SocketClient <--> SocketServer
-    Router --> AuthMid --> RoleMid --> Controllers
-    Controllers --> RepoLayer
-    RepoLayer --> ExecProc
-    SocketServer --> RepoLayer
-    ExecProc --> Procedures
-    Procedures --> Tables
+    NodeAPI --> Repo
+    SocketIO --> Repo
+    Repo --> SP
+    SP --> Tables
     Triggers --> Tables
 ```
 
@@ -152,53 +196,56 @@ graph TD
 
 | Уровень | Технологии | Назначение |
 |---|---|---|
-| **Frontend** | React 18, Vite 5, React Router 6 | Компонентная структура SPA и клиентский роутинг |
-| **3D Графика** | Three.js, `@react-three/fiber`, `@react-three/drei` | 3D-сцена Додзё, скелетная анимация сенсея, освещение |
-| **Стейт & Анимации** | Zustand, Framer Motion | Глобальное состояние авторизации и плавные UI-переходы |
-| **Стилизация** | Custom CSS (Japanese Dark Aesthetic, Gold Accents) | Адаптивный темный тематический интерфейс |
-| **Backend** | Node.js 18+, Express 4, Helmet, Morgan | REST API сервер, CORS, безопасность HTTP-заголовков |
-| **Реалтайм** | Socket.IO 4.7 (Client & Server) | Двусторонний транспорт сообщений чатов |
-| **Аутентификация** | JWT (`jsonwebtoken`), `bcryptjs`, Cookie-Parser | Access/Refresh токены, безопасное хеширование |
-| **База данных** | Microsoft SQL Server (MSSQL), `tedious`, `sequelize` | Реляционная СУБД, выполнение хранимых процедур |
-| **Веб-прокси & Кэш** | Nginx Alpine, Gzip, HTTP/1.1 Keepalive | Обратный прокси, раздача статики, сжатие и кэширование |
+| **Frontend** | React `18.3`, Vite `5.3`, React Router `6.24`, Zustand `4.5`, Framer Motion `11.2`, Lucide React | Модульный SPA-интерфейс, ролевые гарды, ленивая загрузка чанков |
+| **3D Графика** | Three.js `0.163`, `@react-three/fiber` `8.16`, `@react-three/drei` `9.109` | 3D Додзё, скелетная анимация 60 FPS, эмбусэн, парная симуляция бункай |
+| **Backend** | Node.js `18+`, Express `4.19`, Helmet `7.1`, Morgan, Multer, `bcryptjs`, `jsonwebtoken` | REST API, JWT + httpOnly Refresh, загрузка медиа, проксирование MoCap |
+| **Real-Time** | Socket.IO `4.7` (Client & Server) | Общий чат, чаты додзё, приватные диалоги, статусы набора |
+| **AI MoCap** | Python, FastAPI / Uvicorn, MediaPipe `0.10.14+`, OpenCV `4.8+`, NumPy | Триангуляция 1–3 видеопотоков смартфонов, трекинг позы и кистей рук |
+| **База данных** | Microsoft SQL Server `2025`, `mssql` (`12.7`) | Zero-SQL архитектура: 17 таблиц, 71 хранимая процедура, 5 триггеров |
+| **Инфраструктура** | Docker Compose (6 контейнеров), Nginx Alpine, HTTPS Gateway, Cloudflare Tunnel | Оркестрация, Gzip-сжатие, долгосрочное HTTP-кэширование, мобильный доступ |
 
 ---
 
-## ⚡ Оптимизация производительности: «Первый экран» и Nginx Reverse Proxy
+## ⚡ Оптимизация производительности и Nginx
 
-### 1. Стратегия загрузки «Первый экран» (Above-the-Fold & Lazy Hydration)
-* **Приоритетная отрисовка 1-го экрана**: немедленный рендеринг критических элементов интерфейса (Header, Hero-баннер, Spotlight, органы управления), доступных пользователю сразу после открытия страницы.
-* **Компонент `LazySection`**: отложенный монтаж DOM-дерева секций ниже линии сгиба экрана (Below-the-fold) на базе `IntersectionObserver` (с упреждающим `rootMargin: 250px-350px`) и фоновой догрузкой через `requestIdleCallback`.
-* **Оптимизация изображений**:
-  * Фоновое изображение сенсея сжато с 684 КБ до 132 КБ (экономия 80%) с опережающим `<link rel="preload" as="image" fetchpriority="high">`.
-  * Миниатюры 26 ката переведены на оптимизированный формат, сэкономив свыше 12 МБ сетевого трафика.
-  * Все изображения карточек снабжены атрибутами `loading="lazy"` и `decoding="async"`.
-* **Отложенная инициализация Three.js**:
-  * Устранена избыточная синхронная фоновая предзагрузка 3D-моделей весом 37+ МБ (`karateka_lowpoly.glb`, `karateka_techniques_v4.glb`, `dojo.glb`). Модели скачиваются только по фактическому запросу 3D-рендеринга.
-  * Компоненты 3D-арены (`BunkaiMultiAvatarPlayer`, `ModularMotionMixer`) вынесены в динамические чанки `React.lazy()` с аккуратными плейсхолдерами во избежание сдвигов разметки (CLS = 0).
-
-### 2. Nginx Reverse Proxy & HTTP Кэш-сервер (Порты 80 и 8080)
-* **Агрессивное HTTP-кэширование**:
-  * Hashed production assets (`/assets/*`): `Cache-Control: public, max-age=31536000, immutable` (1 год).
-  * 3D-модели (`.glb`, `.gltf`) и JSON-анимации (`/anims/*`): `Cache-Control: public, max-age=2592000` (30 дней).
-  * `index.html`: `Cache-Control: no-cache, no-store, must-revalidate` (мгновенное получение обновлений).
-* **Потоковое Gzip-сжатие**: сжатие HTML, CSS, JS, SVG, JSON и бинарных GLB моделей с уровнем сжатия 6, уменьшающее объем передаваемых данных на 65–75%.
-* **Единый доменный шлюз**: устранение накладных расходов на предзапросы CORS (`OPTIONS`) за счет прямого проксирования `/api/` и WebSocket `/socket.io/` к Node.js, а также захвата движений `/studio/` к Python MoCap Studio.
+* **Above-the-Fold & `LazySection`**: приоритетный рендеринг первого экрана; отложенная гидратация секций ниже линии сгиба через `IntersectionObserver` и динамический `React.lazy()` для тяжёлых 3D-компонентов (`KataSequencer`, `BunkaiMultiAvatarPlayer`, `ModularMotionMixer`).
+* **Оптимизация ассетов**: фоновое изображение мастера сжато на ~80% (с `preload fetchpriority="high"`), исключена избыточная фоновая предзагрузка 3D GLB-моделей при старте приложения.
+* **Nginx Reverse Proxy & Cache** (`nginx/conf.d/default.conf`):
+  * `/assets/*` — `Cache-Control: public, max-age=31536000, immutable` (1 год);
+  * `.glb / .gltf / .json / изображения` — кэширование на 30 дней;
+  * `index.html` — `no-cache, no-store, must-revalidate`;
+  * Единая точка входа для `/api/`, `/socket.io/` и потоков `/studio`, `/cam1..3`, `/ws`.
 
 ---
 
 ## 🚀 Быстрый старт
 
 ### Требования
-* **Node.js** версии 18 или выше
-* **npm** версии 9+
-* **Microsoft SQL Server**
+* **Docker Desktop** (рекомендуемый запуск всего стека в 6 контейнерах)
+* либо локально: **Node.js 18+**, **Python 3.10+**, **Microsoft SQL Server**
 
----
+### Вариант А: Запуск через Docker Compose (6 контейнеров)
 
-### 1. Инициализация базы данных
+```bash
+cd bunkai-explorer
+docker compose up -d --build
+# или через npm:
+npm run docker:up
+```
 
-Примените файлы схемы, триггеров и процедур к вашему серверу MSSQL (через `sqlcmd` или SQL Server Management Studio):
+Поднимаются 6 контейнеров:
+1. `bunkai-explorer-mssql` — Microsoft SQL Server 2025 (порт `1433`)
+2. `bunkai-explorer-server` — Node.js Express + Socket.IO API (порт `5000`)
+3. `bunkai-explorer-client` — React + Three.js фронтенд (порт `5173`)
+4. `bunkai-explorer-nginx` — Nginx Reverse Proxy & HTTP Cache (порты `80`, `8080`)
+5. `bunkai-explorer-gateway` — локальный HTTPS-шлюз для камер смартфонов (порт `8443`)
+6. `bunkai-explorer-mocap-studio` — Python AI MoCap Studio (порты `8000`, `8088`)
+
+* **Основной вход (Nginx Production + Cache):** `http://localhost` (или `http://localhost:8080`)
+* **Dev-сервер Vite (HMR):** `http://localhost:5173`
+* **AI MoCap Studio:** `http://localhost:8000/studio`
+
+### Вариант Б: Инициализация БД вручную (при локальном MSSQL)
 
 ```bash
 sqlcmd -S localhost -U sa -P '<пароль>' -Q "CREATE DATABASE BunkaiExplorer"
@@ -207,98 +254,66 @@ sqlcmd -S localhost -U sa -P '<пароль>' -d BunkaiExplorer -i database/trig
 sqlcmd -S localhost -U sa -P '<пароль>' -d BunkaiExplorer -i database/procedures.sql
 ```
 
----
+И локальный запуск всех сервисов одной командой:
 
-### 2. Запуск проекта одной командой (Все сервисы + Python AI MoCap)
-
-Больше **не требуется** запускать сторонние `.bat` файлы — все сервисы стартуют автоматически:
-
-#### Вариант А: Запуск через Docker (6 контейнеров с Nginx Reverse Proxy)
-```bash
-docker compose up -d --build
-# или через npm:
-npm run docker:up
-```
-Поднимает 6 контейнеров:
-1. `bunkai-explorer-mssql` (MSSQL Server 2025, порт 1433)
-2. `bunkai-explorer-server` (Node.js API, порт 5000)
-3. `bunkai-explorer-client` (React Three.js UI, порт 5173)
-4. `bunkai-explorer-nginx` (Nginx Reverse Proxy & HTTP Cache, порты 80 и 8080)
-5. `bunkai-explorer-gateway` (HTTPS Шлюз для камер телефонов, порт 8443)
-6. `bunkai-explorer-mocap-studio` (Python AI MoCap Server, порты 8000 и 8088)
-
-* **Основной быстрый веб-вход**: `http://localhost` (или `http://localhost:8080`) — обслуживается Nginx с Gzip-сжатием и HTTP-кэшированием ассетов.
-* **Порт разработки Vite**: `http://localhost:5173` — для HMR в реальном времени.
-
-#### Вариант Б: Локальный запуск без сторонних bat-файлов
 ```bash
 npm run dev
-# или npm start
 ```
-Команда запускает:
-* **Python AI MoCap Studio** (`web_studio_server.py`) — автоматически проверяет порт 8000 и стартует процесс;
-* **Backend API** (`http://localhost:5000`);
-* **Frontend UI** (`http://localhost:5173`).
 
 ---
 
-### 3. Запуск компонентов по отдельности
-
-Если вы запускаете компоненты раздельно:
-* `cd server && npm run dev` — бэкенд автоматически проверяет и запускает Python AI MoCap, если он еще не запущен;
-* `cd client && npm run dev` — клиент Vite проксирует запросы на бэкенд и студию захвата движения.
-
----
-
-## 📁 Структура проекта
+## 📁 Структура проекта и документация
 
 ```
-Graduation_Project/
-├── client/                               # Фронтенд (React 18 + Vite)
+bunkai-explorer/
+├── client/                               # Фронтенд (React 18 + Vite + Three.js)
 │   ├── public/
-│   │   ├── anims/                        # JSON-файлы скелетных анимаций карате
-│   │   ├── images/kata/                  # Иллюстрации и схемы ката
-│   │   └── models/                       # 3D-модель сенсея (sensei.fbx) и текстуры
+│   │   ├── anims/                        # JSON-клипы скелетных анимаций карате
+│   │   ├── images/kata/                  # Постеры и схемы 26 ката
+│   │   ├── kata_data/                    # Канонические тайминги и события 26 ката
+│   │   └── models/                       # 3D-модели (dojo.glb, karateka_lowpoly.glb, karateka_techniques_v4.glb)
 │   └── src/
-│       ├── api/                          # Axios-клиент и эндпоинты
-│       ├── components/                   # Повторно используемые UI-компоненты
-│       ├── hooks/                        # Кастомные React-хуки (useChatSocket)
-│       ├── layouts/                      # Layouts и RouteGuards (Guest-Gating)
-│       ├── pages/                        # Страницы приложения
-│       │   ├── admin/                    # Панель администратора
-│       │   ├── MotionLabPage.jsx         # 3D-лаборатория стоек и ударов
-│       │   ├── KataDetailPage.jsx       # Страница ката с пошаговым разбором
-│       │   ├── BunkaiCatalog.jsx         # Каталог бункаев
-│       │   └── ChatPage.jsx              # Общий и личный чат (Socket.IO)
-│       ├── store/                        # Хранилище Zustand (authStore)
-│       └── three/                        # 3D-сцены: Dojo, KaratekaAvatar, BunkaiDuelScene
-├── database/                             # База данных MSSQL
-│   ├── schema.sql                        # DDL: таблицы, связи, внешние ключи, индексы
-│   ├── triggers.sql                      # Триггеры обновления дат и счетчиков
-│   ├── procedures.sql                    # ~45 хранимых процедур (вся бизнес-логика)
+│       ├── api/                          # Axios-клиент и модули REST API
+│       ├── components/                   # Переиспользуемые UI-компоненты (LazySection, JapaneseDecor и др.)
+│       ├── hooks/                        # Кастомные хуки (useChatSocket)
+│       ├── layouts/                      # MainLayout и RouteGuards (Guest-Gating + RBAC)
+│       ├── pages/                        # Страницы: Home, Kata, Bunkai, KarateStudio, Dojos, Chat, Friends, Profile, Admin
+│       ├── store/                        # Состояние Zustand (authStore)
+│       └── three/                        # 3D-движок: TraditionalDojo, KataSequencer, BunkaiMultiAvatarPlayer, bunkaiScenarioEngine
+├── database/                             # База данных Microsoft SQL Server (Zero-SQL)
+│   ├── schema.sql                        # 17 таблиц, индексы, внешние ключи
+│   ├── triggers.sql                      # 5 триггеров автообновления Updated_At
+│   ├── procedures.sql                    # 71 хранимая процедура
+│   ├── migrations/                       # SQL-миграции
 │   └── seed.template.sql                 # Шаблон начального наполнения
-├── docs/                                 # Документация проекта
-│   ├── screenshots/                      # Реальные скриншоты интерфейса
-│   └── api.md                            # Спецификация REST API и кодов ошибок
-├── server/                               # Бэкенд (Node.js + Express)
-│   ├── server.js                         # Точка входа HTTP и Socket.IO
-│   └── src/
-│       ├── controllers/                  # Контроллеры маршрутов
-│       ├── db/                           # execProc.js и сущностные репозитории (*Repo.js)
-│       ├── middlewares/                  # JWT auth, проверка ролей, multer, обработка ошибок
-│       ├── routes/                       # Express-роуты (/api/auth, /api/kata, etc.)
-│       ├── services/                     # Сервисы (authService, backupService, mediaService)
-│       └── sockets/                      # Обработчики событий Socket.IO (chatSocket.js)
-├── uploads/                              # Локальное хранилище аватаров и медиа
+├── docs/                                 # Документация, скриншоты, видео и записка
+│   ├── Пояснительная_Записка_Пятько.docx # Полная пояснительная записка к проекту
+│   ├── api.md                            # Спецификация REST API и Socket.IO событий
+│   ├── HEIAN_SHODAN_BUNKAI_MOTION_SPECIFICATION.md # Биомеханическая спецификация 18 шагов бункай
+│   ├── SHOTOKAN_V4_REPORT.md             # Отчёт по библиотеке техник и 26 ката (v4)
+│   ├── media/                            # GIF и MP4-демонстрации 3D-анимаций ката и бункай
+│   └── screenshots/                      # Актуальные скриншоты интерфейса
+├── karate_motion_studio/                 # Python AI MoCap Studio (FastAPI + MediaPipe + OpenCV)
+├── nginx/                                # Конфигурация Nginx Reverse Proxy и кэширования
+├── scripts/                              # Скрипты запуска, SSL/сети, функциональных тестов и аудита
+├── server/                               # Бэкенд (Node.js + Express + Socket.IO + mssql)
+│   ├── server.js                         # Точка входа HTTP и WebSocket
+│   └── src/                              # controllers, db (execProc + Repos), middlewares, routes, services, sockets
+├── docker-compose.yml                    # Стек из 6 сервисов
 └── README.md                             # Документация проекта
 ```
 
 ---
 
-## 🧪 Сценарии проверки
+## 🧪 Проверка и тестирование
 
-1. **Проверка Guest-Gating**: Откройте `http://localhost:5173/` без авторизации — приложение автоматически выполнит редирект на `/register`. Запрос к API без токена возвращает `401 Unauthorized`.
-2. **Регистрация и Вход**: Зарегистрируйте аккаунт на странице `/register`. Пользователь получает доступ к каталогам и личному кабинету.
-3. **3D Motion Lab**: В разделе *Motion Lab* доступно управление 3D-моделью мастера в японском додзё, переключение стоек (*Zenkutsu-dachi*, *Kiba-dachi*) и ударов (*Gyaku-zuki*, *Mae-geri*), а также регулировка скорости анимации.
-4. **Каталог Ката и Бункай**: Просмотр списка 26 ката Шотокан, переход на страницу с разбором шагов техники и видеоматериалами.
-5. **Real-Time Чат**: Откройте чат Додзё и отправьте сообщение — доставка участникам происходит мгновенно по WebSocket (Socket.IO).
+```bash
+# Функциональные ролевые тесты (guest, user, moderator, admin) при запущенном стеке:
+npm run test:functional
+
+# Аудит производительности первого экрана и конфигурации Nginx:
+npm run audit:performance
+
+# Юнит-тесты ядра сервера:
+node --test server/tests/server_core.test.js
+```

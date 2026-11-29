@@ -3,8 +3,8 @@
    ========================================================= */
 
 .scroll-banner {
-  background: linear-gradient(180deg, #191612 0%, #13100d 100%);
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #17130e 0%, #110d0a 100%);
+  border: 1px solid var(--wood-highlight);
   border-radius: var(--radius-sm);
   padding: 3.2rem 2.5rem;
   position: relative;
@@ -133,9 +133,12 @@
    ========================================================= */
 
 .studio-callout-section {
-  background: linear-gradient(180deg, #16120f 0%, #120e0b 100%);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  background:
+    linear-gradient(90deg, var(--shoji-grid) 1px, transparent 1px),
+    linear-gradient(180deg, #15110d 0%, #100d0a 100%);
+  background-size: 140px 100%, 100% 100%;
+  border-top: 1px solid var(--wood-highlight);
+  border-bottom: 1px solid var(--wood-highlight);
   padding: 5.5rem 0;
   position: relative;
 }

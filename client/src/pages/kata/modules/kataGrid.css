@@ -1,333 +1,224 @@
-/* --- 6. ПАВИЛЬОНЫ И ДИНАМИЧЕСКИЙ BENTO-АТЛАС --- */
-.atlas-pavilion {
+/* =========================================================
+   АТЛАС КАТА СТИЛЬ 2 — 2-КОЛОНОЧНЫЙ АРХИТЕКТУРНЫЙ РЕЕСТР КАТА
+   ========================================================= */
+.atlas-workbench {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .atlas-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
+.atlas-ledger-col {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
 }
 
-.atlas-pavilion__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.9rem;
+.atlas-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
 }
 
-.atlas-pavilion__title-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
+@media (max-width: 720px) {
+  .atlas-ledger-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-.atlas-pavilion__title {
-  font-size: 1.35rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  margin: 0;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.atlas-pavilion__kanji {
-  font-family: var(--font-kanji);
-  font-size: 1.05rem;
-  color: var(--gold);
-}
-
-.atlas-pavilion__desc {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin: 0.35rem 0 0;
-  line-height: 1.5;
-  max-width: 720px;
-}
-
-.atlas-pavilion__count {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border-subtle);
-  padding: 3px 9px;
-  border-radius: 12px;
-  white-space: nowrap;
-}
-
-/* ДИНАМИЧЕСКИЙ BENTO-ФЛЕКС: линии ВСЕГДА 100% полные (карточки масштабируются по ширине) */
-.atlas-bento-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.35rem;
-}
-
-/* Базовый стиль карточки ката */
-.atlas-card {
-  flex: 1 1 280px;
-  min-width: 270px;
-  max-width: 100%;
-  background: #171310;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+.atlas-tile {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--wood-highlight);
+  border-left: 2px solid var(--wood-highlight);
+  border-radius: 2px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  text-decoration: none;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.atlas-tile:hover {
+  border-color: rgba(210, 168, 78, 0.65);
+  background: var(--bg-surface-elevated);
+}
+
+.atlas-tile.active {
+  border-color: var(--gold);
+  border-left: 3px solid var(--accent-red);
+  background: var(--bg-surface-elevated);
+}
+
+.atlas-tile__media {
   position: relative;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-}
-
-.atlas-card:hover {
-  border-color: var(--gold-border);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 14px rgba(212, 162, 76, 0.22);
-}
-
-.atlas-card.active {
-  border-color: var(--accent-red);
-  box-shadow: 0 0 0 1px var(--accent-red), 0 6px 20px rgba(0, 0, 0, 0.65);
-}
-
-/* БОЛЬШАЯ HERO-КАРТОЧКА КАТА (Занимает пропорционально в 2 раза больше места на строке) */
-.atlas-card--hero {
-  flex: 2 1 540px;
-  min-width: 320px;
-}
-
-.atlas-card--hero .atlas-card__media {
   aspect-ratio: 16 / 9;
-  height: auto;
-}
-
-.atlas-card--hero .atlas-card__title {
-  font-size: 1.35rem;
-}
-
-/* Медиа-шапка карточки с изображением (16:9 Widescreen, полностью без обрезки) */
-.atlas-card__media {
-  position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 155px;
-  background: #0c0a08;
+  background: var(--bg-void);
+  border-bottom: 1px solid var(--wood-highlight);
   overflow: hidden;
 }
 
-.atlas-card__img {
+.atlas-tile__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
-  transition: transform 0.4s ease;
   display: block;
+  transition: transform 0.35s ease;
 }
 
-.atlas-card:hover .atlas-card__img {
-  transform: scale(1.04);
+.atlas-tile:hover .atlas-tile__img {
+  transform: scale(1.03);
 }
 
-.atlas-card__media-overlay {
+.atlas-tile__media-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.05) 60%, rgba(20, 16, 13, 0.65) 100%);
+  background: linear-gradient(180deg, rgba(13, 11, 9, 0.15) 0%, rgba(13, 11, 9, 0.65) 100%);
   pointer-events: none;
 }
 
-/* Цветная полоса пояса на карточке */
-.atlas-card__belt-ribbon {
+.atlas-tile__fav-btn {
   position: absolute;
-  bottom: 0;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 2px;
+  background: rgba(13, 11, 9, 0.84);
+  border: 1px solid var(--wood-highlight);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.atlas-tile__fav-btn:hover,
+.atlas-tile__fav-btn.active {
+  border-color: var(--gold);
+  background: rgba(21, 17, 13, 0.96);
+}
+
+.atlas-tile__belt-ribbon {
+  position: absolute;
   left: 0;
+  bottom: 0;
   right: 0;
   height: 3px;
-  border-top: 1px solid rgba(0, 0, 0, 0.5);
-  box-shadow: 0 0 8px currentColor;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-/* Водяной каллиграфический знак на постере */
-.atlas-card__watermark-kanji {
-  position: absolute;
-  bottom: 8px;
-  right: 12px;
-  font-family: var(--font-kanji);
-  font-size: 2.8rem;
-  color: rgba(255, 255, 255, 0.12);
-  pointer-events: none;
-  line-height: 1;
-}
-
-.atlas-card--hero .atlas-card__watermark-kanji {
-  font-size: 4rem;
-  color: rgba(255, 255, 255, 0.15);
-}
-
-.atlas-card__media-badges {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  z-index: 2;
-}
-
-.atlas-card__idx-pill {
-  font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--gold-bright);
-  background: rgba(14, 11, 8, 0.88);
-  border: 1px solid rgba(212, 162, 76, 0.35);
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
-.atlas-card__hero-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, #ba261b 0%, #8a1c14 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.04em;
-}
-
-/* Тело карточки */
-.atlas-card__body {
-  padding: 1.15rem 1.35rem;
+.atlas-tile__content {
+  padding: 0.9rem 1.05rem 1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 0.65rem;
   flex: 1;
 }
 
-.atlas-card__header-row {
+.atlas-tile__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 0.45rem;
+  gap: 0.5rem;
 }
 
-.atlas-card__titles {
-  display: flex;
-  flex-direction: column;
-}
-
-.atlas-card__kanji-subtitle {
-  font-family: var(--font-kanji);
-  font-size: 0.82rem;
-  color: var(--gold);
-}
-
-.atlas-card__title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 2px 0 0;
-  line-height: 1.25;
-}
-
-.atlas-card__desc {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  margin: 0.4rem 0 1rem;
-}
-
-/* Подвал карточки: только пояс и число шагов */
-.atlas-card__footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-subtle);
-  margin-top: auto;
-}
-
-.atlas-card__meta-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.atlas-card__steps-pill {
+.atlas-tile__num-kyu {
   font-size: 0.72rem;
+  font-weight: 700;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 2px 6px;
-  border-radius: 3px;
-  white-space: nowrap;
-  flex-shrink: 0;
+  font-family: var(--font-mono);
 }
 
-.atlas-card__dojo-tag {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--gold);
+.atlas-tile__top-right {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: rgba(212, 162, 76, 0.1);
-  border: 1px solid rgba(212, 162, 76, 0.28);
-  padding: 3px 8px;
-  border-radius: 4px;
-  transition: all 0.2s ease;
+  gap: 0.45rem;
+}
+
+.atlas-tile__belt-bar {
+  width: 14px;
+  height: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-block;
+}
+
+.atlas-tile__title {
+  margin: 0.2rem 0 0.15rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.atlas-tile__kanji {
+  font-family: var(--font-jp);
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+
+.atlas-tile__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(58, 44, 30, 0.65);
+  font-size: 0.75rem;
+}
+
+.atlas-tile__meta {
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atlas-tile__open {
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.atlas-card:hover .atlas-card__dojo-tag {
-  background: var(--gold);
-  color: #12100e;
-  border-color: var(--gold-bright);
+.atlas-tile__open:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
 }
 
-.atlas-card:hover .dojo-tag-arrow {
-  transform: translateX(3px);
+.atlas-fav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.dojo-tag-arrow {
-  display: inline-block;
-  transition: transform 0.2s ease;
+.atlas-fav-btn:hover {
+  border-color: var(--wood-highlight);
 }
 
-/* Пустое состояние */
 .empty-state-box {
-  background: #171310;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 3rem 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--wood-highlight);
+  border-radius: 2px;
+  padding: 2.5rem 1.5rem;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-}
-
-.empty-state-box h3 {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  margin: 0;
-  color: var(--text-primary);
-}
-
-.empty-state-box p {
-  color: var(--text-secondary);
-  margin: 0;
-  max-width: 440px;
-}
-
-
-.atlas-card--standard .atlas-card__body {
-  padding: 1rem 1.15rem;
+  gap: 0.65rem;
 }

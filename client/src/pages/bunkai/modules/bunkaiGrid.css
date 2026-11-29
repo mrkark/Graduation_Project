@@ -1,270 +1,301 @@
-/* --- 3. СЕТКА БОЕВЫХ СИТУАЦИЙ (ENCOUNTER UNITS) --- */
-.bunkai-grid {
+/* =========================================================
+   БУНКАЙ СТИЛЬ 2 — 2-КОЛОНОЧНЫЙ ВЕРСТАК (Featured Duel + Ledger Tiles)
+   ========================================================= */
+.bunkai-workbench {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 2rem;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
 
-@media (max-width: 640px) {
-  .bunkai-grid {
+@media (max-width: 1020px) {
+  .bunkai-workbench {
     grid-template-columns: 1fr;
   }
 }
 
-.bunkai-unit {
-  content-visibility: auto;
-  contain-intrinsic-size: 260px;
-  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(20, 18, 16, 0.95) 100%);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--timber-medium);
-  border-radius: var(--radius-md);
-  padding: 2.2rem;
+/* ЛЕВАЯ ПАНЕЛЬ — ИЗБРАННЫЙ СЦЕНАРИЙ В ФОКУСЕ */
+.bunkai-featured {
+  position: sticky;
+  top: 88px;
+  background: var(--bg-surface);
+  border: 1px solid var(--wood-highlight);
+  border-top: 2px solid var(--gold);
+  border-radius: 2px;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  text-decoration: none;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--shadow-card);
-  position: relative;
-  overflow: hidden;
+  gap: 1.05rem;
 }
 
-.bunkai-unit::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--timber-medium), var(--border));
-  transition: background 0.22s ease;
+@media (max-width: 1020px) {
+  .bunkai-featured {
+    position: static;
+  }
 }
 
-.bunkai-unit:hover {
-  border-color: var(--gold);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(212, 162, 76, 0.25);
-}
-
-.bunkai-unit:hover::before {
-  background: var(--gold);
-}
-
-.bunkai-unit__dynamic-strip {
+.bunkai-featured__eyebrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.bunkai-featured__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.bunkai-featured__kata-ref {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bunkai-featured__duel-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.bunkai-featured__role-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.bunkai-featured__role-col:first-child {
+  border-right: 1px solid var(--border);
+  padding-right: 0.75rem;
+}
+
+.bunkai-featured__role-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.bunkai-featured__role-label--tori {
+  color: #93c5fd;
+}
+
+.bunkai-featured__role-label--uke {
+  color: var(--gold);
+}
+
+.bunkai-featured__role-tech {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.bunkai-featured__metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(210, 168, 78, 0.06);
+  border: 1px solid rgba(210, 168, 78, 0.2);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.bunkai-featured__metrics strong {
+  color: var(--gold);
+}
+
+.bunkai-featured__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.bunkai-featured__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.bunkai-featured__secondary-actions {
+  display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
-.bunkai-unit__roles {
+.bunkai-featured__launch {
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* ПРАВАЯ КОЛОНКА — СЕТКА СЦЕНАРИЕВ В КЕДРОВЫХ ЯЧЕЙКАХ */
+.bunkai-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .bunkai-ledger-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bunkai-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--wood-highlight);
+  border-left: 2px solid var(--wood-highlight);
+  border-radius: 2px;
+  padding: 1.05rem 1.15rem;
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+  min-height: 162px;
 }
 
-.bunkai-role-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 2px 8px;
-  border-radius: 2px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.bunkai-tile:hover {
+  border-color: rgba(210, 168, 78, 0.65);
+  background: var(--bg-surface-elevated);
 }
 
-.bunkai-role-tag--uke {
-  background: rgba(58, 95, 140, 0.2);
-  border: 1px solid rgba(86, 138, 199, 0.4);
-  color: #8bb8ea;
+.bunkai-tile.active {
+  border-color: var(--gold);
+  border-left: 3px solid var(--accent-red);
+  background: var(--bg-surface-elevated);
 }
 
-.bunkai-role-tag--tori {
-  background: rgba(184, 41, 41, 0.2);
-  border: 1px solid rgba(220, 60, 60, 0.4);
-  color: #ff9191;
-}
-
-.bunkai-role-kanji {
-  font-family: var(--font-brush);
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.bunkai-unit__role-arrow {
-  color: var(--gold);
-  font-size: 0.85rem;
-  padding: 0 0.2rem;
-}
-
-.bunkai-unit__difficulty {
-  font-size: 0.73rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 2px;
-  background: rgba(212, 162, 76, 0.1);
-  color: var(--gold);
-  border: 1px solid rgba(212, 162, 76, 0.3);
-}
-
-.bunkai-unit__title {
-  font-size: 1.35rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 0.8rem;
-  line-height: 1.35;
-}
-
-.bunkai-unit__desc {
-  font-size: 0.92rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  margin-bottom: 1.8rem;
-  flex: 1;
-}
-
-/* Индикатор дистанции Ма-ай — Задача 17: без переносов */
-.bunkai-unit__maai-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  margin-bottom: 1.25rem;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border-subtle);
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-xs);
-  white-space: nowrap;
-}
-
-.bunkai-unit__maai-badge strong,
-.bunkai-unit__maai-badge span {
-  white-space: nowrap;
-}
-
-.bunkai-maai-kanji {
-  font-family: var(--font-brush);
-  font-size: 1rem;
-  color: var(--gold);
-  line-height: 1;
-}
-
-.bunkai-unit__footer {
+.bunkai-tile__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
-  flex-wrap: nowrap;
+  gap: 0.5rem;
 }
 
-.bunkai-unit__author {
-  font-size: 0.82rem;
+.bunkai-tile__kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bunkai-tile__top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bunkai-tile__diff {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bunkai-tile__title {
+  margin: 0.25rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.bunkai-tile__desc {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bunkai-tile__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(58, 44, 30, 0.65);
+  font-size: 0.76rem;
+}
+
+.bunkai-tile__meta {
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.bunkai-canonical-tag {
-  font-size: 0.76rem;
+.bunkai-tile__open {
   color: var(--gold);
-  letter-spacing: 0.04em;
-  font-weight: 600;
-  text-transform: uppercase;
+  font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.bunkai-author-label {
-  color: var(--text-muted);
+.bunkai-tile__open:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
 }
 
-/* Задача 19: кнопка "Симуляция 3D" строго в 1 строку */
-.bunkai-unit__action {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-primary);
+.bunkai-fav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 3px;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: color 0.16s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.bunkai-unit__action span {
-  white-space: nowrap;
-}
-
-.bunkai-unit:hover .bunkai-unit__action {
-  color: var(--gold);
-}
-
-/* Кнопка добавления в избранное (Задача 8) */
-.bunkai-fav-btn {
-  background: rgba(24, 20, 16, 0.92);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  color: #f3f4f6;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  padding: 0;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 .bunkai-fav-btn:hover {
-  transform: scale(1.15);
-  border-color: rgba(239, 68, 68, 0.65);
-  background: rgba(239, 68, 68, 0.18);
-  color: #ef4444;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+  border-color: var(--wood-highlight);
 }
 
-.bunkai-fav-btn.active {
-  border-color: #ef4444;
-  background: rgba(229, 57, 53, 0.3);
-  color: #ef4444;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
-}
-
-/* Кнопка запуска видео японского бункая */
 .bunkai-video-btn {
-  background: rgba(212, 162, 76, 0.12);
-  border: 1px solid rgba(212, 162, 76, 0.35);
-  color: var(--gold);
-  border-radius: var(--radius-xs);
-  padding: 0.3rem 0.65rem;
-  font-size: 0.78rem;
+  background: rgba(188, 42, 34, 0.14);
+  border: 1px solid rgba(188, 42, 34, 0.45);
+  border-radius: 2px;
+  padding: 0.25rem 0.55rem;
+  color: #fca5a5;
+  font-size: 0.72rem;
   font-weight: 600;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
+  gap: 0.3rem;
 }
 
 .bunkai-video-btn:hover {
-  background: var(--gold);
-  color: #141210;
-  border-color: var(--gold);
-  transform: translateY(-1px);
+  background: rgba(188, 42, 34, 0.26);
+  color: #ffffff;
 }

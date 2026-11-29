@@ -56,9 +56,9 @@
 
 /* 2. ПАНЕЛЬ ОСНОВНЫХ МЕТАДАННЫХ */
 .bunkai-studio__meta-panel {
-  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(20, 18, 16, 0.95) 100%);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--timber-medium);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, #0d0b09 100%);
+  border: 1px solid var(--wood-highlight);
+  border-top: 2px solid var(--gold);
   border-radius: var(--radius-sm);
   padding: 1.75rem;
   margin-bottom: 1.5rem;
@@ -129,12 +129,12 @@
 /* 3. 3D АРЕНА РЕДАКТИРОВАНИЯ */
 .bunkai-studio__arena-wrap {
   margin-bottom: 1.5rem;
-  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(20, 18, 16, 0.98) 100%);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--timber-medium);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, #0d0b09 100%);
+  border: 1px solid var(--wood-highlight);
+  border-top: 3px solid var(--gold);
   border-radius: var(--radius-sm);
   padding: 0.85rem;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(212, 162, 76, 0.15);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(210, 168, 78, 0.14);
 }
 
 .bunkai-studio__arena-bar {

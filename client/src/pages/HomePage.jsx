@@ -1,77 +1,35 @@
 import { Link } from 'react-router-dom';
-import { HankoSeal, ShotokanTiger, DojoDivider, KakejikuScroll } from '../components/ui/JapaneseDecor';
+import { HankoSeal, ShotokanTiger, DojoDivider } from '../components/ui/JapaneseDecor';
 import LazySection from '../components/ui/LazySection';
 import './HomePage.css';
 
 export default function HomePage() {
   return (
     <div className="home fade-in">
-      {/* 1. ПЕРВЫЙ ЭКРАН (1-Й ЭКРАН / CRITICAL VIEWPORT): ФОТО МАСТЕРА В ДОДЗЁ + СВИТОК КАКЭМОНО */}
+      {/* 1. СТИЛЬ 2 · АРХИТЕКТУРНАЯ ДВУХСЕКЦИОННАЯ СЦЕНА ДОДЗЁ (УРУСИ, СЁДЗИ И ХИНОКИ) */}
       <section className="hero-dojo">
-        {/* Фоновое аутентичное фото мастера в традиционном зале с предельным приоритетом LCP */}
-        <div className="hero-dojo__bg">
-          <img
-            src="/karate_master_realistic.jpg"
-            fetchpriority="high"
-            loading="eager"
-            decoding="async"
-            className="hero-dojo__bg-img"
-            alt="Мастер традиционного каратэдо Шотокан"
-          />
-        </div>
-        {/* Многослойное градиентное затемнение для идеального контраста */}
-        <div className="hero-dojo__scrim" />
-        {/* Тонкий карниз додзё */}
         <div className="hero-dojo__timber-top" />
 
-        <div className="container hero-dojo__container">
-          <div className="hero-dojo__composite">
-            {/* Традиционный вертикальный свиток какэмоно */}
-            <div className="hero-dojo__scroll-col">
-              <KakejikuScroll
-                title="空手道"
-                subtitle="松濤館流"
-                sealText="武徳"
-                className="hero-dojo__kakejiku"
-              />
-            </div>
-
-            {/* Главный текстовый блок первого экрана */}
-            <div className="hero-dojo__content">
+        <div className="hero-dojo__stage">
+          {/* Левый пролёт: подсвеченная решётка Сёдзи, типографика и философия */}
+          <div className="hero-dojo__left">
+            <div className="hero-dojo__left-top">
               <div className="hero-dojo__kicker-wrap">
-                <span className="hero-dojo__kicker">
-                  伝統空手道 · 松濤館流
-                </span>
                 <HankoSeal text="正伝" size="sm" variant="vermilion" shape="square" title="Каноническая традиция Шотокан" />
+                <span className="hero-dojo__kicker">
+                  Архитектура традиционного Додзё · 松濤館流
+                </span>
               </div>
 
               <h1 className="hero-dojo__headline">
-                Путь истинной формы. <br />
-                Боевой дух Додзё.
+                Путь истинной <br />
+                формы и удара.
               </h1>
 
               <p className="hero-dojo__description">
-                Интерактивная среда изучения 26 канонических ката мастера Гитина Фунакоси.
-                Пространственная геометрия эмбусэн, механика стоек и прикладной бункай в трёхмерном пространстве.
+                Трёхмерная среда для изучения 26 канонических ката мастера Гитина Фунакоси,
+                векторов эмбусэн и боевой биомеханики бункай на виртуальном татами.
               </p>
-
-              {/* Телеметрия школы Шотокан */}
-              <div className="hero-dojo__telemetry">
-                <div className="hero-dojo__telemetry-item">
-                  <span className="hero-dojo__telemetry-kanji">型</span>
-                  <span><strong>26</strong> Канонических ката</span>
-                </div>
-                <span className="hero-dojo__telemetry-sep">·</span>
-                <div className="hero-dojo__telemetry-item">
-                  <span className="hero-dojo__telemetry-kanji">分</span>
-                  <span><strong>3D</strong> Боевой Бункай</span>
-                </div>
-                <span className="hero-dojo__telemetry-sep">·</span>
-                <div className="hero-dojo__telemetry-item">
-                  <span className="hero-dojo__telemetry-kanji">線</span>
-                  <span><strong>Оси</strong> Эмбусэн</span>
-                </div>
-              </div>
 
               <div className="hero-dojo__actions">
                 <Link to="/kata" className="btn btn-primary hero-dojo__btn-main">
@@ -80,86 +38,101 @@ export default function HomePage() {
                 </Link>
                 <Link to="/bunkai" className="btn btn-subtle hero-dojo__btn-secondary">
                   <span>Боевые разборы Бункай</span>
-                  <HankoSeal text="解" size="sm" variant="vermilion" shape="circle" />
+                  <HankoSeal text="解" size="sm" variant="vermilion" shape="square" />
                 </Link>
               </div>
+            </div>
+
+            <div className="hero-dojo__kun-bar">
+              <span className="hero-dojo__kun-quote">«Каратэ начинается и заканчивается поклоном.»</span>
+              <span className="hero-dojo__kun-jp">礼に始まり礼に終る</span>
+            </div>
+          </div>
+
+          {/* Правый пролёт: сцена мастера в зале Додзё + вертикальная табличка + Кинцуги телеметрия */}
+          <div className="hero-dojo__right">
+            <img
+              src="/karate_master_realistic.jpg"
+              fetchpriority="high"
+              loading="eager"
+              decoding="async"
+              className="hero-dojo__bg-img"
+              alt="Мастер традиционного каратэдо Шотокан"
+            />
+            <div className="hero-dojo__right-scrim" />
+
+            <div className="hero-dojo__kakejiku-plate" aria-label="Свиток Шотокан">
+              <span>松濤館</span>
+              <HankoSeal text="道" size="sm" variant="vermilion" shape="square" />
+            </div>
+
+            <div className="hero-dojo__kintsugi-hud">
+              <div className="hero-dojo__hud-cell">
+                <span className="hero-dojo__hud-label">Канонические формы</span>
+                <strong className="hero-dojo__hud-val">26 Ката</strong>
+              </div>
+              <div className="hero-dojo__hud-cell">
+                <span className="hero-dojo__hud-label">Боевое применение</span>
+                <strong className="hero-dojo__hud-val">3D Бункай</strong>
+              </div>
+              <div className="hero-dojo__hud-cell">
+                <span className="hero-dojo__hud-label">Геометрия шагов</span>
+                <strong className="hero-dojo__hud-val">Эмбусэн</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. СВЯЗАННЫЕ КЕДРОВЫЕ ПРОЛЁТЫ (ТРИ СТОЛПА МАСТЕРСТВА) */}
+        <div className="pillars-dock">
+          <div className="pillars-grid">
+            <div className="pillar-item">
+              <div className="pillar-header">
+                <h3 className="pillar-title">Эмбусэн · Векторы</h3>
+                <span className="pillar-kanji-box">線</span>
+              </div>
+              <p className="pillar-text">
+                Пространственная геометрия шагов, скручивания бёдер (Коси) и разворотов на оси боя в 3D-пространстве.
+              </p>
+              <Link to="/kata" className="pillar-link">
+                <span>Каталог 26 форм</span>
+                <span className="pillar-link-arr">→</span>
+              </Link>
+            </div>
+
+            <div className="pillar-item">
+              <div className="pillar-header">
+                <h3 className="pillar-title">Кимэ · Фокус силы</h3>
+                <span className="pillar-kanji-box pillar-kanji-box--red">極</span>
+              </div>
+              <p className="pillar-text">
+                Концентрация импульса в точке удара с мгновенной фиксацией суставов и центра Тандэн.
+              </p>
+              <Link to="/bunkai" className="pillar-link">
+                <span>Сценарии бункай</span>
+                <span className="pillar-link-arr">→</span>
+              </Link>
+            </div>
+
+            <div className="pillar-item">
+              <div className="pillar-header">
+                <h3 className="pillar-title">Ма-ай · Дистанция</h3>
+                <span className="pillar-kanji-box">間</span>
+              </div>
+              <p className="pillar-text">
+                Динамический контроль боевой дистанции Тори и Укэ через 3D-симуляцию и захват движений с камер.
+              </p>
+              <Link to="/karate-studio" className="pillar-link">
+                <span>3D Мокап Студия</span>
+                <span className="pillar-link-arr">→</span>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. ТРИ СТОЛПА ДОДЗЁ — Отложенная догрузка ниже первого экрана */}
-      <LazySection minHeight="380px" rootMargin="300px">
-        <section className="pillars-section">
-          <div className="container">
-            <div className="section-head-dojo">
-              <span className="section-kicker">Основы воинского искусства</span>
-              <h2 className="section-title-dojo">Три столпа мастерства Шотокан</h2>
-            </div>
-
-            <div className="pillars-grid">
-              {/* Столп 1: Эмбусэн */}
-              <div className="pillar-item">
-                <div className="pillar-header">
-                  <span className="pillar-num">一</span>
-                  <HankoSeal text="線" size="sm" variant="gold" shape="square" />
-                </div>
-                <h3 className="pillar-title">Эмбусэн (演武線) · Векторы</h3>
-                <p className="pillar-text">
-                  Пространственная геометрия шагов и поворотов. Изучайте ось баланса, углы скручивания
-                  бёдер (Koshi) и траектории перемещения в интерактивном 3D-пространстве.
-                </p>
-                <Link to="/kata" className="pillar-link">
-                  <span>Каталог 26 форм</span>
-                  <span className="pillar-link-arr">→</span>
-                </Link>
-              </div>
-
-              {/* Столп 2: Кимэ */}
-              <div className="pillar-item">
-                <div className="pillar-header">
-                  <span className="pillar-num">二</span>
-                  <HankoSeal text="極" size="sm" variant="vermilion" shape="square" />
-                </div>
-                <h3 className="pillar-title">Кимэ (極め) · Фокус силы</h3>
-                <p className="pillar-text">
-                  Предельная концентрация взрывной силы в точке удара с мгновенной фиксацией суставов
-                  и брюшного пресса (Тандэн). Точность важнее грубой силы.
-                </p>
-                <Link to="/bunkai" className="pillar-link">
-                  <span>Сценарии бункай</span>
-                  <span className="pillar-link-arr">→</span>
-                </Link>
-              </div>
-
-              {/* Столп 3: Ма-ай */}
-              <div className="pillar-item">
-                <div className="pillar-header">
-                  <span className="pillar-num">三</span>
-                  <HankoSeal text="間" size="sm" variant="gold" shape="square" />
-                </div>
-                <h3 className="pillar-title">Ма-ай (間合い) · Дистанция</h3>
-                <p className="pillar-text">
-                  Динамический контроль боевой дистанции между Тори и Укэ. Анализ дистанций
-                  Тика-ма (ближняя), Иссоку-итто (шаг-удар) и То-ма (дальняя).
-                </p>
-                <Link to="/karate-studio" className="pillar-link">
-                  <span>3D Мокап Студия</span>
-                  <span className="pillar-link-arr">→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </LazySection>
-
-      {/* Японский орнаментальный разделитель */}
-      <LazySection minHeight="40px" rootMargin="250px">
-        <DojoDivider kanji="松濤館" />
-      </LazySection>
-
       {/* 3. ВИТРИНА НАЧАЛЬНЫХ ФОРМ ХЭЙАН — Отложенная догрузка */}
-      <LazySection minHeight="450px" rootMargin="300px">
+      <LazySection minHeight="420px" rootMargin="300px">
         <section className="showcase-section container">
           <div className="showcase-header">
             <div>
@@ -173,8 +146,8 @@ export default function HomePage() {
           </div>
 
           <div className="showcase-grid">
-            {/* Хэйан Шодан */}
             <Link to="/kata/1" className="showcase-card">
+              <div className="showcase-card__obi" style={{ background: 'var(--belt-white)' }} />
               <div className="showcase-card__top">
                 <span className="showcase-card__tag showcase-card__tag--white">
                   9–7 Кю · Белый / Жёлтый
@@ -189,8 +162,8 @@ export default function HomePage() {
               <span className="showcase-card__action">Изучить в 3D →</span>
             </Link>
 
-            {/* Хэйан Нидан */}
             <Link to="/kata/2" className="showcase-card">
+              <div className="showcase-card__obi" style={{ background: 'var(--belt-green)' }} />
               <div className="showcase-card__top">
                 <span className="showcase-card__tag showcase-card__tag--green">
                   6–5 Кю · Зелёный
@@ -205,8 +178,8 @@ export default function HomePage() {
               <span className="showcase-card__action">Изучить в 3D →</span>
             </Link>
 
-            {/* Хэйан Сандан */}
             <Link to="/kata/3" className="showcase-card">
+              <div className="showcase-card__obi" style={{ background: 'var(--belt-blue)' }} />
               <div className="showcase-card__top">
                 <span className="showcase-card__tag showcase-card__tag--blue">
                   4 Кю · Синий
@@ -224,7 +197,12 @@ export default function HomePage() {
         </section>
       </LazySection>
 
-      {/* 4. ТЕМАТИЧЕСКИЙ БАННЕР-СВИТОК «ЭМБУСЭН» (ДЭНСЁ / 伝書) — Отложенная догрузка */}
+      {/* Японский орнаментальный разделитель */}
+      <LazySection minHeight="40px" rootMargin="250px">
+        <DojoDivider kanji="松濤館" />
+      </LazySection>
+
+      {/* 4. ТЕМАТИЧЕСКИЙ БАННЕР-СВИТОК «ЭМБУСЭН» (ДЭНСЁ / 伝書) */}
       <LazySection minHeight="240px" rootMargin="300px">
         <section className="container">
           <div className="scroll-banner">
@@ -232,7 +210,7 @@ export default function HomePage() {
             <div className="scroll-banner__inner">
               <div className="scroll-banner__left">
                 <div className="scroll-banner__stamp-row">
-                  <span className="scroll-banner__stamp">演武線の掟 · КАНОН ПЕРЕМЕЩЕНИЙ</span>
+                  <span className="scroll-banner__stamp">演武線の掟 · Канон перемещений</span>
                   <HankoSeal text="演武" size="sm" variant="vermilion" shape="square" />
                 </div>
                 <h3 className="scroll-banner__title">Священная Линия «Эмбусэн»</h3>
@@ -245,7 +223,7 @@ export default function HomePage() {
               <div className="scroll-banner__axis-box">
                 <div className="scroll-banner__axis-header">
                   <span>4 Направления боя (Сихо · 四方)</span>
-                  <HankoSeal text="方" size="sm" variant="gold" shape="circle" />
+                  <HankoSeal text="方" size="sm" variant="gold" shape="square" />
                 </div>
                 <div className="scroll-banner__axis-grid">
                   <div className="scroll-banner__axis-item">
@@ -268,8 +246,8 @@ export default function HomePage() {
         </section>
       </LazySection>
 
-      {/* 5. МАСТЕРСКАЯ БОЕВОГО МОДЕЛИРОВАНИЯ (СТУДИЯ БУНКАЙ) — Отложенная догрузка */}
-      <LazySection minHeight="320px" rootMargin="300px">
+      {/* 5. МАСТЕРСКАЯ БОЕВОГО МОДЕЛИРОВАНИЯ (СТУДИЯ БУНКАЙ) */}
+      <LazySection minHeight="300px" rootMargin="300px">
         <section className="studio-callout-section">
           <div className="container studio-callout__container">
             <div className="studio-callout__text">
@@ -285,9 +263,9 @@ export default function HomePage() {
                 дистанцию Ма-ай в трёхмерной симуляции двух и трёх каратек в реальном времени.
               </p>
               <div className="studio-callout__actions">
-                <Link to="/bunkai/new" className="btn btn-vermilion">
+                <Link to="/bunkai/new" className="btn btn-primary">
                   <span>Открыть мастерскую бункай</span>
-                  <HankoSeal text="鍛" size="sm" variant="gold" shape="square" />
+                  <HankoSeal text="鍛" size="sm" variant="vermilion" shape="square" />
                 </Link>
               </div>
             </div>
@@ -295,7 +273,7 @@ export default function HomePage() {
         </section>
       </LazySection>
 
-      {/* 6. ФИЛОСОФСКОЕ НАСТАВЛЕНИЕ МАСТЕРА ФУНАКОСИ (НИДЗЮ КУН) — Отложенная догрузка */}
+      {/* 6. ФИЛОСОФСКОЕ НАСТАВЛЕНИЕ МАСТЕРА ФУНАКОСИ */}
       <LazySection minHeight="200px" rootMargin="300px">
         <section className="quote-section container">
           <div className="quote-editorial-plaque">

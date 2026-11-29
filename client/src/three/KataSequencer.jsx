@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import KaratekaLowpolyModel from './KaratekaLowpolyModel';
 import TraditionalDojo from './TraditionalDojo';
 import { animationRegistry } from './animationRegistry';
-import { Camera, Zap, RotateCcw, Repeat, Play, Pause, AlertTriangle, ListOrdered, Compass } from 'lucide-react';
+import { Camera, Zap, RotateCcw, Repeat, Play, Pause, AlertTriangle, ListOrdered, Compass, Maximize2, Minimize2 } from 'lucide-react';
 
 /**
  * Непрерывный секвенсер Ката Шотокан (Kata Sequencer v4).
@@ -329,21 +329,77 @@ export default function KataSequencer({
   }
 
   const isCurrentKiai = Boolean(currentStep.kiai);
+  const stageRootRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    const next = !isFullscreen;
+    setIsFullscreen(next);
+    if (next) {
+      stageRootRef.current?.requestFullscreen?.().catch(() => {});
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    function handleFsChange() {
+      if (!document.fullscreenElement) {
+        setIsFullscreen((prev) => (prev ? false : prev));
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+    }
+    document.addEventListener('fullscreenchange', handleFsChange);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isFullscreen]);
 
   return (
     <div
-      style={{
+      ref={stageRootRef}
+      style={isFullscreen ? {
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#0d0b09',
+        borderRadius: 0,
+        overflow: 'hidden',
+        border: '1px solid #3a2c1e',
+      } : {
         position: 'relative',
         width: '100%',
-        background: '#0a0a0c',
-        borderRadius: 12,
+        background: '#0d0b09',
+        borderRadius: 2,
         overflow: 'hidden',
-        border: '1px solid rgba(197, 160, 89, 0.25)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+        border: '1px solid #3a2c1e',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.65)',
       }}
     >
       {/* 3D Сцена Додзё */}
-      <div style={{ width: '100%', height, position: 'relative' }}>
+      <div style={isFullscreen ? { width: '100%', flex: 1, minHeight: 0, position: 'relative' } : { width: '100%', height, position: 'relative' }}>
         <Canvas
           shadows
           camera={{ position: [0.0, 1.5, 3.8], fov: 42 }}
@@ -542,7 +598,7 @@ export default function KataSequencer({
             </div>
           </div>
 
-          {/* Быстрые кнопки камеры */}
+          {/* Быстрые кнопки камеры и полноэкранного режима */}
           <div
             style={{
               display: 'flex',
@@ -551,14 +607,15 @@ export default function KataSequencer({
             }}
           >
             <button
+              type="button"
               onClick={() => setCameraFollow(!cameraFollow)}
               style={{
-                background: 'rgba(12, 10, 8, 0.88)',
+                background: 'rgba(13, 11, 9, 0.9)',
                 backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                borderRadius: 6,
+                border: cameraFollow ? '1px solid #d2a84e' : '1px solid #3a2c1e',
+                borderRadius: 2,
                 padding: '6px 10px',
-                color: cameraFollow ? '#68d391' : 'var(--color-text-muted, #a0a0a0)',
+                color: cameraFollow ? '#d2a84e' : '#a8a29e',
                 fontSize: '0.74rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -568,20 +625,44 @@ export default function KataSequencer({
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Camera size={13} /> {cameraFollow ? 'Слежение' : 'Статика'}</span>
             </button>
             <button
+              type="button"
               onClick={resetCamera}
               style={{
-                background: 'rgba(12, 10, 8, 0.88)',
+                background: 'rgba(13, 11, 9, 0.9)',
                 backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                borderRadius: 6,
+                border: '1px solid #3a2c1e',
+                borderRadius: 2,
                 padding: '6px 10px',
-                color: 'var(--color-washi, #fff)',
+                color: '#efe6d5',
                 fontSize: '0.74rem',
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
               title="Сбросить ракурс камеры"
             >
               Сброс
+            </button>
+            <button
+              type="button"
+              data-testid="kata-fullscreen-toggle"
+              onClick={toggleFullscreen}
+              style={{
+                background: isFullscreen ? '#bc2a22' : 'rgba(21, 17, 13, 0.94)',
+                backdropFilter: 'blur(8px)',
+                border: isFullscreen ? '1px solid #e03e36' : '1px solid #d2a84e',
+                borderRadius: 2,
+                padding: '6px 11px',
+                color: isFullscreen ? '#ffffff' : '#d2a84e',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+              title={isFullscreen ? 'Свернуть из полноэкранного режима (Esc)' : 'Открыть демонстрацию во весь экран'}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                {isFullscreen ? 'Свернуть' : 'Во весь экран'}
+              </span>
             </button>
           </div>
         </div>
@@ -609,13 +690,12 @@ export default function KataSequencer({
         )}
       </div>
 
-      {/* Панель управления 3D-воспроизведением */}
-      <div style={{ background: 'var(--color-surface, #141416)', padding: '12px 16px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+      {/* Панель управления 3D-воспроизведением (Стиль 2 Будо-дзё) */}
+      <div style={{ background: '#15110d', padding: '12px 16px', borderTop: '1px solid #3a2c1e' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
           {/* Режимы: Пошагово / Всё ката */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            {/* Режимы воспроизведения: Пошагово / Всё ката */}
-            <div style={{ display: 'flex', gap: 4, background: 'rgba(0,0,0,0.3)', padding: 3, borderRadius: 6 }}>
+            <div style={{ display: 'flex', gap: 4, background: '#0d0b09', border: '1px solid #3a2c1e', padding: 3, borderRadius: 2 }}>
               <button
                 type="button"
                 className="btn"
@@ -629,9 +709,10 @@ export default function KataSequencer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  border: playbackMode === 'steps' ? '1px solid var(--color-gold, #c5a059)' : 'none',
-                  background: playbackMode === 'steps' ? 'rgba(197, 160, 89, 0.2)' : 'transparent',
-                  color: playbackMode === 'steps' ? 'var(--color-gold, #c5a059)' : 'var(--color-text-muted, #a0a0a0)',
+                  borderRadius: 2,
+                  border: playbackMode === 'steps' ? '1px solid #d2a84e' : '1px solid transparent',
+                  background: playbackMode === 'steps' ? 'rgba(210, 168, 78, 0.18)' : 'transparent',
+                  color: playbackMode === 'steps' ? '#d2a84e' : '#a8a29e',
                   fontWeight: playbackMode === 'steps' ? 700 : 500,
                 }}
               >
@@ -652,9 +733,10 @@ export default function KataSequencer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  border: playbackMode === 'full' ? '1px solid #68d391' : 'none',
-                  background: playbackMode === 'full' ? 'rgba(104, 211, 145, 0.2)' : 'transparent',
-                  color: playbackMode === 'full' ? '#68d391' : 'var(--color-text-muted, #a0a0a0)',
+                  borderRadius: 2,
+                  border: playbackMode === 'full' ? '1px solid #bc2a22' : '1px solid transparent',
+                  background: playbackMode === 'full' ? 'rgba(188, 42, 34, 0.22)' : 'transparent',
+                  color: playbackMode === 'full' ? '#fca5a5' : '#a8a29e',
                   fontWeight: playbackMode === 'full' ? 700 : 500,
                 }}
               >

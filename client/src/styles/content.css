@@ -99,11 +99,11 @@
 }
 
 .filter-chip.active {
-  background: var(--text-primary);
-  color: #120e0b;
-  border-color: #ffffff;
+  background: var(--gold);
+  color: #14100b;
+  border-color: var(--gold-bright);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 8px rgba(210, 168, 78, 0.25);
 }
 
 /* --- СЕТКА КАРТОЧЕК (GRID CARDS) --- */
@@ -302,7 +302,7 @@
 }
 
 .pagination .btn.active {
-  background: var(--text-primary);
-  color: #120e0b;
-  border-color: #ffffff;
+  background: var(--gold);
+  color: #14100b;
+  border-color: var(--gold-bright);
 }
