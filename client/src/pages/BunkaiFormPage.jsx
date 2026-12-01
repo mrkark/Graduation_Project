@@ -5,7 +5,11 @@ import { listKata } from '../api/kata';
 import { listClips } from '../api/animations';
 import { useAuthStore } from '../store/authStore';
 import TechniquePicker from '../components/TechniquePicker';
-import { X, Swords, Trophy, Layers, Plus, Trash2, Zap, Shield, BookOpen, Ruler, AlertTriangle, Sparkles, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Copy, ArrowLeft, ArrowRight, Save } from 'lucide-react';
+import {
+  X, Swords, Layers, Plus, Trash2, Zap, Shield, BookOpen, Ruler,
+  AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown,
+  Copy, ArrowLeft, ArrowRight, Save, Sliders, FileText,
+} from 'lucide-react';
 import { buildStepsFromDb, HEIAN_SHODAN_BUNKAI_18_STEPS, formEpisodeToEngineStep, episodeToDbStep } from '../three/bunkaiScenarioEngine';
 const BunkaiMultiAvatarPlayer = lazy(() => import('../three/BunkaiMultiAvatarPlayer'));
 import './BunkaiEditor.css';
@@ -99,37 +103,37 @@ const UKE_CLIPS = [
 
 const STANCE_OPTIONS = [
   {
-    group: 'Дзэнкуцу-дати (前屈立ち / Выпад вперед)',
+    group: 'Дзэнкуцу-дати',
     options: [
-      { value: 'zenkutsu_dachi_left', label: 'Левая Дзэнкуцу-дати (Хидари)' },
-      { value: 'zenkutsu_dachi_right', label: 'Правая Дзэнкуцу-дати (Миги)' },
+      { value: 'zenkutsu_dachi_left', label: 'Левая Дзэнкуцу-дати' },
+      { value: 'zenkutsu_dachi_right', label: 'Правая Дзэнкуцу-дати' },
     ],
   },
   {
-    group: 'Кокуцу-дати (後屈立ち / Защитная стойка)',
+    group: 'Кокуцу-дати',
     options: [
-      { value: 'kokutsu_dachi_left', label: 'Левая Кокуцу-дати (Хидари)' },
-      { value: 'kokutsu_dachi_right', label: 'Правая Кокуцу-дати (Миги)' },
+      { value: 'kokutsu_dachi_left', label: 'Левая Кокуцу-дати' },
+      { value: 'kokutsu_dachi_right', label: 'Правая Кокуцу-дати' },
     ],
   },
   {
-    group: 'Фудо-дати (不動立ち / Боевая стойка Сочин)',
+    group: 'Фудо-дати',
     options: [
-      { value: 'fudo_dachi', label: 'Левая Фудо-дати (Хидари)' },
-      { value: 'fudo_dachi_right', label: 'Правая Фудо-дати (Миги)' },
+      { value: 'fudo_dachi', label: 'Левая Фудо-дати' },
+      { value: 'fudo_dachi_right', label: 'Правая Фудо-дати' },
     ],
   },
   {
-    group: 'Симметричные и специальные стойки',
+    group: 'Симметричные и специальные',
     options: [
-      { value: 'kiba_dachi', label: 'Киба-дати (Стойка всадника)' },
-      { value: 'stance_shiko', label: 'Сико-дати (Квадратная стойка)' },
-      { value: 'heiko_dachi', label: 'Хэйко-дати (Параллельная)' },
-      { value: 'stance_heisoku', label: 'Хэйсоку-дати (Сомкнутая спиной)' },
-      { value: 'stance_musubi', label: 'Мусуби-дати (Поклон рэй)' },
-      { value: 'stance_neko_left', label: 'Хидари Нэкоаси-дати (Кошачья)' },
-      { value: 'fallen_ukemi', label: 'Партер (Страховка Укэми)' },
-      { value: 'idle_shizentai', label: 'Сидзэнтай (Естественная позиция)' },
+      { value: 'kiba_dachi', label: 'Киба-дати' },
+      { value: 'stance_shiko', label: 'Сико-дати' },
+      { value: 'heiko_dachi', label: 'Хэйко-дати' },
+      { value: 'stance_heisoku', label: 'Хэйсоку-дати' },
+      { value: 'stance_musubi', label: 'Мусуби-дати' },
+      { value: 'stance_neko_left', label: 'Нэкоаси-дати' },
+      { value: 'fallen_ukemi', label: 'Укэми (Партер)' },
+      { value: 'idle_shizentai', label: 'Сидзэнтай' },
     ],
   },
 ];
@@ -160,33 +164,21 @@ const emptyEpisode = () => ({
   ukeFinalStance: '',
   ukeLandingMode: 'auto',
   uke2Clip: 'idle_shizentai',
-  attackTechnique: 'Ой-цуки дзедан (прямой выпад кулаком Тори)',
-  toriMovement: 'Прямой выпад вперед по оси Z',
-  toriCounter: 'Смещение с линии атаки во внешний угол под 35° (Тай-сабаки) + блок Агэ-укэ',
+  attackTechnique: 'Ой-цуки дзёдан (прямой выпад Тори)',
+  toriMovement: 'Выпад вперёд по оси Z',
+  toriCounter: 'Уход 35° (Тай-сабаки) + блок Агэ-укэ',
   phase: 'Встречный сбив (Укэ)',
-  outcome: 'Блокирование удара и выведение из равновесия (Кудзуси)',
+  outcome: 'Блокирование и контроль дистанции',
 });
 
 function getMaaiInfo(dist) {
   if (dist < 1.10) {
-    return {
-      name: 'Чика-ма (近間)',
-      desc: 'Ближний бой, захваты, клинч и заломы суставов',
-      className: 'maai-zone--chika',
-    };
+    return { name: 'Чика-ма', className: 'maai-zone--chika' };
   }
   if (dist <= 1.80) {
-    return {
-      name: 'Иссоку-итто (一足一刀)',
-      desc: 'Дистанция одного шага и удара (базовая боевая дистанция каратэ)',
-      className: 'maai-zone--issoku',
-    };
+    return { name: 'Иссоку-итто', className: 'maai-zone--issoku' };
   }
-  return {
-    name: 'То-ма (遠間)',
-    desc: 'Дальняя дистанция маневрирования и входа в атаку',
-    className: 'maai-zone--toma',
-  };
+  return { name: 'То-ма', className: 'maai-zone--toma' };
 }
 
 function engineStepToFormEpisode(st, idx, participantCount = 2) {
@@ -234,10 +226,10 @@ function engineStepToFormEpisode(st, idx, participantCount = 2) {
     uke2Clip: uke2Part.clipName || 'idle_shizentai',
     uke2AngleDeg: st.uke2AngleDeg,
     attackTechnique: st.title || `Шаг ${idx + 1}`,
-    toriMovement: st.toriMovement || (st.displacementTori ? `Смещение: [${st.displacementTori.join(', ')}]` : 'Прямой выпад вперед по оси Z'),
-    toriCounter: st.description || 'Смещение с линии атаки + защита',
+    toriMovement: st.toriMovement || (st.displacementTori ? `Смещение: [${st.displacementTori.join(', ')}]` : 'Выпад вперёд'),
+    toriCounter: st.description || 'Защита и контратака',
     phase,
-    outcome: st.outcome || st.notes || st.description || 'Выведение из равновесия (Кудзуси)',
+    outcome: st.outcome || st.notes || st.description || 'Контроль дистанции',
     notes: st.notes || '',
     duration: st.duration,
     contactType: st.contactType,
@@ -274,11 +266,13 @@ export default function BunkaiFormPage() {
     thumbnailUrl: '',
   });
 
-  const [participantMode, setParticipantMode] = useState('2-person'); // '2-person' | '3-person'
+  const [participantMode, setParticipantMode] = useState('2-person');
   const [episodes, setEpisodes] = useState([emptyEpisode()]);
   const [activeEpisodeIdx, setActiveEpisodeIdx] = useState(0);
+  const [inspectorTab, setInspectorTab] = useState('tech'); // 'tech' | 'spatial' | 'text'
+  const [activeFighter, setActiveFighter] = useState('tori'); // 'tori' | 'uke'
+  const [showMoreMeta, setShowMoreMeta] = useState(false);
 
-  // Отслеживание несохраненных изменений и модальное окно напоминания
   const [isDirty, setIsDirty] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
 
@@ -286,12 +280,12 @@ export default function BunkaiFormPage() {
   const [notCreatorError, setNotCreatorError] = useState(false);
   const [kataOptions, setKataOptions] = useState([]);
   const [clipsList, setClipsList] = useState([]);
+  const [mocapTakes, setMocapTakes] = useState([]);
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const [showMediaDetails, setShowMediaDetails] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState(null);
 
-  // Защита от случайного закрытия вкладки браузера при наличии несохраненных изменений
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (isDirty) {
@@ -311,16 +305,10 @@ export default function BunkaiFormPage() {
     }
   }
 
-  // Состояние пикера техник: { episodeIndex, targetField: 'attack' | 'counter' }
-  const [pickerTarget, setPickerTarget] = useState(null);
-
-  // Карта сопоставления имени клипа и Clip_ID
   const clipIdMap = useMemo(() => {
     const map = new Map();
     clipsList.forEach((c) => {
-      if (c.Clip_Name && c.Clip_ID) {
-        map.set(c.Clip_Name, c.Clip_ID);
-      }
+      if (c.Clip_Name && c.Clip_ID) map.set(c.Clip_Name, c.Clip_ID);
     });
     return map;
   }, [clipsList]);
@@ -329,9 +317,13 @@ export default function BunkaiFormPage() {
     Promise.all([
       listKata({ pageSize: 100, sort: 'title' }),
       listClips().catch(() => []),
-    ]).then(([kataRes, clipsRes]) => {
+      fetch('/api/record/list')
+        .then((r) => (r.ok ? r.json() : { recordings: [] }))
+        .catch(() => ({ recordings: [] })),
+    ]).then(([kataRes, clipsRes, recRes]) => {
       setKataOptions(kataRes.data || []);
       setClipsList(clipsRes || []);
+      setMocapTakes(Array.isArray(recRes?.recordings) ? recRes.recordings : []);
     });
   }, []);
 
@@ -348,7 +340,7 @@ export default function BunkaiFormPage() {
 
         if (!isCreator) {
           setNotCreatorError(true);
-          setError('Доступ ограничен: только создатель бункая может изменять движения и параметры данного разбора.');
+          setError('Доступ ограничен: редактировать может только автор бункая.');
           setLoading(false);
           return;
         }
@@ -415,19 +407,11 @@ export default function BunkaiFormPage() {
       prev.map((ep, idx) => {
         if (idx !== index) return ep;
         const patch = { [normalizedField]: value };
-        if (normalizedField === 'combatDistance') {
-          patch.isCustomDistance = true;
-        }
-        if (normalizedField === 'toriEndAngleDeg') {
-          patch.orientationModeTori = 'mode1_free';
-        }
-        if (normalizedField === 'ukeEndAngleDeg') {
-          patch.orientationModeUke = 'mode1_free';
-        }
-        if (normalizedField === 'attackAngleDeg') {
-          patch.attackAngle = `${value}°`;
-        }
-        // При смене стойки на шаге со статичной стойкой синхронно обновляем клип и конечную стойку
+        if (normalizedField === 'combatDistance') patch.isCustomDistance = true;
+        if (normalizedField === 'toriEndAngleDeg') patch.orientationModeTori = 'mode1_free';
+        if (normalizedField === 'ukeEndAngleDeg') patch.orientationModeUke = 'mode1_free';
+        if (normalizedField === 'attackAngleDeg') patch.attackAngle = `${value}°`;
+
         if (normalizedField === 'toriStance' && isStanceOnlyClip(ep.toriClip)) {
           patch.toriClip = value;
           if (!ep.toriFinalStance || ep.toriFinalStance === ep.toriStance) {
@@ -498,9 +482,7 @@ export default function BunkaiFormPage() {
   }
 
   function prevStep() {
-    if (activeEpisodeIdx > 0) {
-      setActiveEpisodeIdx(activeEpisodeIdx - 1);
-    }
+    if (activeEpisodeIdx > 0) setActiveEpisodeIdx(activeEpisodeIdx - 1);
   }
 
   function nextStep() {
@@ -520,23 +502,18 @@ export default function BunkaiFormPage() {
         c.id.includes(tech.id.replace(/-/g, '_')) ||
         tech.nameRomaji?.toLowerCase().includes(c.id.replace(/_/g, ''))
       );
-      if (matched) {
-        updateEpisode(index, 'toriClip', matched.id);
-      }
+      if (matched) updateEpisode(index, 'toriClip', matched.id);
     } else {
       updateEpisode(index, 'toriCounter', `${tech.nameRu} (${tech.kanji}) · ${tech.description}`);
       const matched = UKE_CLIPS.find((c) =>
         c.id.includes(tech.id.replace(/-/g, '_')) ||
         tech.nameRomaji?.toLowerCase().includes(c.id.replace(/_/g, ''))
       );
-      if (matched) {
-        updateEpisode(index, 'ukeClip', matched.id);
-      }
+      if (matched) updateEpisode(index, 'ukeClip', matched.id);
     }
     setPickerTarget(null);
   }
 
-  // Генерация шагов для 3D предпросмотра в реальном времени с использованием единого движка
   const previewSteps = useMemo(() => {
     return episodes.map((ep, idx) => formEpisodeToEngineStep(ep, idx, episodes.length));
   }, [episodes]);
@@ -553,16 +530,14 @@ export default function BunkaiFormPage() {
       ...f,
       kataId: heianKata ? String(heianKata.Kata_ID) : f.kataId,
       title: `Канонический Бункай: Хэйан Шодан (${HEIAN_SHODAN_BUNKAI_18_STEPS.length} шага)`,
-      description: 'Официальный пошаговый бункай ката Хэйан Шодан: 1 — Тори (синий, атакующий), 2 — Укэ (белый, защищающийся). Разбор боевого взаимодействия на реальной боевой дистанции с непрерывными переходами и контролем анти-проникновения.',
+      description: 'Пошаговый разбор боевого применения ката Хэйан Шодан: 1 — Тори (синий), 2 — Укэ (белый).',
       difficulty: 'beginner',
     }));
 
     setParticipantMode('2-person');
-
     const mappedEpisodes = HEIAN_SHODAN_BUNKAI_18_STEPS.map((step, idx) =>
       engineStepToFormEpisode(step, idx, 2)
     );
-
     setEpisodes(mappedEpisodes);
     setIsDirty(true);
     setActiveEpisodeIdx(0);
@@ -574,13 +549,13 @@ export default function BunkaiFormPage() {
     setError(null);
 
     if (!form.kataId || isNaN(Number(form.kataId)) || Number(form.kataId) <= 0) {
-      setError('Пожалуйста, выберите связанное ката Шотокан из списка.');
+      setError('Выберите связанное ката Шотокан.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     if (!form.title || form.title.trim().length < 2) {
-      setError('Пожалуйста, укажите название разбора бункая (от 2 до 200 символов).');
+      setError('Укажите название разбора бункая (от 2 символов).');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -589,22 +564,19 @@ export default function BunkaiFormPage() {
 
     const modeLabel =
       participantMode === '3-person'
-        ? 'Соревновательный командный бункай (3 участника: Тори + Укэ 1 + Укэ 2)'
-        : 'Традиционный парный бункай (2 участника: Тори + Укэ)';
+        ? 'Командный бункай (3 участника: Тори + Укэ 1 + Укэ 2)'
+        : 'Парный бункай (2 участника: Тори + Укэ)';
 
     let formattedApplication = `${modeLabel}\n\n`;
     episodes.forEach((ep, i) => {
-      formattedApplication += `[Эпизод ${i + 1}]\n`;
-      formattedApplication += `• Фаза: ${ep.phase || 'Встречный сбив'}\n`;
-      formattedApplication += `• Атакующий (Тори): под углом ${ep.attackAngleDeg}° (Дистанция: ${ep.combatDistance}м)\n`;
-      formattedApplication += `• Атака Тори (Клип: ${ep.toriClip}): ${ep.attackTechnique}\n`;
-      formattedApplication += `• Траектория выпада Тори: ${ep.toriMovement}\n`;
-      formattedApplication += `• Защита и контратака Укэ 1 (Клип: ${ep.ukeClip}): ${ep.toriCounter}\n`;
-      formattedApplication += `• Биомеханический итог: ${ep.outcome}\n\n`;
+      formattedApplication += `[Шаг ${i + 1}] ${ep.phase || ''}\n`;
+      formattedApplication += `• Тори (${ep.toriClip}): ${ep.attackTechnique}\n`;
+      formattedApplication += `• Укэ (${ep.ukeClip}): ${ep.toriCounter}\n`;
+      formattedApplication += `• Дистанция: ${ep.combatDistance}м | Итог: ${ep.outcome}\n\n`;
     });
 
     if (form.application.trim()) {
-      formattedApplication += `Дополнительные примечания:\n${form.application}`;
+      formattedApplication += `Примечания:\n${form.application}`;
     }
 
     try {
@@ -644,23 +616,17 @@ export default function BunkaiFormPage() {
     }
   }
 
-  if (loading) return <p className="loading">Загрузка мастерской бункая…</p>;
+  if (loading) return <p className="loading">Загрузка студии бункай…</p>;
 
   if (notCreatorError) {
     return (
       <div className="container" style={{ padding: '3.5rem 1.5rem', textAlign: 'center' }}>
-        <div style={{ maxWidth: 540, margin: '0 auto', background: '#14141c', padding: '2.5rem 2rem', borderRadius: 12, border: '1px solid #334155', boxShadow: '0 8px 32px rgba(0,0,0,0.6)' }}>
-          <AlertTriangle size={48} color="#ef4444" style={{ marginBottom: '1rem' }} />
-          <h2 style={{ color: '#f8fafc', marginBottom: '0.75rem', fontSize: '1.4rem' }}>Доступ ограничен</h2>
-          <p style={{ color: '#cbd5e1', lineHeight: 1.6, marginBottom: '1.5rem', fontSize: '0.95rem' }}>
-            Этот разбор бункая может редактировать только его создатель. У других пользователей нет прав на изменение движений, стоек и параметров сценария.
-          </p>
-          <Link
-            to={`/bunkai/${id}`}
-            className="btn"
-            style={{ background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', padding: '8px 16px', borderRadius: 6, textDecoration: 'none', fontWeight: 600, display: 'inline-block' }}
-          >
-            Вернуться к просмотру бункая
+        <div className="bunkai-access-denied">
+          <AlertTriangle size={44} color="#ef4444" style={{ marginBottom: '0.8rem' }} />
+          <h2>Доступ ограничен</h2>
+          <p>Редактировать разбор может только его создатель.</p>
+          <Link to={`/bunkai/${id}`} className="btn btn-subtle">
+            Вернуться к бункай
           </Link>
         </div>
       </div>
@@ -672,50 +638,22 @@ export default function BunkaiFormPage() {
 
   return (
     <div className="bunkai-studio">
-      {/* ВЕРХНИЙ БАР СТУДИИ */}
+      {/* 1. КОМПАКТНАЯ ВЕРХНЯЯ ПАНЕЛЬ */}
       <header className="bunkai-studio__header">
         <div>
           <h1 className="bunkai-studio__title">
-            {isEdit ? 'Редактор бункай' : 'Мастерская разбора бункай'}
+            {isEdit ? 'Редактор бункай' : 'Студия бункай'}
           </h1>
           <p className="bunkai-studio__subtitle">
-            Тактическое моделирование: 3D-симуляция участников, дистанция Ма-ай и эпизоды боя
+            3D-конструктор боевого сценария · {episodes.length} {episodes.length === 1 ? 'шаг' : episodes.length < 5 ? 'шага' : 'шагов'}
           </p>
-          {error && (
-            <div style={{
-              marginTop: '0.85rem',
-              padding: '0.75rem 1.15rem',
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.45)',
-              borderRadius: 'var(--radius-sm)',
-              color: '#ef4444',
-              fontSize: '0.9rem',
-              fontWeight: 500,
-            }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><AlertTriangle size={15} color='#ef4444' /> {error}</span>
-            </div>
-          )}
         </div>
 
-        <div className="bunkai-studio__header-actions" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div className="bunkai-studio__header-actions">
           {isDirty && (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: 'rgba(16, 185, 129, 0.15)',
-                border: '1px solid rgba(16, 185, 129, 0.45)',
-                color: '#34d399',
-                padding: '4px 10px',
-                borderRadius: 6,
-                fontSize: '0.78rem',
-                fontWeight: 600,
-              }}
-            >
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
-              Несохраненные изменения
-            </div>
+            <span className="bunkai-dirty-pill">
+              <span className="bunkai-dirty-dot" /> Несохранено
+            </span>
           )}
 
           {!isEdit && (
@@ -723,1229 +661,821 @@ export default function BunkaiFormPage() {
               type="button"
               className="btn btn-subtle"
               onClick={loadHeianShodanCanonicalTemplate}
-              title={`Загрузить официальный ${HEIAN_SHODAN_BUNKAI_18_STEPS.length}-шаговый сценарий бункая Хэйан Шодан`}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', border: '1px solid #475569', color: '#f8fafc', background: '#1e293b' }}
+              title="Загрузить готовый шаблон Хэйан Шодан"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem' }}
             >
-              <Zap size={14} color="#f8fafc" /> Шаблон Хэйан Шодан ({HEIAN_SHODAN_BUNKAI_18_STEPS.length} шага)
+              <Zap size={14} /> Шаблон Хэйан Шодан
             </button>
           )}
 
-          <button
-            type="button"
-            className="btn"
-            onClick={handleExitAttempt}
-            disabled={saving}
-            style={{
-              background: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #475569',
-              padding: '6px 14px',
-              borderRadius: 6,
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Завершить работу
+          <button type="button" className="btn btn-subtle" onClick={handleExitAttempt} disabled={saving}>
+            Выйти
           </button>
 
-          <button
-            type="button"
-            className="btn"
-            onClick={onSubmit}
-            disabled={saving}
-            style={{
-              background: '#10b981',
-              color: '#ffffff',
-              border: '1px solid #059669',
-              padding: '6px 16px',
-              borderRadius: 6,
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-            }}
-          >
-            <Save size={15} color="#ffffff" />
-            {saving ? 'Сохранение в БД…' : isEdit ? 'Сохранить бункай' : 'Опубликовать бункай'}
+          <button type="button" className="btn btn-primary" onClick={onSubmit} disabled={saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Save size={15} />
+            {saving ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Опубликовать'}
           </button>
         </div>
       </header>
 
-      {/* ВЕРХНЯЯ ПАНЕЛЬ: МЕТАДАННЫЕ И ВЫБОР РЕЖИМА */}
-      <section className="bunkai-studio__meta-panel">
-        <div className="bunkai-studio__meta-grid">
-          <div className="field" style={{ margin: 0 }}>
-            <label>Связанное ката Шотокан *</label>
+      {error && (
+        <div className="bunkai-studio__error">
+          <AlertTriangle size={15} /> {error}
+        </div>
+      )}
+
+      {/* 2. КОМПАКТНАЯ СТРОКА ОСНОВНЫХ ПАРАМЕТРОВ */}
+      <section className="bunkai-studio__meta-strip">
+        <div className="bunkai-studio__meta-row">
+          <div className="bunkai-meta-field">
+            <label>Ката *</label>
             <select required value={form.kataId} onChange={update('kataId')} disabled={isEdit}>
-              <option value="">Выберите ката из списка…</option>
+              <option value="">Выберите ката…</option>
               {kataOptions.map((k) => (
                 <option key={k.Kata_ID} value={k.Kata_ID}>
-                  {k.Title} {k.Style ? `(${k.Style})` : ''}
+                  {k.Title}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label>Название разбора бункая *</label>
+          <div className="bunkai-meta-field bunkai-meta-field--grow">
+            <label>Название бункая *</label>
             <input
               required
               value={form.title}
               onChange={update('title')}
-              placeholder="Например: Разбор начальной связки Хэйан Шодан против захвата и удара"
+              placeholder="Например: Разбор начальной связки Хэйан Шодан"
             />
           </div>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label>Уровень сложности</label>
+          <div className="bunkai-meta-field">
+            <label>Уровень</label>
             <select value={form.difficulty} onChange={update('difficulty')}>
-              <option value="beginner">Начальный (Белый / Жёлтый пояс)</option>
-              <option value="intermediate">Средний (Зелёный / Синий пояс)</option>
-              <option value="advanced">Продвинутый (Коричневый пояс)</option>
-              <option value="master">Мастерский (Чёрный пояс / Дан)</option>
+              <option value="beginner">Начальный</option>
+              <option value="intermediate">Средний</option>
+              <option value="advanced">Продвинутый</option>
+              <option value="master">Мастер</option>
             </select>
           </div>
-        </div>
 
-        {/* Выбор режима участников: 2 или 3 человека */}
-        <div style={{ marginTop: '1rem' }}>
-          <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--gold)', fontWeight: 600, marginBottom: '0.4rem' }}>
-            Формат боевого взаимодействия (Участники)
-          </label>
-          <div className="bunkai-mode-toggle">
-            <div
-              className={`bunkai-mode-option ${participantMode === '2-person' ? 'active' : ''}`}
-              onClick={() => setParticipantMode('2-person')}
-            >
-              <Swords size={28} color='var(--gold)' />
-              <div>
-                <strong style={{ color: '#fff', fontSize: '0.92rem' }}>Дуэт (2 участника)</strong>
-                <div style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>
-                  1 — Тори (синий, атакующий) + 2 — Укэ (белый, защищающийся)
-                </div>
-              </div>
+          <div className="bunkai-meta-field">
+            <label>Участники</label>
+            <div className="bunkai-participants-seg">
+              <button
+                type="button"
+                className={participantMode === '2-person' ? 'active' : ''}
+                onClick={() => setParticipantMode('2-person')}
+              >
+                2 · Дуэт
+              </button>
+              <button
+                type="button"
+                className={participantMode === '3-person' ? 'active' : ''}
+                onClick={() => setParticipantMode('3-person')}
+              >
+                3 · Трио
+              </button>
             </div>
+          </div>
 
-            <div
-              className={`bunkai-mode-option bunkai-mode-option--3p ${participantMode === '3-person' ? 'active' : ''}`}
-              onClick={() => setParticipantMode('3-person')}
+          <div className="bunkai-meta-field bunkai-meta-field--btn">
+            <button
+              type="button"
+              className={`btn btn-subtle bunkai-more-btn ${showMoreMeta ? 'active' : ''}`}
+              onClick={() => setShowMoreMeta((v) => !v)}
             >
-              <Trophy size={28} color='var(--gold)' />
-              <div>
-                <strong style={{ color: '#fff', fontSize: '0.92rem' }}>Трио (3 участника — Соревновательный бункай)</strong>
-                <div style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>
-                  Тори + Укэ 1 (фронтальный выпад) + Укэ 2 (фланговая атака)
-                </div>
-              </div>
-            </div>
+              <span>Описание и видео</span>
+              {showMoreMeta ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
           </div>
         </div>
 
-        {/* Дополнительный концепт и ссылки на медиа */}
-        <div style={{ marginTop: '1.1rem' }}>
-          <div className="field" style={{ margin: 0 }}>
-            <label>Тактический сценарий и контекст применения</label>
-            <textarea
-              rows={2}
-              value={form.description}
-              onChange={update('description')}
-              placeholder="Опишите контекст ситуации (нападение на улице, захват за отвороты кимоно, неожиданная атака с фланга)..."
-            />
-          </div>
-        </div>
-
-        <div style={{ marginTop: '0.8rem' }}>
-          <button
-            type="button"
-            className="btn"
-            style={{ fontSize: '0.78rem', padding: '0.3rem 0.7rem' }}
-            onClick={() => setShowMediaDetails(!showMediaDetails)}
-          >
-            {showMediaDetails ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <ChevronUp size={14} /> Скрыть ссылки на медиа
-            </span>
-          ) : (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <ChevronDown size={14} /> Добавить ссылки на видео / превью
-            </span>
-          )}
-          </button>
-
-          {showMediaDetails && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.8rem' }}>
-              <div className="field" style={{ margin: 0 }}>
-                <label>Ссылка на видео демонстрации (YouTube)</label>
+        {showMoreMeta && (
+          <div className="bunkai-studio__meta-drawer">
+            <div className="bunkai-meta-field">
+              <label>Тактическое описание</label>
+              <textarea
+                rows={2}
+                value={form.description}
+                onChange={update('description')}
+                placeholder="Краткий контекст боевой ситуации..."
+              />
+            </div>
+            <div className="bunkai-studio__meta-media">
+              <div className="bunkai-meta-field">
+                <label>Видео (YouTube URL)</label>
                 <input value={form.videoUrl} onChange={update('videoUrl')} placeholder="https://youtube.com/watch?v=…" />
               </div>
-              <div className="field" style={{ margin: 0 }}>
-                <label>Ссылка на изображение превью</label>
+              <div className="bunkai-meta-field">
+                <label>Превью (URL изображения)</label>
                 <input value={form.thumbnailUrl} onChange={update('thumbnailUrl')} placeholder="https://…" />
               </div>
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* ЦЕНТР СТУДИИ: БОЛЬШАЯ 3D-АРЕНА ДОДЗЁ */}
-      <section className="bunkai-studio__arena-wrap">
-        <div className="bunkai-studio__arena-bar">
-          <div className="bunkai-studio__arena-title">
-            <Layers size={14} />
-            <span>Интерактивная 3D-арена боевого взаимодействия (Тори и Укэ)</span>
           </div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--gold)', fontWeight: 600 }}>
-            {participantMode === '3-person' ? 'Режим: 3 участника (Команда)' : 'Режим: 2 участника (Дуэт)'}
-          </span>
-        </div>
-
-        <Suspense fallback={<div className="bunkai-preview-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold)' }}>Загрузка 3D студии бункай…</div>}>
-          <BunkaiMultiAvatarPlayer
-            steps={previewSteps}
-            defaultParticipantMode={participantMode}
-            height={480}
-            activeStepIndex={activeEpisodeIdx}
-            onStepChange={setActiveEpisodeIdx}
-            onStepParamChange={(stepIdx, field, val) => updateEpisode(stepIdx, field, val)}
-          />
-        </Suspense>
+        )}
       </section>
 
-      {/* ПОШАГОВОЕ РЕДАКТИРОВАНИЕ БУНКАЙ: НАВИГАТОР ПО ШАГАМ (STEPPER) */}
-      <section className="bunkai-stepper-section">
-        <div className="bunkai-stepper-header">
-          <div className="bunkai-stepper-title-wrap">
-            <Swords size={16} color="var(--gold)" />
-            <h3 className="bunkai-stepper-title">
-              Пошаговое моделирование эпизодов (Кэйко-дзюн / 稽古順)
-            </h3>
-            <span className="bunkai-stepper-count-badge">
-              Шаг {activeEpisodeIdx + 1} из {episodes.length}
+      {/* 3. ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ: 3D СЦЕНА СЛЕВА + ИНСПЕКТОР ШАГА СПРАВА */}
+      <div className="bunkai-studio__workbench">
+        {/* ЛЕВАЯ ЧАСТЬ: 3D-АРЕНА + ЛЕНТА ШАГОВ */}
+        <div className="bunkai-studio__stage-col">
+          <div className="bunkai-studio__arena-wrap">
+            <Suspense fallback={<div className="bunkai-preview-stage" style={{ height: 480, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold)' }}>Загрузка 3D сцены…</div>}>
+              <BunkaiMultiAvatarPlayer
+                steps={previewSteps}
+                defaultParticipantMode={participantMode}
+                height={480}
+                activeStepIndex={activeEpisodeIdx}
+                onStepChange={setActiveEpisodeIdx}
+                onStepParamChange={(stepIdx, field, val) => updateEpisode(stepIdx, field, val)}
+                canEdit={true}
+                hideEditorPanel={true}
+              />
+            </Suspense>
+          </div>
+
+          {/* ЛЕНТА ШАГОВ И УПРАВЛЕНИЕ СЦЕНАРИЕМ */}
+          <div className="bunkai-timeline-bar">
+            <div className="bunkai-stepper-tabs">
+              {episodes.map((ep, idx) => {
+                const isActive = idx === activeEpisodeIdx;
+                const shortName = ep.attackTechnique ? ep.attackTechnique.split('·')[0].split('(')[0].trim() : `Шаг ${idx + 1}`;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`bunkai-step-tab ${isActive ? 'active' : ''}`}
+                    onClick={() => setActiveEpisodeIdx(idx)}
+                    title={`Шаг ${idx + 1}: ${ep.attackTechnique}`}
+                  >
+                    <span className="bunkai-step-tab__num">{idx + 1}</span>
+                    <span className="bunkai-step-tab__title">{shortName}</span>
+                    {episodes.length > 1 && (
+                      <span
+                        className="bunkai-step-tab__del"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeEpisode(idx);
+                        }}
+                        title="Удалить шаг"
+                      >
+                        <X size={12} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              <button type="button" className="bunkai-step-tab bunkai-step-tab--add" onClick={addEpisode}>
+                <Plus size={14} />
+                <span>Шаг</span>
+              </button>
+            </div>
+
+            <div className="bunkai-timeline-actions">
+              <div className="bunkai-timeline-group">
+                <button type="button" className="btn btn-subtle" onClick={() => duplicateEpisode(activeEpisodeIdx)} title="Дублировать шаг">
+                  <Copy size={13} /> Дубль
+                </button>
+                <button type="button" className="btn btn-subtle" onClick={() => moveEpisode(activeEpisodeIdx, -1)} disabled={activeEpisodeIdx === 0} title="Сдвинуть левее">
+                  <ArrowLeft size={13} />
+                </button>
+                <button type="button" className="btn btn-subtle" onClick={() => moveEpisode(activeEpisodeIdx, 1)} disabled={activeEpisodeIdx === episodes.length - 1} title="Сдвинуть правее">
+                  <ArrowRight size={13} />
+                </button>
+                {episodes.length > 1 && (
+                  <button type="button" className="btn btn-danger" onClick={() => removeEpisode(activeEpisodeIdx)} title="Удалить текущий шаг">
+                    <Trash2 size={13} />
+                  </button>
+                )}
+              </div>
+              <span className="bunkai-timeline-summary">
+                Активный: <strong>Шаг {activeEpisodeIdx + 1}</strong> из {episodes.length}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ПРАВАЯ ЧАСТЬ: КОМПАКТНЫЙ ТАБ-ИНСПЕКТОР ШАГА */}
+        <aside className="bunkai-inspector-panel">
+          <div className="bunkai-inspector-panel__head">
+            <div>
+              <span className="bunkai-inspector-eyebrow">Шаг {activeEpisodeIdx + 1} из {episodes.length}</span>
+              <h2 className="bunkai-inspector-title">Настройка эпизода</h2>
+            </div>
+            <span className={`maai-zone-pill ${currentMaai.className}`}>
+              {currentMaai.name} · {currentEp.combatDistance.toFixed(2)}м
             </span>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-subtle"
-            onClick={addEpisode}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', border: '1px solid #475569', color: '#f8fafc' }}
-            title="Добавить новый шаг в конец сценария"
-          >
-            <Plus size={14} /> Добавить шаг
-          </button>
-        </div>
-
-        {/* КОМПАКТНАЯ ЛЕНТА ШАГОВ (STEP TABS) */}
-        <div className="bunkai-stepper-tabs-container">
-          <div className="bunkai-stepper-tabs">
-            {episodes.map((ep, idx) => {
-              const isActive = idx === activeEpisodeIdx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`bunkai-step-tab ${isActive ? 'active' : ''}`}
-                  onClick={() => setActiveEpisodeIdx(idx)}
-                  title={`Шаг ${idx + 1}: ${ep.attackTechnique} -> ${ep.toriCounter}`}
-                >
-                  <span className="bunkai-step-tab__num">{idx + 1}</span>
-                  <div className="bunkai-step-tab__info">
-                    <span className="bunkai-step-tab__title">
-                      {ep.attackTechnique ? ep.attackTechnique.split('·')[0].split('(')[0].trim() : `Шаг ${idx + 1}`}
-                    </span>
-                    <span className="bunkai-step-tab__dist">
-                      {ep.combatDistance}м · {ep.phase ? ep.phase.split(' ')[0] : 'Сбив'}
-                    </span>
-                  </div>
-                  {episodes.length > 1 && (
-                    <span
-                      className="bunkai-step-tab__del"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeEpisode(idx);
-                      }}
-                      title="Удалить шаг"
-                    >
-                      <X size={12} />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              className="bunkai-step-tab bunkai-step-tab--add"
-              onClick={addEpisode}
-              title="Добавить новый шаг"
-            >
-              <Plus size={15} />
-              <span>Новый шаг</span>
+          {/* Фиксированная панель навигации по шагам */}
+          <div className="bunkai-inspector-nav">
+            <button type="button" className="btn btn-subtle" onClick={prevStep} disabled={activeEpisodeIdx === 0}>
+              <ChevronLeft size={15} /> Пред. шаг
             </button>
-          </div>
-        </div>
-
-        {/* ПАНЕЛЬ ПЕРЕКЛЮЧЕНИЯ И УПРАВЛЕНИЯ ТЕКУЩИМ ШАГОМ */}
-        <div className="bunkai-step-control-bar">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={prevStep}
-            disabled={activeEpisodeIdx === 0}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ChevronLeft size={16} /> Предыдущий шаг
-          </button>
-
-          <div className="bunkai-step-control-indicator">
-            <div className="bunkai-step-control-heading">
-              <span className="bunkai-step-num-pill">
-                第 {activeEpisodeIdx + 1} 幕 · Шаг {activeEpisodeIdx + 1} из {episodes.length}
-              </span>
-              <span className={`maai-zone-pill ${currentMaai.className}`}>
-                {currentMaai.name} ({currentEp.combatDistance.toFixed(2)}м)
-              </span>
-            </div>
-            <div className="bunkai-step-control-sub">
-              <strong>{currentEp.phase || 'Встречный сбив'}:</strong>{' '}
-              <span style={{ color: '#60a5fa' }}>{currentEp.attackTechnique}</span> против{' '}
-              <span style={{ color: '#f8fafc' }}>{currentEp.toriCounter}</span>
-            </div>
-          </div>
-
-          <div className="bunkai-step-control-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => duplicateEpisode(activeEpisodeIdx)}
-              title="Создать копию этого шага со всеми параметрами"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '0.45rem 0.75rem', fontSize: '0.82rem' }}
-            >
-              <Copy size={13} /> Копировать
-            </button>
-
-            <button
-              type="button"
-              className="btn"
-              onClick={() => moveEpisode(activeEpisodeIdx, -1)}
-              disabled={activeEpisodeIdx === 0}
-              title="Переместить шаг влево (ранее по хронологии)"
-              style={{ padding: '0.45rem 0.65rem' }}
-            >
-              <ArrowLeft size={13} />
-            </button>
-
-            <button
-              type="button"
-              className="btn"
-              onClick={() => moveEpisode(activeEpisodeIdx, 1)}
-              disabled={activeEpisodeIdx === episodes.length - 1}
-              title="Переместить шаг вправо (позже по хронологии)"
-              style={{ padding: '0.45rem 0.65rem' }}
-            >
-              <ArrowRight size={13} />
-            </button>
-
-            {episodes.length > 1 && (
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => removeEpisode(activeEpisodeIdx)}
-                title="Удалить текущий шаг"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '0.45rem 0.75rem', fontSize: '0.82rem' }}
-              >
-                <Trash2 size={13} /> Удалить
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="btn"
-              onClick={nextStep}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#f8fafc', color: '#0f172a', border: '1px solid #ffffff', fontWeight: 700, borderRadius: 6, padding: '6px 14px' }}
-            >
+            <button type="button" className="btn btn-primary" onClick={nextStep}>
               {activeEpisodeIdx < episodes.length - 1 ? (
-                <>Следующий шаг <ChevronRight size={16} /></>
+                <>След. шаг <ChevronRight size={15} /></>
               ) : (
-                <>+ Добавить шаг <Plus size={16} /></>
+                <>+ Новый шаг <Plus size={15} /></>
               )}
             </button>
           </div>
-        </div>
-      </section>
 
-      {/* ИНСПЕКТОР ВЫБРАННОГО ШАГА (3 КОЛОНКИ: АТАКА, МА-АЙ, КОНТРАТАКА) */}
-      <section className="bunkai-inspector">
-        <div className="bunkai-inspector__header">
-          <div>
-            <h3 style={{ margin: 0 }}>
-              Параметры шага {activeEpisodeIdx + 1} из {episodes.length}
-            </h3>
-            <p style={{ margin: '0.2rem 0 0', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-              Тонкая настройка анимаций, углов атаки, фазы взаимодействия и дистанции Ма-ай
-            </p>
+          {/* 3 чистые вкладки инспектора */}
+          <div className="bunkai-inspector-tabs">
+            <button
+              type="button"
+              className={inspectorTab === 'tech' ? 'active' : ''}
+              onClick={() => setInspectorTab('tech')}
+            >
+              <Swords size={13} /> Техники
+            </button>
+            <button
+              type="button"
+              className={inspectorTab === 'spatial' ? 'active' : ''}
+              onClick={() => setInspectorTab('spatial')}
+            >
+              <Sliders size={13} /> Дистанция и углы
+            </button>
+            <button
+              type="button"
+              className={inspectorTab === 'text' ? 'active' : ''}
+              onClick={() => setInspectorTab('text')}
+            >
+              <FileText size={13} /> Описание
+            </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-            <span className="badge">Фаза: {currentEp.phase || 'Встречный сбив'}</span>
-            {episodes.length > 1 && (
+          <div className="bunkai-inspector-body">
+            {inspectorTab === 'tech' && (
+              <div className="bunkai-tab-stack">
+                <div className="bunkai-meta-field">
+                  <label>Фаза боя</label>
+                  <select
+                    value={currentEp.phase || 'Встречный сбив (Укэ)'}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'phase', e.target.value)}
+                  >
+                    {PHASES.map((ph) => (
+                      <option key={ph} value={ph}>{ph}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Переключатель Тори / Укэ */}
+                <div className="bunkai-fighter-switch">
+                  <button
+                    type="button"
+                    className={`tori ${activeFighter === 'tori' ? 'active' : ''}`}
+                    onClick={() => setActiveFighter('tori')}
+                  >
+                    <Zap size={13} /> Тори (Синий)
+                  </button>
+                  <button
+                    type="button"
+                    className={`uke ${activeFighter === 'uke' ? 'active' : ''}`}
+                    onClick={() => setActiveFighter('uke')}
+                  >
+                    <Shield size={13} /> Укэ (Белый)
+                  </button>
+                </div>
+
+                {activeFighter === 'tori' ? (
+                  <>
+                    <div className="bunkai-meta-field">
+                      <label>3D-анимация Тори</label>
+                      <select
+                        value={currentEp.toriClip}
+                        onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriClip', e.target.value)}
+                      >
+                        {currentEp.toriClip && !TORI_CLIPS.some((c) => c.id === currentEp.toriClip) && (
+                          <option value={currentEp.toriClip}>{currentEp.toriClip}</option>
+                        )}
+                        {TORI_CLIPS.map((tc) => (
+                          <option key={tc.id} value={tc.id}>{tc.label}</option>
+                        ))}
+                        {clipsList.length > 0 && (
+                          <optgroup label="Библиотека клипов">
+                            {clipsList
+                              .map((c) => c.Clip_Name)
+                              .filter((name, idx, arr) => name && arr.indexOf(name) === idx && !TORI_CLIPS.some((t) => t.id === name))
+                              .map((name) => (
+                                <option key={name} value={name}>{name}</option>
+                              ))}
+                          </optgroup>
+                        )}
+                        {mocapTakes.length > 0 && (
+                          <optgroup label="Мои записи MoCap (Студия)">
+                            {mocapTakes.map((m) => (
+                              <option key={`tori_mocap_${m.filename}`} value={`mocap:${m.filename}`}>
+                                {m.filename} ({m.duration ? `${Number(m.duration).toFixed(1)}с` : `${m.frames || 0} к.`})
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                      </select>
+                    </div>
+
+                    <div className="bunkai-field-grid-2">
+                      <div className="bunkai-meta-field">
+                        <label>Нач. стойка</label>
+                        <select
+                          value={currentEp.toriStance || 'zenkutsu_dachi_right'}
+                          onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriStance', e.target.value)}
+                        >
+                          {STANCE_OPTIONS.map((g) => (
+                            <optgroup key={g.group} label={g.group}>
+                              {g.options.map((o) => (
+                                <option key={o.value} value={o.value}>{o.label}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="bunkai-meta-field">
+                        <label>Кон. стойка</label>
+                        <select
+                          value={currentEp.toriFinalStance || ''}
+                          onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriFinalStance', e.target.value)}
+                        >
+                          <option value="">Авто</option>
+                          {STANCE_OPTIONS.map((g) => (
+                            <optgroup key={g.group} label={g.group}>
+                              {g.options.map((o) => (
+                                <option key={o.value} value={o.value}>{o.label}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {(currentEp.toriClip || '').includes('mae_geri') && (
+                      <div className="bunkai-kick-box">
+                        <span>Постановка ноги после удара:</span>
+                        <div className="bunkai-field-grid-2">
+                          <button
+                            type="button"
+                            className={currentEp.toriLandingMode === 'back' ? 'active' : ''}
+                            onClick={() => {
+                              updateEpisode(activeEpisodeIdx, 'toriLandingMode', 'back');
+                              updateEpisode(activeEpisodeIdx, 'toriFinalStance', currentEp.toriStance || 'zenkutsu_dachi_right');
+                            }}
+                          >
+                            Ногу назад
+                          </button>
+                          <button
+                            type="button"
+                            className={currentEp.toriLandingMode === 'forward' ? 'active' : ''}
+                            onClick={() => {
+                              updateEpisode(activeEpisodeIdx, 'toriLandingMode', 'forward');
+                              updateEpisode(activeEpisodeIdx, 'toriFinalStance', (currentEp.toriStance || '').includes('left') ? 'zenkutsu_dachi_right' : 'zenkutsu_dachi_left');
+                            }}
+                          >
+                            Ногу вперёд
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="bunkai-meta-field">
+                      <label>3D-анимация Укэ 1</label>
+                      <select
+                        value={currentEp.ukeClip}
+                        onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeClip', e.target.value)}
+                      >
+                        {currentEp.ukeClip && !UKE_CLIPS.some((c) => c.id === currentEp.ukeClip) && (
+                          <option value={currentEp.ukeClip}>{currentEp.ukeClip}</option>
+                        )}
+                        {UKE_CLIPS.map((uc) => (
+                          <option key={uc.id} value={uc.id}>{uc.label}</option>
+                        ))}
+                        {clipsList.length > 0 && (
+                          <optgroup label="Библиотека клипов">
+                            {clipsList
+                              .map((c) => c.Clip_Name)
+                              .filter((name, idx, arr) => name && arr.indexOf(name) === idx && !UKE_CLIPS.some((u) => u.id === name))
+                              .map((name) => (
+                                <option key={name} value={name}>{name}</option>
+                              ))}
+                          </optgroup>
+                        )}
+                        {mocapTakes.length > 0 && (
+                          <optgroup label="Мои записи MoCap (Студия)">
+                            {mocapTakes.map((m) => (
+                              <option key={`uke_mocap_${m.filename}`} value={`mocap:${m.filename}`}>
+                                {m.filename} ({m.duration ? `${Number(m.duration).toFixed(1)}с` : `${m.frames || 0} к.`})
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                      </select>
+                    </div>
+
+                    <div className="bunkai-field-grid-2">
+                      <div className="bunkai-meta-field">
+                        <label>Нач. стойка</label>
+                        <select
+                          value={currentEp.ukeStance || 'zenkutsu_dachi_left'}
+                          onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeStance', e.target.value)}
+                        >
+                          {STANCE_OPTIONS.map((g) => (
+                            <optgroup key={g.group} label={g.group}>
+                              {g.options.map((o) => (
+                                <option key={o.value} value={o.value}>{o.label}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="bunkai-meta-field">
+                        <label>Кон. стойка</label>
+                        <select
+                          value={currentEp.ukeFinalStance || ''}
+                          onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeFinalStance', e.target.value)}
+                        >
+                          <option value="">Авто</option>
+                          {STANCE_OPTIONS.map((g) => (
+                            <optgroup key={g.group} label={g.group}>
+                              {g.options.map((o) => (
+                                <option key={o.value} value={o.value}>{o.label}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {(currentEp.ukeClip || '').includes('mae_geri') && (
+                      <div className="bunkai-kick-box">
+                        <span>Постановка ноги после удара:</span>
+                        <div className="bunkai-field-grid-2">
+                          <button
+                            type="button"
+                            className={currentEp.ukeLandingMode === 'back' ? 'active' : ''}
+                            onClick={() => {
+                              updateEpisode(activeEpisodeIdx, 'ukeLandingMode', 'back');
+                              updateEpisode(activeEpisodeIdx, 'ukeFinalStance', currentEp.ukeStance || 'zenkutsu_dachi_left');
+                            }}
+                          >
+                            Ногу назад
+                          </button>
+                          <button
+                            type="button"
+                            className={currentEp.ukeLandingMode === 'forward' ? 'active' : ''}
+                            onClick={() => {
+                              updateEpisode(activeEpisodeIdx, 'ukeLandingMode', 'forward');
+                              updateEpisode(activeEpisodeIdx, 'ukeFinalStance', (currentEp.ukeStance || '').includes('left') ? 'zenkutsu_dachi_right' : 'zenkutsu_dachi_left');
+                            }}
+                          >
+                            Ногу вперёд
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {participantMode === '3-person' && (
+                  <div className="bunkai-trio-box">
+                    <div className="bunkai-meta-field">
+                      <label>Атакующий</label>
+                      <select
+                        value={currentEp.attacker}
+                        onChange={(e) => updateEpisode(activeEpisodeIdx, 'attacker', e.target.value)}
+                      >
+                        <option value="1 (Тори — атакующий)">Тори (фронт)</option>
+                        <option value="Укэ 2 (фланговый)">Укэ 2 (фланг)</option>
+                        <option value="Тори и Укэ 2">Тори + Укэ 2</option>
+                      </select>
+                    </div>
+                    <div className="bunkai-meta-field">
+                      <label>Анимация Укэ 2</label>
+                      <select
+                        value={currentEp.uke2Clip}
+                        onChange={(e) => updateEpisode(activeEpisodeIdx, 'uke2Clip', e.target.value)}
+                      >
+                        {currentEp.uke2Clip && !UKE_CLIPS.some((c) => c.id === currentEp.uke2Clip) && (
+                          <option value={currentEp.uke2Clip}>{currentEp.uke2Clip}</option>
+                        )}
+                        {UKE_CLIPS.map((uc) => (
+                          <option key={uc.id} value={uc.id}>{uc.label}</option>
+                        ))}
+                        {mocapTakes.length > 0 && (
+                          <optgroup label="Мои записи MoCap (Студия)">
+                            {mocapTakes.map((m) => (
+                              <option key={`uke2_mocap_${m.filename}`} value={`mocap:${m.filename}`}>
+                                {m.filename} ({m.duration ? `${Number(m.duration).toFixed(1)}с` : `${m.frames || 0} к.`})
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {inspectorTab === 'spatial' && (
+              <div className="bunkai-tab-stack">
+                {/* Дистанция Ма-ай */}
+                <div className="bunkai-slider-card">
+                  <div className="bunkai-slider-head">
+                    <span><Ruler size={13} /> Дистанция (Ма-ай)</span>
+                    <strong>{currentEp.combatDistance.toFixed(2)} м</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.35"
+                    max="2.50"
+                    step="0.05"
+                    value={currentEp.combatDistance}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'combatDistance', parseFloat(e.target.value))}
+                  />
+                  <div className="bunkai-slider-scale">
+                    <span>0.35м (Клинч)</span>
+                    <span>1.45м (Боевая)</span>
+                    <span>2.50м (Дальняя)</span>
+                  </div>
+                </div>
+
+                {/* Тори: углы и позиция */}
+                <div className="bunkai-slider-card">
+                  <div className="bunkai-slider-head">
+                    <span style={{ color: '#93c5fd' }}>Угол атаки Тори</span>
+                    <strong>{currentEp.attackAngleDeg}°</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="-60"
+                    max="60"
+                    step="5"
+                    value={currentEp.attackAngleDeg}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      updateEpisode(activeEpisodeIdx, 'attackAngleDeg', val);
+                    }}
+                  />
+
+                  <div className="bunkai-slider-head" style={{ marginTop: 8 }}>
+                    <span style={{ color: '#93c5fd' }}>Поворот Тори (Yaw)</span>
+                    <strong>{currentEp.toriEndAngleDeg ?? 0}°</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="-180"
+                    max="180"
+                    step="5"
+                    value={currentEp.toriEndAngleDeg ?? 0}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriEndAngleDeg', parseInt(e.target.value, 10))}
+                  />
+                  <div className="bunkai-angle-chips">
+                    {[0, 45, 90, 180, -90, -45].map((ang) => (
+                      <button
+                        key={ang}
+                        type="button"
+                        className={(currentEp.toriEndAngleDeg ?? 0) === ang ? 'active' : ''}
+                        onClick={() => updateEpisode(activeEpisodeIdx, 'toriEndAngleDeg', ang)}
+                      >
+                        {ang}°
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Укэ: уход и поворот */}
+                <div className="bunkai-slider-card">
+                  <div className="bunkai-slider-head">
+                    <span>Уход Укэ (Тай-сабаки)</span>
+                    <strong>{currentEp.ukeEvasionAngleDeg || 0}°</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="-90"
+                    max="90"
+                    step="5"
+                    value={currentEp.ukeEvasionAngleDeg || 0}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeEvasionAngleDeg', parseInt(e.target.value, 10))}
+                  />
+
+                  <div className="bunkai-slider-head" style={{ marginTop: 8 }}>
+                    <span>Поворот Укэ (Yaw)</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="bunkai-mini-btn"
+                        onClick={() => updateEpisode(activeEpisodeIdx, 'orientationModeUke', 'mode2_look_at')}
+                      >
+                        На Тори
+                      </button>
+                      <strong>{currentEp.ukeEndAngleDeg ?? 180}°</strong>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min="-180"
+                    max="180"
+                    step="5"
+                    value={currentEp.ukeEndAngleDeg ?? 180}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeEndAngleDeg', parseInt(e.target.value, 10))}
+                  />
+                  <div className="bunkai-angle-chips">
+                    {[180, 0, 90, -90, 45, -45].map((ang) => (
+                      <button
+                        key={ang}
+                        type="button"
+                        className={(currentEp.ukeEndAngleDeg ?? 180) === ang ? 'active' : ''}
+                        onClick={() => updateEpisode(activeEpisodeIdx, 'ukeEndAngleDeg', ang)}
+                      >
+                        {ang}°
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Координаты X / Z */}
+                <div className="bunkai-slider-card">
+                  <div className="bunkai-slider-head">
+                    <span>Смещение X / Z (м)</span>
+                    {(currentEp.customToriPosX !== undefined || currentEp.customToriPosZ !== undefined || currentEp.customUkePosX !== undefined || currentEp.customUkePosZ !== undefined) && (
+                      <button
+                        type="button"
+                        className="bunkai-mini-btn"
+                        onClick={() => {
+                          updateEpisode(activeEpisodeIdx, 'customToriPosX', undefined);
+                          updateEpisode(activeEpisodeIdx, 'customToriPosZ', undefined);
+                          updateEpisode(activeEpisodeIdx, 'customUkePosX', undefined);
+                          updateEpisode(activeEpisodeIdx, 'customUkePosZ', undefined);
+                        }}
+                      >
+                        Сброс
+                      </button>
+                    )}
+                  </div>
+                  <div className="bunkai-field-grid-2">
+                    <div className="bunkai-meta-field">
+                      <label>Тори X</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        placeholder="Авто"
+                        value={currentEp.customToriPosX ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          updateEpisode(activeEpisodeIdx, 'customToriPosX', raw === '' ? undefined : Number(raw));
+                        }}
+                      />
+                    </div>
+                    <div className="bunkai-meta-field">
+                      <label>Тори Z</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        placeholder="Авто"
+                        value={currentEp.customToriPosZ ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          updateEpisode(activeEpisodeIdx, 'customToriPosZ', raw === '' ? undefined : Number(raw));
+                        }}
+                      />
+                    </div>
+                    <div className="bunkai-meta-field">
+                      <label>Укэ X</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        placeholder="Авто"
+                        value={currentEp.customUkePosX ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          updateEpisode(activeEpisodeIdx, 'customUkePosX', raw === '' ? undefined : Number(raw));
+                        }}
+                      />
+                    </div>
+                    <div className="bunkai-meta-field">
+                      <label>Укэ Z</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        placeholder="Авто"
+                        value={currentEp.customUkePosZ ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          updateEpisode(activeEpisodeIdx, 'customUkePosZ', raw === '' ? undefined : Number(raw));
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {inspectorTab === 'text' && (
+              <div className="bunkai-tab-stack">
+                <div className="bunkai-meta-field">
+                  <div className="bunkai-label-row">
+                    <label>Атака Тори</label>
+                    <button
+                      type="button"
+                      className="bunkai-mini-btn"
+                      onClick={() => setPickerTarget({ index: activeEpisodeIdx, field: 'attack' })}
+                    >
+                      <BookOpen size={12} /> Справочник
+                    </button>
+                  </div>
+                  <input
+                    value={currentEp.attackTechnique}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'attackTechnique', e.target.value)}
+                    placeholder="Ой-цуки в голову"
+                  />
+                </div>
+
+                <div className="bunkai-meta-field">
+                  <label>Траектория Тори</label>
+                  <input
+                    value={currentEp.toriMovement}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriMovement', e.target.value)}
+                    placeholder="Выпад вперёд"
+                  />
+                </div>
+
+                <div className="bunkai-meta-field">
+                  <div className="bunkai-label-row">
+                    <label>Защита и контрудар Укэ</label>
+                    <button
+                      type="button"
+                      className="bunkai-mini-btn"
+                      onClick={() => setPickerTarget({ index: activeEpisodeIdx, field: 'counter' })}
+                    >
+                      <BookOpen size={12} /> Справочник
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={currentEp.toriCounter}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriCounter', e.target.value)}
+                    placeholder="Тай-сабаки + блок Агэ-укэ"
+                  />
+                </div>
+
+                <div className="bunkai-meta-field">
+                  <label>Итог эпизода</label>
+                  <input
+                    value={currentEp.outcome}
+                    onChange={(e) => updateEpisode(activeEpisodeIdx, 'outcome', e.target.value)}
+                    placeholder="Выведение из равновесия"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* Модальное окно напоминания о сохранении */}
+      {showExitModal && (
+        <div className="bunkai-modal-backdrop">
+          <div className="bunkai-modal-card">
+            <h3>Сохранить изменения перед выходом?</h3>
+            <p>В сценарии бункая есть несохранённые правки.</p>
+            <div className="bunkai-modal-actions">
+              <button type="button" className="btn btn-subtle" onClick={() => setShowExitModal(false)}>
+                Остаться
+              </button>
               <button
                 type="button"
                 className="btn btn-danger"
-                style={{ fontSize: '0.78rem', padding: '0.3rem 0.7rem' }}
-                onClick={() => removeEpisode(activeEpisodeIdx)}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Trash2 size={13} /> Удалить шаг</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="bunkai-inspector__grid">
-          {/* КОЛОНКА 1: АТАКА (ТОРИ - СИНЕЕ ДОГИ) */}
-          <div className="bunkai-card-column">
-            <h4 className="bunkai-card-column__title bunkai-card-column__title--attack" style={{ color: '#60a5fa' }}>
-              <Zap size={14} color="#3b82f6" />
-              <span>Атака (Тори — Синее доги / 攻撃)</span>
-            </h4>
-
-            <div>
-              <label style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>Атакующий участник:</label>
-              <select
-                value={currentEp.attacker}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'attacker', e.target.value)}
-                style={{ width: '100%', marginTop: 4 }}
-              >
-                <option value="1 (Тори — атакующий)">1 (Тори — нападающий / Синее доги)</option>
-                {participantMode === '3-person' && (
-                  <option value="Укэ 2 (фланговый)">Укэ 2 (фланговый нападающий)</option>
-                )}
-                {participantMode === '3-person' && (
-                  <option value="Тори и Укэ 2">Одновременная атака (Тори + Укэ 2)</option>
-                )}
-              </select>
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.76rem', color: '#93c5fd', fontWeight: 600 }}>
-                3D-анимация Тори (Синий):
-              </label>
-              <select
-                value={currentEp.toriClip}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriClip', e.target.value)}
-                style={{ width: '100%', marginTop: 4 }}
-              >
-                {currentEp.toriClip && !TORI_CLIPS.some((c) => c.id === currentEp.toriClip) && (
-                  <option value={currentEp.toriClip}>{currentEp.toriClip}</option>
-                )}
-                {TORI_CLIPS.map((tc) => (
-                  <option key={tc.id} value={tc.id}>
-                    {tc.label}
-                  </option>
-                ))}
-                {clipsList.length > 0 && (
-                  <optgroup label="Все готовые клипы из библиотеки">
-                    {clipsList
-                      .map((c) => c.Clip_Name)
-                      .filter((name, idx, arr) => name && arr.indexOf(name) === idx && !TORI_CLIPS.some((t) => t.id === name))
-                      .map((name) => (
-                        <option key={name} value={name}>{name}</option>
-                      ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-
-            {/* Начальная и Конечная стойки Тори */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <div>
-                <label style={{ fontSize: '0.74rem', color: '#93c5fd' }}>Нач. стойка Тори:</label>
-                <select
-                  value={currentEp.toriStance || 'zenkutsu_dachi_right'}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriStance', e.target.value)}
-                  style={{ width: '100%', marginTop: 2, fontSize: '0.78rem', padding: '4px 6px' }}
-                >
-                  {STANCE_OPTIONS.map((g) => (
-                    <optgroup key={g.group} label={g.group}>
-                      {g.options.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.74rem', color: '#93c5fd' }}>Кон. стойка Тори:</label>
-                <select
-                  value={currentEp.toriFinalStance || ''}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriFinalStance', e.target.value)}
-                  style={{ width: '100%', marginTop: 2, fontSize: '0.78rem', padding: '4px 6px' }}
-                >
-                  <option value="">Авто (по сценарию)</option>
-                  {STANCE_OPTIONS.map((g) => (
-                    <optgroup key={g.group} label={g.group}>
-                      {g.options.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Контекстные кнопки при ударе ногой Маэ-гэри Тори */}
-            {(currentEp.toriClip || '').includes('mae_geri') && (
-              <div style={{ padding: '6px 8px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-                <div style={{ fontSize: '0.72rem', color: '#93c5fd', fontWeight: 600, marginBottom: 4 }}>
-                  Постановка ноги Тори после Маэ-гэри:
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  <button
-                    type="button"
-                    style={{
-                      padding: '4px 6px',
-                      borderRadius: 4,
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      background: currentEp.toriLandingMode === 'back' ? '#3b82f6' : 'rgba(255, 255, 255, 0.08)',
-                      color: '#fff',
-                      border: currentEp.toriLandingMode === 'back' ? '1px solid #60a5fa' : '1px solid #334155',
-                    }}
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'toriLandingMode', 'back');
-                      updateEpisode(activeEpisodeIdx, 'toriFinalStance', currentEp.toriStance || 'zenkutsu_dachi_right');
-                    }}
-                  >
-                    🔙 Ногу назад
-                  </button>
-                  <button
-                    type="button"
-                    style={{
-                      padding: '4px 6px',
-                      borderRadius: 4,
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      background: currentEp.toriLandingMode === 'forward' ? '#3b82f6' : 'rgba(255, 255, 255, 0.08)',
-                      color: '#fff',
-                      border: currentEp.toriLandingMode === 'forward' ? '1px solid #60a5fa' : '1px solid #334155',
-                    }}
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'toriLandingMode', 'forward');
-                      updateEpisode(activeEpisodeIdx, 'toriFinalStance', (currentEp.toriStance || '').includes('left') ? 'zenkutsu_dachi_right' : 'zenkutsu_dachi_left');
-                    }}
-                  >
-                    🔜 Ногу вперед
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <label style={{ fontSize: '0.76rem', margin: 0, color: 'var(--washi-dim)' }}>
-                  Техника атаки Тори (Shotokan)
-                </label>
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem' }}
-                  onClick={() => setPickerTarget({ index: activeEpisodeIdx, field: 'attack' })}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><BookOpen size={13} /> Справочник</span>
-                </button>
-              </div>
-              <input
-                value={currentEp.attackTechnique}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'attackTechnique', e.target.value)}
-                placeholder="Прямой выпад Ой-цуки в голову (Дзёдан)"
-              />
-            </div>
-
-            {/* Слайдер угла атаки Тори */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: 4 }}>
-                <span style={{ color: 'var(--washi-dim)' }}>Угол направления атаки:</span>
-                <strong style={{ color: '#fff' }}>
-                  {currentEp.attackAngleDeg > 0 ? `+${currentEp.attackAngleDeg}°` : `${currentEp.attackAngleDeg}°`}
-                  {currentEp.attackAngleDeg === 0 ? ' (Прямо)' : currentEp.attackAngleDeg < 0 ? ' (Слева)' : ' (Справа)'}
-                </strong>
-              </div>
-              <input
-                type="range"
-                min="-60"
-                max="60"
-                step="5"
-                value={currentEp.attackAngleDeg}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  updateEpisode(activeEpisodeIdx, 'attackAngleDeg', val);
-                  updateEpisode(activeEpisodeIdx, 'attackAngle', `${val}°`);
-                }}
-                style={{ width: '100%', accentColor: '#3b82f6' }}
-              />
-            </div>
-
-            {/* Конечный угол поворота Тори (Целевой разворот / End Yaw) */}
-            <div style={{ marginTop: 8, padding: '8px 10px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: 4 }}>
-                <span style={{ color: '#93c5fd', fontWeight: 600 }}>Конечный поворот Тори (Целевой разворот):</span>
-                <strong style={{ color: '#fff', fontFamily: 'monospace' }}>
-                  {(currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0) > 0
-                    ? `+${currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0}`
-                    : (currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0)}°
-                </strong>
-              </div>
-              <input
-                type="range"
-                min="-180"
-                max="180"
-                step="5"
-                value={currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriEndAngleDeg', parseInt(e.target.value, 10))}
-                style={{ width: '100%', accentColor: '#3b82f6', cursor: 'pointer' }}
-              />
-              <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
-                {[0, 45, 90, 180, -90, -45].map((ang) => (
-                  <button
-                    key={ang}
-                    type="button"
-                    onClick={() => updateEpisode(activeEpisodeIdx, 'toriEndAngleDeg', ang)}
-                    style={{
-                      flex: 1,
-                      padding: '2px 4px',
-                      fontSize: '0.67rem',
-                      fontWeight: 600,
-                      borderRadius: 4,
-                      background: (currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0) === ang ? '#3b82f6' : '#1e293b',
-                      color: (currentEp.toriEndAngleDeg !== undefined ? currentEp.toriEndAngleDeg : 0) === ang ? '#fff' : '#cbd5e1',
-                      border: '1px solid #334155',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {ang}°
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Конечное положение Тори (X, Z в метрах) */}
-            <div style={{ padding: '8px 10px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', marginBottom: 6 }}>
-                <span style={{ color: '#93c5fd', fontWeight: 600 }}>Конечное положение Тори (X / Z, м):</span>
-                {(currentEp.customToriPosX !== undefined || currentEp.customToriPosZ !== undefined) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'customToriPosX', undefined);
-                      updateEpisode(activeEpisodeIdx, 'customToriPosZ', undefined);
-                    }}
-                    style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 4, background: '#1e293b', color: '#93c5fd', border: '1px solid #334155', cursor: 'pointer' }}
-                  >
-                    Авто
-                  </button>
-                )}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div>
-                  <label style={{ fontSize: '0.7rem', color: 'var(--washi-dim)' }}>X (влево-/вправо+)</label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    placeholder={String(currentEp.toriTrajectory?.end?.[0] ?? 0)}
-                    value={currentEp.customToriPosX !== undefined && currentEp.customToriPosX !== null ? currentEp.customToriPosX : ''}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      updateEpisode(activeEpisodeIdx, 'customToriPosX', raw === '' || Number.isNaN(Number(raw)) ? undefined : Number(raw));
-                    }}
-                    style={{ width: '100%', marginTop: 2, padding: '4px 6px', fontSize: '0.78rem' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.7rem', color: 'var(--washi-dim)' }}>Z (назад-/вперёд+)</label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    placeholder={String(currentEp.toriTrajectory?.end?.[2] ?? 0)}
-                    value={currentEp.customToriPosZ !== undefined && currentEp.customToriPosZ !== null ? currentEp.customToriPosZ : ''}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      updateEpisode(activeEpisodeIdx, 'customToriPosZ', raw === '' || Number.isNaN(Number(raw)) ? undefined : Number(raw));
-                    }}
-                    style={{ width: '100%', marginTop: 2, padding: '4px 6px', fontSize: '0.78rem' }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>
-                Траектория выпада Тори:
-              </label>
-              <input
-                value={currentEp.toriMovement}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriMovement', e.target.value)}
-                placeholder="Прямой выпад вперед по оси Z"
-                style={{ marginTop: 4 }}
-              />
-            </div>
-          </div>
-
-          {/* КОЛОНКА 2: ДИСТАНЦИЯ МА-АЙ (間合い) */}
-          <div className="bunkai-card-column">
-            <h4 className="bunkai-card-column__title bunkai-card-column__title--maai">
-              <Ruler size={14} color="var(--gold)" />
-              <span>Дистанция контакта (Ма-ай / 間合い)</span>
-            </h4>
-
-            <div className="maai-scale">
-              <div className="maai-meter">
-                <span style={{ fontSize: '0.8rem', color: 'var(--washi-dim)' }}>Расстояние контакта:</span>
-                <span className="maai-meter__val">{currentEp.combatDistance.toFixed(2)} м</span>
-              </div>
-
-              <div className={`maai-zone-badge ${currentMaai.className}`}>
-                {currentMaai.name}
-              </div>
-
-              <input
-                type="range"
-                min="0.35"
-                max="2.50"
-                step="0.01"
-                value={currentEp.combatDistance}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'combatDistance', parseFloat(e.target.value))}
-                style={{ width: '100%', accentColor: 'var(--gold-bright)' }}
-              />
-
-              <div className="maai-zones-legend">
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#fca5a5', fontWeight: 600 }}>0.8 - 1.1 м:</span>
-                  <span>Чика-ма (ближний бой, заломы)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--gold-bright)', fontWeight: 600 }}>1.1 - 1.8 м:</span>
-                  <span>Иссоку-итто (шаг и удар)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#cbd5e1', fontWeight: 600 }}>1.8 - 2.5 м:</span>
-                  <span>То-ма (дальняя дистанция)</span>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>Фаза взаимодействия:</label>
-                <select
-                  value={currentEp.phase || 'Встречный сбив (Укэ)'}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'phase', e.target.value)}
-                  style={{ width: '100%', marginTop: 4 }}
-                >
-                  {PHASES.map((ph) => (
-                    <option key={ph} value={ph}>
-                      {ph}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* КОЛОНКА 3: ЗАЩИТА И КОНТРАТАКА (УКЭ 1 - БЕЛОЕ ДОГИ) */}
-          <div className="bunkai-card-column">
-            <h4 className="bunkai-card-column__title bunkai-card-column__title--counter" style={{ color: '#f8fafc' }}>
-              <Shield size={14} color="#f8fafc" />
-              <span>Защита и контратака (Укэ 1 — Белое доги / 防御・反撃)</span>
-            </h4>
-
-            <div>
-              <label style={{ fontSize: '0.76rem', color: '#f8fafc', fontWeight: 600 }}>
-                3D-анимация Укэ 1 (Белый):
-              </label>
-              <select
-                value={currentEp.ukeClip}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeClip', e.target.value)}
-                style={{ width: '100%', marginTop: 4 }}
-              >
-                {currentEp.ukeClip && !UKE_CLIPS.some((c) => c.id === currentEp.ukeClip) && (
-                  <option value={currentEp.ukeClip}>{currentEp.ukeClip}</option>
-                )}
-                {UKE_CLIPS.map((uc) => (
-                  <option key={uc.id} value={uc.id}>
-                    {uc.label}
-                  </option>
-                ))}
-                {clipsList.length > 0 && (
-                  <optgroup label="Все готовые клипы из библиотеки">
-                    {clipsList
-                      .map((c) => c.Clip_Name)
-                      .filter((name, idx, arr) => name && arr.indexOf(name) === idx && !UKE_CLIPS.some((u) => u.id === name))
-                      .map((name) => (
-                        <option key={name} value={name}>{name}</option>
-                      ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-
-            {/* Начальная и Конечная стойки Укэ */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <div>
-                <label style={{ fontSize: '0.74rem', color: '#f8fafc' }}>Нач. стойка Укэ:</label>
-                <select
-                  value={currentEp.ukeStance || 'zenkutsu_dachi_left'}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeStance', e.target.value)}
-                  style={{ width: '100%', marginTop: 2, fontSize: '0.78rem', padding: '4px 6px' }}
-                >
-                  {STANCE_OPTIONS.map((g) => (
-                    <optgroup key={g.group} label={g.group}>
-                      {g.options.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.74rem', color: '#f8fafc' }}>Кон. стойка Укэ:</label>
-                <select
-                  value={currentEp.ukeFinalStance || ''}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeFinalStance', e.target.value)}
-                  style={{ width: '100%', marginTop: 2, fontSize: '0.78rem', padding: '4px 6px' }}
-                >
-                  <option value="">Авто (по сценарию)</option>
-                  {STANCE_OPTIONS.map((g) => (
-                    <optgroup key={g.group} label={g.group}>
-                      {g.options.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Контекстные кнопки при ударе ногой Маэ-гэри Укэ */}
-            {(currentEp.ukeClip || '').includes('mae_geri') && (
-              <div style={{ padding: '6px 8px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-                <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, marginBottom: 4 }}>
-                  Постановка ноги Укэ после Маэ-гэри:
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  <button
-                    type="button"
-                    style={{
-                      padding: '4px 6px',
-                      borderRadius: 4,
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      background: currentEp.ukeLandingMode === 'back' ? '#f8fafc' : 'rgba(255, 255, 255, 0.08)',
-                      color: currentEp.ukeLandingMode === 'back' ? '#0f172a' : '#fff',
-                      border: currentEp.ukeLandingMode === 'back' ? '1px solid #ffffff' : '1px solid #334155',
-                    }}
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'ukeLandingMode', 'back');
-                      updateEpisode(activeEpisodeIdx, 'ukeFinalStance', currentEp.ukeStance || 'zenkutsu_dachi_left');
-                    }}
-                  >
-                    🔙 Ногу назад
-                  </button>
-                  <button
-                    type="button"
-                    style={{
-                      padding: '4px 6px',
-                      borderRadius: 4,
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      background: currentEp.ukeLandingMode === 'forward' ? '#f8fafc' : 'rgba(255, 255, 255, 0.08)',
-                      color: currentEp.ukeLandingMode === 'forward' ? '#0f172a' : '#fff',
-                      border: currentEp.ukeLandingMode === 'forward' ? '1px solid #ffffff' : '1px solid #334155',
-                    }}
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'ukeLandingMode', 'forward');
-                      updateEpisode(activeEpisodeIdx, 'ukeFinalStance', (currentEp.ukeStance || '').includes('left') ? 'zenkutsu_dachi_right' : 'zenkutsu_dachi_left');
-                    }}
-                  >
-                    🔜 Ногу вперед
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {participantMode === '3-person' && (
-              <div>
-                <label style={{ fontSize: '0.76rem', color: '#fca5a5', fontWeight: 600 }}>
-                  3D-анимация Укэ 2 (Фланг):
-                </label>
-                <select
-                  value={currentEp.uke2Clip}
-                  onChange={(e) => updateEpisode(activeEpisodeIdx, 'uke2Clip', e.target.value)}
-                  style={{ width: '100%', marginTop: 4 }}
-                >
-                  {UKE_CLIPS.map((uc) => (
-                    <option key={uc.id} value={uc.id}>
-                      {uc.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Конечный угол поворота Укэ (Целевой разворот / End Yaw) */}
-            <div style={{ marginTop: 8, padding: '8px 10px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: 4 }}>
-                <span style={{ color: '#f8fafc', fontWeight: 600 }}>Конечный поворот Укэ (Целевой разворот):</span>
-                <strong style={{ color: '#fff', fontFamily: 'monospace' }}>
-                  {(currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180) > 0
-                    ? `+${currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180}`
-                    : (currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180)}°
-                </strong>
-              </div>
-              <input
-                type="range"
-                min="-180"
-                max="180"
-                step="5"
-                value={currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeEndAngleDeg', parseInt(e.target.value, 10))}
-                style={{ width: '100%', accentColor: '#f8fafc', cursor: 'pointer' }}
-              />
-              <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
-                {[180, 0, 90, -90, 45, -45].map((ang) => (
-                  <button
-                    key={ang}
-                    type="button"
-                    onClick={() => updateEpisode(activeEpisodeIdx, 'ukeEndAngleDeg', ang)}
-                    style={{
-                      flex: 1,
-                      padding: '2px 4px',
-                      fontSize: '0.67rem',
-                      fontWeight: 600,
-                      borderRadius: 4,
-                      background: (currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180) === ang ? '#f8fafc' : '#1e293b',
-                      color: (currentEp.ukeEndAngleDeg !== undefined ? currentEp.ukeEndAngleDeg : 180) === ang ? '#0f172a' : '#cbd5e1',
-                      border: '1px solid #334155',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {ang}°
-                  </button>
-                ))}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, gap: 6 }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--washi-dim)' }}>
-                  Уход / Тай-сабаки: <strong>{currentEp.ukeEvasionAngleDeg || 0}°</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => updateEpisode(activeEpisodeIdx, 'orientationModeUke', 'mode2_look_at')}
-                  style={{ fontSize: '0.68rem', padding: '2px 7px', borderRadius: 4, background: '#1e293b', color: '#e2e8f0', border: '1px solid #475569', cursor: 'pointer' }}
-                >
-                  Авто на Тори
-                </button>
-              </div>
-              <input
-                type="range"
-                min="-90"
-                max="90"
-                step="5"
-                value={currentEp.ukeEvasionAngleDeg || 0}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'ukeEvasionAngleDeg', parseInt(e.target.value, 10))}
-                style={{ width: '100%', accentColor: '#f8fafc', marginTop: 2 }}
-              />
-            </div>
-
-            {/* Конечное положение Укэ (X, Z в метрах) */}
-            <div style={{ padding: '8px 10px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: 6, border: '1px solid #334155' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', marginBottom: 6 }}>
-                <span style={{ color: '#f8fafc', fontWeight: 600 }}>Конечное положение Укэ (X / Z, м):</span>
-                {(currentEp.customUkePosX !== undefined || currentEp.customUkePosZ !== undefined) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateEpisode(activeEpisodeIdx, 'customUkePosX', undefined);
-                      updateEpisode(activeEpisodeIdx, 'customUkePosZ', undefined);
-                    }}
-                    style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 4, background: '#1e293b', color: '#f8fafc', border: '1px solid #334155', cursor: 'pointer' }}
-                  >
-                    Авто
-                  </button>
-                )}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div>
-                  <label style={{ fontSize: '0.7rem', color: 'var(--washi-dim)' }}>X (влево-/вправо+)</label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    placeholder={String(currentEp.ukeTrajectory?.end?.[0] ?? 0)}
-                    value={currentEp.customUkePosX !== undefined && currentEp.customUkePosX !== null ? currentEp.customUkePosX : ''}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      updateEpisode(activeEpisodeIdx, 'customUkePosX', raw === '' || Number.isNaN(Number(raw)) ? undefined : Number(raw));
-                    }}
-                    style={{ width: '100%', marginTop: 2, padding: '4px 6px', fontSize: '0.78rem' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.7rem', color: 'var(--washi-dim)' }}>Z (назад-/вперёд+)</label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    placeholder={String(currentEp.ukeTrajectory?.end?.[2] ?? currentEp.combatDistance ?? 1.45)}
-                    value={currentEp.customUkePosZ !== undefined && currentEp.customUkePosZ !== null ? currentEp.customUkePosZ : ''}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      updateEpisode(activeEpisodeIdx, 'customUkePosZ', raw === '' || Number.isNaN(Number(raw)) ? undefined : Number(raw));
-                    }}
-                    style={{ width: '100%', marginTop: 2, padding: '4px 6px', fontSize: '0.78rem' }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <label style={{ fontSize: '0.76rem', margin: 0, color: 'var(--washi-dim)' }}>
-                  Защитное действие и контрудар (Укэ)
-                </label>
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem' }}
-                  onClick={() => setPickerTarget({ index: activeEpisodeIdx, field: 'counter' })}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><BookOpen size={13} /> Справочник</span>
-                </button>
-              </div>
-              <input
-                value={currentEp.toriCounter}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'toriCounter', e.target.value)}
-                placeholder="Смещение с линии атаки (Тай-сабаки) + блок Агэ-укэ"
-              />
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.76rem', color: 'var(--washi-dim)' }}>
-                Биомеханический итог (Кудзуси / Сваливание):
-              </label>
-              <input
-                value={currentEp.outcome}
-                onChange={(e) => updateEpisode(activeEpisodeIdx, 'outcome', e.target.value)}
-                placeholder="Выведение из равновесия и нейтрализация противника"
-                style={{ marginTop: 4 }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* НИЖНИЙ НАВИГАТОР ПО ШАГАМ ВНУТРИ ИНСПЕКТОРА */}
-        <div className="bunkai-step-inspector-footer">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={prevStep}
-            disabled={activeEpisodeIdx === 0}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ChevronLeft size={16} /> Предыдущий шаг ({activeEpisodeIdx > 0 ? activeEpisodeIdx : 1})
-          </button>
-
-          <span style={{ fontSize: '0.86rem', color: 'var(--washi-dim)' }}>
-            Шаг <strong style={{ color: '#fff' }}>{activeEpisodeIdx + 1}</strong> из <strong style={{ color: '#fff' }}>{episodes.length}</strong>
-          </span>
-
-          <button
-            type="button"
-            className="btn"
-            onClick={nextStep}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#f8fafc', color: '#0f172a', border: '1px solid #ffffff', fontWeight: 700, borderRadius: 6, padding: '6px 14px' }}
-          >
-            {activeEpisodeIdx < episodes.length - 1 ? (
-              <>Следующий шаг ({activeEpisodeIdx + 2}) <ChevronRight size={16} /></>
-            ) : (
-              <>+ Добавить шаг ({activeEpisodeIdx + 2}) <Plus size={16} /></>
-            )}
-          </button>
-        </div>
-      </section>
-
-      {/* НИЖНЯЯ ПАНЕЛЬ ДЕЙСТВИЙ */}
-      <footer className="bunkai-studio__actions">
-        <div>
-          {error && <p className="error-text" style={{ margin: 0 }}>{error}</p>}
-          {!error && (
-            <p style={{ margin: 0, color: 'var(--washi-dim)', fontSize: '0.88rem' }}>
-              Всего настроено эпизодов: <strong>{episodes.length}</strong> · Активный: <strong>Эпизод {activeEpisodeIdx + 1}</strong>
-            </p>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button type="button" className="btn" onClick={() => navigate(-1)} disabled={saving}>
-            Отмена
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={onSubmit}
-            disabled={saving}
-            style={{
-              maxWidth: '100%',
-              whiteSpace: 'normal',
-              textAlign: 'center',
-              background: '#10b981',
-              color: '#ffffff',
-              border: '1px solid #059669',
-              fontWeight: 700,
-              padding: '10px 24px',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <Save size={16} color="#ffffff" />
-            {saving ? 'Сохранение в базе данных…' : isEdit ? 'Обновить бункай' : 'Опубликовать бункай Шотокан'}
-          </button>
-        </div>
-      </footer>
-
-      {/* Модальное окно напоминания о сохранении перед завершением работы */}
-      {showExitModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-            backdropFilter: 'blur(4px)',
-          }}
-        >
-          <div
-            style={{
-              background: '#181822',
-              border: '1px solid #334155',
-              borderRadius: 12,
-              padding: '24px',
-              maxWidth: 480,
-              width: '100%',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Save size={20} color="#34d399" />
-              </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>
-                  Напоминание о сохранении
-                </h3>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                  Мастерская разбора боевого применения (Бункай)
-                </span>
-              </div>
-            </div>
-
-            <p style={{ margin: 0, fontSize: '0.88rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-              Вы внесли изменения в траектории, конечные углы поворота моделей или параметры взаимодействия. Хотите сохранить их перед выходом?
-            </p>
-
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap', marginTop: 8 }}>
-              <button
-                type="button"
-                onClick={() => setShowExitModal(false)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: 6,
-                  background: '#1e293b',
-                  color: '#cbd5e1',
-                  border: '1px solid #334155',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Продолжить работу
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   setIsDirty(false);
                   setShowExitModal(false);
                   navigate(-1);
-                }}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: 6,
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  color: '#fca5a5',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
                 }}
               >
                 Выйти без сохранения
               </button>
               <button
                 type="button"
+                className="btn btn-primary"
                 onClick={async () => {
                   setShowExitModal(false);
                   await onSubmit();
                 }}
-                style={{
-                  padding: '8px 18px',
-                  borderRadius: 6,
-                  background: '#10b981',
-                  color: '#ffffff',
-                  border: '1px solid #059669',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
               >
-                <Save size={14} color="#ffffff" /> Сохранить и выйти
+                <Save size={14} /> Сохранить
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Модальное окно справочника приемов Shotokan */}
+      {/* Справочник приемов */}
       {pickerTarget !== null && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.85)',
-            backdropFilter: 'blur(6px)',
-            zIndex: 300,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-          }}
-          onClick={() => setPickerTarget(null)}
-        >
+        <div className="bunkai-modal-backdrop" onClick={() => setPickerTarget(null)}>
           <div style={{ width: '100%', maxWidth: 880 }} onClick={(e) => e.stopPropagation()}>
             <TechniquePicker
               onSelect={handleTechniquePicked}

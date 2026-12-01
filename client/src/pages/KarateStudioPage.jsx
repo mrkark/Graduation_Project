@@ -58,7 +58,12 @@ export default function KarateStudioPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [recDuration, setRecDuration] = useState(0);
   const [lastSavedFile, setLastSavedFile] = useState(null);
+  const [pendingMocapTake, setPendingMocapTake] = useState(null);
   const [isSubmittingRec, setIsSubmittingRec] = useState(false);
+  const [activeCameras, setActiveCameras] = useState([]);
+  const [recError, setRecError] = useState('');
+  const [customTunnelInput, setCustomTunnelInput] = useState('');
+  const [isSavingTunnel, setIsSavingTunnel] = useState(false);
   const [layersData, setLayersData] = useState({
     lower: { recorded: false, frames_count: 0, duration: 0 },
     upper: { recorded: false, frames_count: 0, duration: 0 },
@@ -155,7 +160,14 @@ export default function KarateStudioPage() {
       try {
         const res = await fetch('/status');
         if (res.ok) {
-          if (mounted) setStudioOnline(true);
+          const dStatus = await res.json().catch(() => null);
+          if (mounted) {
+            setStudioOnline(true);
+            if (dStatus && Array.isArray(dStatus.active_cameras)) {
+              setActiveCameras(dStatus.active_cameras);
+              if (dStatus.active_cameras.length > 0) setRecError('');
+            }
+          }
         } else if (mounted) {
           setStudioOnline(false);
         }
@@ -272,6 +284,12 @@ export default function KarateStudioPage() {
   // Toggle record
   const handleToggleRecord = async () => {
     if (isSubmittingRec) return;
+    if (!isRecording && activeCameras.length === 0) {
+      setRecError('Подключите хотя бы 1 камеру (кнопка «Камера телефона (QR)») перед началом записи.');
+      setShowQr(true);
+      return;
+    }
+    setRecError('');
     setIsSubmittingRec(true);
     try {
       if (!isRecording) {
@@ -279,9 +297,13 @@ export default function KarateStudioPage() {
           ? `/api/record/layer/start?layer=${activeLayer}`
           : '/api/record/start';
         const res = await fetch(url, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
           setIsRecording(true);
           setRecDuration(0);
+        } else {
+          setRecError(data?.message || 'Не удалось начать запись: подключите хотя бы одну камеру.');
+          if (data?.status === 'no_cameras') setShowQr(true);
         }
       } else {
         const url = recMode === 'layered'
@@ -357,11 +379,33 @@ export default function KarateStudioPage() {
   const studioStandaloneUrl = '/studio';
 
   const isTunnelAvailable = Boolean(publicTunnelUrl && tunnelActive);
-  const activeMode = (networkMode === 'local') ? 'local' : (isTunnelAvailable ? 'tunnel' : 'local');
+  const activeMode = networkMode === 'local' ? 'local' : 'tunnel';
   const portProtocol = (selectedPort === '8000' || selectedPort === '5173') ? 'http' : 'https';
-  const activeCamUrl = (activeMode === 'tunnel' && publicTunnelUrl)
-    ? `${publicTunnelUrl}/${selectedCam}`
+  const activeCamUrl = (activeMode === 'tunnel' && isTunnelAvailable && publicTunnelUrl)
+    ? `${publicTunnelUrl.replace(/\/+$/, '')}/${selectedCam}`
     : `${portProtocol}://${displayHost}:${selectedPort}/${selectedCam}`;
+
+  const handleSaveTunnelUrl = async () => {
+    const raw = customTunnelInput.trim().replace(/\/+$/, '');
+    if (!raw || !/^https?:\/\//i.test(raw)) return;
+    setIsSavingTunnel(true);
+    try {
+      const res = await fetch('/api/mocap/tunnel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publicUrl: raw, tunnelUrl: raw, tunnelActive: true }),
+      });
+      if (res.ok) {
+        setPublicTunnelUrl(raw);
+        setTunnelActive(true);
+        setNetworkMode('tunnel');
+        if (typeof window !== 'undefined') localStorage.setItem('mocap_network_mode', 'tunnel');
+        setCustomTunnelInput('');
+        setQrRefreshCounter((c) => c + 1);
+      }
+    } catch {}
+    setIsSavingTunnel(false);
+  };
 
   const handleCopyLink = () => {
     if (navigator?.clipboard) {
@@ -377,9 +421,11 @@ export default function KarateStudioPage() {
       const r = await fetch('/api/mocap/refresh', { method: 'POST' });
       if (r.ok) {
         const j = await r.json();
-        if (j?.data?.localIp) {
-          setRealIp(j.data.localIp);
+        if (j?.data) {
+          if (j.data.localIp) setRealIp(j.data.localIp);
           if (Array.isArray(j.data.localIps)) setAvailableIps(j.data.localIps);
+          setPublicTunnelUrl(j.data.publicUrl || j.data.tunnelUrl || '');
+          setTunnelActive(Boolean(j.data.tunnelActive && (j.data.publicUrl || j.data.tunnelUrl)));
         }
       }
     } catch {
@@ -387,7 +433,11 @@ export default function KarateStudioPage() {
         const r2 = await fetch('/api/mocap/tunnel');
         if (r2.ok) {
           const j2 = await r2.json();
-          if (j2?.data?.localIp) setRealIp(j2.data.localIp);
+          if (j2?.data) {
+            if (j2.data.localIp) setRealIp(j2.data.localIp);
+            setPublicTunnelUrl(j2.data.publicUrl || j2.data.tunnelUrl || '');
+            setTunnelActive(Boolean(j2.data.tunnelActive && (j2.data.publicUrl || j2.data.tunnelUrl)));
+          }
         }
       } catch {}
     } finally {
@@ -529,6 +579,16 @@ export default function KarateStudioPage() {
               {studioOnline ? <CheckCircle2 size={11} /> : <AlertCircle size={11} />}
               <span>{studioOnline ? 'AI готов' : 'Оффлайн'}</span>
             </span>
+            <button
+              type="button"
+              onClick={() => setShowQr(true)}
+              className={`studio-status-pill ${activeCameras.length > 0 ? 'online' : 'offline'}`}
+              style={{ cursor: 'pointer' }}
+              title={activeCameras.length > 0 ? `Подключены камеры: ${activeCameras.join(', ')}` : 'Нажмите, чтобы подключить камеру по QR-коду'}
+            >
+              <Camera size={11} />
+              <span>{activeCameras.length > 0 ? `${activeCameras.length} кам.` : '0 камер'}</span>
+            </button>
           </div>
         </div>
 
@@ -562,11 +622,18 @@ export default function KarateStudioPage() {
             <button
               type="button"
               onClick={handleToggleRecord}
-              disabled={isSubmittingRec}
+              disabled={isSubmittingRec || (!isRecording && activeCameras.length === 0)}
+              title={!isRecording && activeCameras.length === 0 ? 'Сначала подключите хотя бы 1 камеру (QR-код)' : undefined}
               className={`studio-rec-btn ${isRecording ? 'recording' : 'idle'}`}
             >
               {isRecording ? <Square size={12} fill="#ef4444" /> : <Play size={12} fill="#ffffff" />}
-              <span>{isRecording ? `СТОП ЗАПИСЬ (${timeFormatted})` : 'НАЧАТЬ ЗАПИСЬ (REC)'}</span>
+              <span>
+                {isRecording
+                  ? `СТОП ЗАПИСЬ (${timeFormatted})`
+                  : activeCameras.length === 0
+                  ? 'НЕТ КАМЕР (REC)'
+                  : 'НАЧАТЬ ЗАПИСЬ (REC)'}
+              </span>
             </button>
           ) : (
             /* Mode 2: Layered Recording */
@@ -603,11 +670,18 @@ export default function KarateStudioPage() {
               <button
                 type="button"
                 onClick={handleToggleRecord}
-                disabled={isSubmittingRec}
+                disabled={isSubmittingRec || (!isRecording && activeCameras.length === 0)}
+                title={!isRecording && activeCameras.length === 0 ? 'Сначала подключите хотя бы 1 камеру (QR-код)' : undefined}
                 className={`studio-rec-btn ${isRecording ? 'recording' : 'idle'}`}
               >
                 {isRecording ? <Square size={11} fill="#ef4444" /> : <Play size={11} fill="#ffffff" />}
-                <span>{isRecording ? `СТОП СЛОЙ (${timeFormatted})` : `Записать ${(layerMeta[activeLayer] || layerMeta.upper).name}`}</span>
+                <span>
+                  {isRecording
+                    ? `СТОП СЛОЙ (${timeFormatted})`
+                    : activeCameras.length === 0
+                    ? 'Нет камер'
+                    : `Записать ${(layerMeta[activeLayer] || layerMeta.upper).name}`}
+                </span>
               </button>
 
               {/* Merge into Kata Button */}
@@ -844,12 +918,21 @@ export default function KarateStudioPage() {
               onClick={() => {
                 setNetworkMode('tunnel');
                 if (typeof window !== 'undefined') localStorage.setItem('mocap_network_mode', 'tunnel');
+                handleRefreshQrAndIp();
               }}
               className={`studio-net-pill ${activeMode === 'tunnel' ? 'active' : ''}`}
             >
               <Globe size={12} />
               <span>Интернет 4G / LTE (Разные сети)</span>
-              {isTunnelAvailable && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4a8f63' }} />}
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  background: isTunnelAvailable ? '#4a8f63' : '#d97706',
+                }}
+                title={isTunnelAvailable ? '4G туннель активен' : '4G туннель не запущен'}
+              />
             </button>
             <button
               type="button"
@@ -864,7 +947,98 @@ export default function KarateStudioPage() {
             </button>
           </div>
 
-          {/* QR Code Presentation Box */}
+          {/* QR Code Presentation Box OR 4G Tunnel Setup Box */}
+          {activeMode === 'tunnel' && !isTunnelAvailable ? (
+            <div style={{
+              maxWidth: '800px',
+              width: '100%',
+              background: '#15110d',
+              border: '1px solid rgba(217, 119, 6, 0.55)',
+              borderRadius: '2px',
+              padding: '16px 18px',
+              color: '#f4efe6',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Globe size={17} color="#f59e0b" />
+                  <strong style={{ color: '#fbbf24', fontSize: '13.5px' }}>
+                    4G / LTE туннель сейчас не запущен
+                  </strong>
+                </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={handleRefreshQrAndIp}
+                    disabled={isRefreshing}
+                    className="studio-btn-copy idle"
+                  >
+                    <RefreshCw size={11} />
+                    <span>{isRefreshing ? 'Проверка...' : 'Проверить туннель'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNetworkMode('local');
+                      if (typeof window !== 'undefined') localStorage.setItem('mocap_network_mode', 'local');
+                    }}
+                    className="studio-btn-copy idle"
+                  >
+                    <Wifi size={11} />
+                    <span>Переключиться на Wi-Fi</span>
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '11.5px', color: '#c9bfb0', lineHeight: 1.5 }}>
+                Чтобы телефон подключался по мобильному интернету (4G/LTE) из другой сети, запустите туннель на компьютере:
+                <div style={{
+                  marginTop: '6px',
+                  background: '#0d0b09',
+                  border: '1px solid #3a2c1e',
+                  padding: '6px 10px',
+                  fontFamily: 'monospace',
+                  color: '#eccf8c',
+                  fontSize: '11.5px',
+                  borderRadius: '2px',
+                }}>
+                  start_mocap_tunnel.bat &nbsp; <span style={{ color: '#8b8071' }}>(или node scripts/start-mocap-tunnel.js)</span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <input
+                  type="url"
+                  value={customTunnelInput}
+                  onChange={(e) => setCustomTunnelInput(e.target.value)}
+                  placeholder="Или вставьте HTTPS URL туннеля (напр. https://xxxx.trycloudflare.com)"
+                  style={{
+                    flex: 1,
+                    minWidth: '240px',
+                    background: '#0d0b09',
+                    border: '1px solid #3a2c1e',
+                    borderRadius: '2px',
+                    color: '#f4efe6',
+                    padding: '6px 10px',
+                    fontSize: '11.5px',
+                    fontFamily: 'monospace',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveTunnelUrl}
+                  disabled={isSavingTunnel || !/^https?:\/\//i.test(customTunnelInput.trim())}
+                  className="studio-btn-copy idle"
+                  style={{ background: '#d2a84e', color: '#14100b', fontWeight: 800 }}
+                >
+                  <Check size={11} />
+                  <span>{isSavingTunnel ? 'Сохранение...' : 'Применить 4G URL'}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -949,6 +1123,34 @@ export default function KarateStudioPage() {
               </div>
             </div>
           </div>
+          )}
+        </div>
+      )}
+
+      {/* RECORDING ERROR BANNER */}
+      {recError && (
+        <div style={{
+          background: 'rgba(239, 68, 68, 0.14)',
+          borderBottom: '1px solid #ef4444',
+          padding: '6px 16px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          color: '#fecaca',
+          fontSize: '12px',
+          zIndex: 8,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <AlertCircle size={15} color="#ef4444" />
+            <span>{recError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRecError('')}
+            style={{ background: 'transparent', border: 'none', color: '#fca5a5', cursor: 'pointer', padding: '2px' }}
+          >
+            <X size={13} />
+          </button>
         </div>
       )}
 
@@ -971,9 +1173,32 @@ export default function KarateStudioPage() {
               <strong>Ката анимация сохранена:</strong> {lastSavedFile.filename} ({lastSavedFile.frames || 0} кадров{lastSavedFile.duration ? ', ' + lastSavedFile.duration + ' сек' : ''})
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingMocapTake(lastSavedFile);
+                setActiveStudioTab('mixer');
+              }}
+              style={{
+                background: '#10b981',
+                color: '#04120c',
+                border: 'none',
+                padding: '4px 10px',
+                borderRadius: '2px',
+                fontWeight: 800,
+                fontSize: '11px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Play size={11} fill="#04120c" />
+              <span>Воспроизвести в 3D</span>
+            </button>
             <a
-              href={lastSavedFile.download_url || ('/uploads/recordings/' + lastSavedFile.filename)}
+              href={`/api/record/download/${encodeURIComponent(lastSavedFile.filename)}`}
               download={lastSavedFile.filename}
               style={{
                 background: '#d2a84e',
@@ -1020,7 +1245,11 @@ export default function KarateStudioPage() {
       ) : (
         <div style={{ flex: 1, overflow: 'auto', padding: '16px', background: '#0d0b09' }}>
           <Suspense fallback={<div style={{ height: '100%', minHeight: 480, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold)' }}>Загрузка 3D микшера…</div>}>
-            <ModularMotionMixer onSwitchToMocap={() => setActiveStudioTab('live_mocap')} />
+            <ModularMotionMixer
+              onSwitchToMocap={() => setActiveStudioTab('live_mocap')}
+              pendingMocapTake={pendingMocapTake}
+              onMocapTakeConsumed={() => setPendingMocapTake(null)}
+            />
           </Suspense>
         </div>
       )}

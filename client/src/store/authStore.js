@@ -13,9 +13,14 @@ export const useAuthStore = create((set, get) => ({
   // httpOnly refresh-cookie на новый access-token без участия пользователя.
   async bootstrap() {
     try {
-      const { accessToken, user, role } = await authApi.refresh();
-      setAccessToken(accessToken);
-      set({ status: 'authenticated', user, role });
+      const res = await authApi.refresh();
+      if (res?.accessToken && res?.user) {
+        setAccessToken(res.accessToken);
+        set({ status: 'authenticated', user: res.user, role: res.role });
+      } else {
+        setAccessToken(null);
+        set({ status: 'guest', user: null, role: 'guest' });
+      }
     } catch {
       setAccessToken(null);
       set({ status: 'guest', user: null, role: 'guest' });

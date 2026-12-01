@@ -941,7 +941,7 @@ MOBILE_CLIENT_HTML = """<!DOCTYPE html>
     <div class="header-pills">
       <div id="rolePill" class="role-pill">
         <span id="roleIcon" class="role-dot"></span>
-        <span id="roleText">Камера 1 (Фронт)</span>
+        <span id="roleText">Камера 1 (Фронт · 0°)</span>
       </div>
       <div id="statusBadge" class="status-badge">
         <div class="status-dot"></div>
@@ -1002,7 +1002,7 @@ MOBILE_CLIENT_HTML = """<!DOCTYPE html>
 
     <!-- Dynamic Role Guidance Banner -->
     <div class="role-guide-banner" id="roleGuide">
-      <b>КАМЕРА 1 (ФРОНТ):</b> Установите телефон спереди во весь рост (2–3 метра).
+      <b>КАМЕРА 1 (ФРОНТ · 0°):</b> Установите телефон прямо перед собой во весь рост (2–3 метра, основание Т-схемы).
     </div>
 
     <!-- Tap to Start Camera Overlay (Bypasses Mobile Autoplay Blocks) -->
@@ -1053,9 +1053,9 @@ MOBILE_CLIENT_HTML = """<!DOCTYPE html>
     <div class="settings-row">
       <div class="select-wrapper">
         <select id="roleSelect">
-          <option value="cam1" selected>Камера 1 (Фронт)</option>
-          <option value="cam2">Камера 2 (Сбоку)</option>
-          <option value="cam3">Камера 3 (Диагональ)</option>
+          <option value="cam1" selected>Камера 1 (Фронт · 0°)</option>
+          <option value="cam2">Камера 2 (Слева · +90°)</option>
+          <option value="cam3">Камера 3 (Справа · -90°)</option>
         </select>
         <div class="select-arrow">▼</div>
       </div>
@@ -1230,14 +1230,14 @@ MOBILE_CLIENT_HTML = """<!DOCTYPE html>
     function applyRoleTheme(role) {
       document.body.setAttribute('data-role', role);
       if (role === 'cam1') {
-        roleText.textContent = 'Камера 1 (Фронт)';
-        roleGuide.innerHTML = '<b>КАМЕРА 1 (ФРОНТ):</b> Установите телефон спереди во весь рост (2–3 метра).';
+        roleText.textContent = 'Камера 1 (Фронт · 0°)';
+        roleGuide.innerHTML = '<b>КАМЕРА 1 (ФРОНТ · 0°):</b> Установите телефон прямо перед собой во весь рост (2–3 метра, основание Т-схемы).';
       } else if (role === 'cam2') {
-        roleText.textContent = 'Камера 2 (Сбоку)';
-        roleGuide.innerHTML = '<b>КАМЕРА 2 (СБОКУ):</b> Установите сбоку под углом 90° для точной глубины стоек.';
+        roleText.textContent = 'Камера 2 (Слева · +90°)';
+        roleGuide.innerHTML = '<b>КАМЕРА 2 (СЛЕВА · +90°):</b> Установите слева от себя под углом 90° (левое плечо Т-схемы) для точной глубины стоек.';
       } else {
-        roleText.textContent = 'Камера 3 (Угол)';
-        roleGuide.innerHTML = '<b>КАМЕРА 3 (УГОЛ):</b> Диагональный ракурс 45° для детального захвата ударов.';
+        roleText.textContent = 'Камера 3 (Справа · -90°)';
+        roleGuide.innerHTML = '<b>КАМЕРА 3 (СПРАВА · -90°):</b> Установите справа от себя под углом 90° напротив Камеры 2 (правое плечо Т-схемы) для захвата правого профиля и кулака в хикитэ.';
       }
     }
 

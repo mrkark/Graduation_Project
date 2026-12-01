@@ -9,6 +9,17 @@ function setRefreshCookie(res, refreshToken) {
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, refreshCookieOptions);
 }
 
+function authFail(req, res, status, message, code, details) {
+  if (req.get('X-Client-Silent-Auth') === '1') {
+    return res.status(200).json({
+      success: false,
+      status,
+      error: { message, code, details },
+    });
+  }
+  return fail(res, status, message, code, details);
+}
+
 async function register(req, res, next) {
   try {
     const { username, email, password, displayName } = req.body;
@@ -19,7 +30,7 @@ async function register(req, res, next) {
 
     return ok(res, { user, accessToken, role }, undefined, 201);
   } catch (err) {
-    if (err.status) return fail(res, err.status, err.message, err.code);
+    if (err.status) return authFail(req, res, err.status, err.message, err.code);
     return next(err);
   }
 }
@@ -34,7 +45,7 @@ async function login(req, res, next) {
 
     return ok(res, { user, accessToken, role });
   } catch (err) {
-    if (err.status) return fail(res, err.status, err.message, err.code);
+    if (err.status) return authFail(req, res, err.status, err.message, err.code);
     return next(err);
   }
 }
@@ -44,9 +55,15 @@ async function refresh(req, res, next) {
     const token = req.cookies?.[REFRESH_COOKIE_NAME];
     const { user, role, accessToken, refreshToken } = await authService.refresh(token);
     setRefreshCookie(res, refreshToken);
-    return ok(res, { accessToken, role, user });
+    return ok(res, { authenticated: true, accessToken, role, user });
   } catch (err) {
-    if (err.status) return fail(res, err.status, err.message, err.code);
+    if (err.status) {
+      if (req.get('X-Client-Silent-Auth') === '1') {
+        res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/auth' });
+        return ok(res, { authenticated: false, accessToken: null, role: 'guest', user: null });
+      }
+      return fail(res, err.status, err.message, err.code);
+    }
     return next(err);
   }
 }
@@ -69,11 +86,20 @@ async function me(req, res) {
 
 async function updateProfile(req, res, next) {
   try {
-    const { displayName, bio, avatarUrl } = req.body;
+    const { displayName, bio, avatarUrl, beltTitle, beltColor, beltStripes, karateStyle, dojoRank } = req.body;
+    const parsedStripes =
+      beltStripes !== undefined && beltStripes !== null && beltStripes !== ''
+        ? Math.max(0, Math.min(10, parseInt(beltStripes, 10) || 0))
+        : undefined;
     const row = await authRepo.updateProfile(req.user.User_ID, {
       displayName: displayName !== undefined ? String(displayName).slice(0, 100) : undefined,
       bio: bio !== undefined ? String(bio).slice(0, 4000) : undefined,
       avatarUrl: avatarUrl !== undefined ? String(avatarUrl).slice(0, 500) : undefined,
+      beltTitle: beltTitle !== undefined ? String(beltTitle).slice(0, 100) : undefined,
+      beltColor: beltColor !== undefined ? String(beltColor).slice(0, 20) : undefined,
+      beltStripes: parsedStripes,
+      karateStyle: karateStyle !== undefined ? String(karateStyle).slice(0, 100) : undefined,
+      dojoRank: dojoRank !== undefined ? String(dojoRank).slice(0, 100) : undefined,
     });
     return ok(res, { user: authRepo.toSafeUser(row) });
   } catch (err) {
@@ -114,7 +140,7 @@ async function deleteAccount(req, res, next) {
     // что и логин; хеш никогда не покидает этот контроллер.
     const row = await authRepo.getById(req.user.User_ID);
     const match = await bcrypt.compare(password || '', row.Password_Hash);
-    if (!match) return fail(res, 401, 'Неверный пароль', 'INVALID_PASSWORD');
+    if (!match) return authFail(req, res, 401, 'Неверный пароль', 'INVALID_PASSWORD');
 
     await logActivity({ userId: row.User_ID, action: 'delete_account', entityType: 'User', entityId: row.User_ID, ip: req.ip });
     await authRepo.deleteAccount(row.User_ID);

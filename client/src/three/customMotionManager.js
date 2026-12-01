@@ -472,3 +472,598 @@ export function buildClipFromRecordedFrames({ name, layerType, recordedFrames, t
 
   return new THREE.AnimationClip(name, duration, tracks);
 }
+
+const CUSTOM_MOCAP_STORAGE_KEY = 'bunkai_imported_mocap_clips';
+
+const KARATEKA_GLB_REST = {
+  Hips: { pos: [0, 0.90, 0], rot: [0, 0, 0, 1], parent: null },
+  Spine: { pos: [0, 0.14, 0], rot: [0, 0, 0, 1], parent: 'Hips' },
+  Spine1: { pos: [0, 0.14, 0], rot: [0, 0, 0, 1], parent: 'Spine' },
+  Chest: { pos: [0, 0.14, 0], rot: [0, 0, 0, 1], parent: 'Spine1' },
+  Neck: { pos: [0, 0.13, 0], rot: [0, 0, 0, 1], parent: 'Chest' },
+  Head: { pos: [0, 0.09, 0], rot: [0, 0, 0, 1], parent: 'Neck' },
+  'Shoulder.L': { pos: [0.04, 0.12, 0.01], rot: [-0.51636207, -0.48308414, -0.48308417, 0.51636201], parent: 'Chest' },
+  'UpperArm.L': { pos: [0, 0.15033297, 0], rot: [0, 0, -0.03327794, 0.99944609], parent: 'Shoulder.L' },
+  'LowerArm.L': { pos: [0, 0.27, 0], rot: [0, 0, 0, 1], parent: 'UpperArm.L' },
+  'Hand.L': { pos: [0, 0.26, 0], rot: [0, 0, 0, 1], parent: 'LowerArm.L' },
+  'Shoulder.R': { pos: [-0.04, 0.12, 0.01], rot: [-0.51636207, 0.48308414, 0.48308417, 0.51636201], parent: 'Chest' },
+  'UpperArm.R': { pos: [0, 0.15033297, 0], rot: [0, 0, 0.03327794, 0.99944609], parent: 'Shoulder.R' },
+  'LowerArm.R': { pos: [0, 0.27, 0], rot: [0, 0, 0, 1], parent: 'UpperArm.R' },
+  'Hand.R': { pos: [0, 0.26, 0], rot: [0, 0, 0, 1], parent: 'LowerArm.R' },
+  'UpperLeg.L': { pos: [0.105, 0, 0], rot: [1, 0, 0, 0], parent: 'Hips' },
+  'LowerLeg.L': { pos: [0, 0.40, 0], rot: [0, 0, 0, 1], parent: 'UpperLeg.L' },
+  'Foot.L': { pos: [0, 0.42, 0], rot: [-0.44721359, 0, 0, 0.89442724], parent: 'LowerLeg.L' },
+  'UpperLeg.R': { pos: [-0.105, 0, 0], rot: [1, 0, 0, 0], parent: 'Hips' },
+  'LowerLeg.R': { pos: [0, 0.40, 0], rot: [0, 0, 0, 1], parent: 'UpperLeg.R' },
+  'Foot.R': { pos: [0, 0.42, 0], rot: [-0.44721359, 0, 0, 0.89442724], parent: 'LowerLeg.R' },
+};
+
+const FINGER_REST_QUATS = {
+  'Thumb1.L': [-0.21242161, -0.21242163, -0.33385843, 0.89347225],
+  'Thumb2.L': [0.01774797, 0.01958851, 0.02546972, 0.99932605],
+  'Thumb3.L': [0, 0, 0, 1],
+  'Thumb1.R': [-0.21242161, 0.21242163, 0.33385843, 0.89347225],
+  'Thumb2.R': [0.01774797, -0.01958851, -0.02546972, 0.99932605],
+  'Thumb3.R': [0, 0, 0, 1],
+};
+
+function createVirtualKaratekaRig() {
+  const root = new THREE.Group();
+  const bones = {};
+
+  for (const [name, cfg] of Object.entries(KARATEKA_GLB_REST)) {
+    const node = new THREE.Object3D();
+    node.name = name;
+    node.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+    node.quaternion.set(cfg.rot[0], cfg.rot[1], cfg.rot[2], cfg.rot[3]).normalize();
+    node.userData.restLocalQ = node.quaternion.clone();
+    node.userData.restPos = node.position.clone();
+    bones[name] = node;
+  }
+
+  for (const [name, cfg] of Object.entries(KARATEKA_GLB_REST)) {
+    if (cfg.parent && bones[cfg.parent]) {
+      bones[cfg.parent].add(bones[name]);
+    } else {
+      root.add(bones[name]);
+    }
+  }
+
+  root.updateMatrixWorld(true);
+  for (const node of Object.values(bones)) {
+    const wq = new THREE.Quaternion();
+    node.getWorldQuaternion(wq);
+    node.userData.restWorldQ = wq;
+  }
+
+  return { root, bones };
+}
+
+function makeBasisQuat(x, y, z) {
+  const m = new THREE.Matrix4().makeBasis(x, y, z);
+  return new THREE.Quaternion().setFromRotationMatrix(m).normalize();
+}
+
+function solveVirtualBoneToWorldQ(bone, targetWorldQ) {
+  if (!bone || !targetWorldQ) return;
+  const parentWorldQ = new THREE.Quaternion();
+  if (bone.parent) {
+    bone.parent.updateMatrixWorld(true);
+    bone.parent.getWorldQuaternion(parentWorldQ);
+  }
+  bone.quaternion.copy(parentWorldQ.invert().multiply(targetWorldQ)).normalize();
+  bone.updateMatrixWorld(true);
+}
+
+function solveVirtualArm(bUpper, bLower, vArm, vForearm, torsoFwd, sideKey) {
+  if (!bUpper || !vArm || vArm.lengthSq() < 1e-4) return;
+  const isLeft = sideKey === 'L';
+  const uArm = vArm.clone().normalize();
+
+  const hNat = isLeft
+    ? new THREE.Vector3().crossVectors(torsoFwd, uArm)
+    : new THREE.Vector3().crossVectors(torsoFwd, uArm).negate();
+  if (hNat.lengthSq() < 1e-4) {
+    hNat.set(0, 1, 0);
+  } else {
+    hNat.normalize();
+  }
+
+  const hasForearm = Boolean(bLower && vForearm && vForearm.lengthSq() > 1e-4);
+  const zHinge = hNat.clone();
+  let flexAngle = 0;
+
+  if (hasForearm) {
+    const uForearm = vForearm.clone().normalize();
+    const dotCollinear = Math.max(-1, Math.min(1, uArm.dot(uForearm)));
+    flexAngle = Math.max(0, Math.min(Math.PI * 0.86, Math.acos(dotCollinear)));
+    if (flexAngle > 0.08) {
+      const nBend = isLeft
+        ? new THREE.Vector3().crossVectors(vForearm, vArm)
+        : new THREE.Vector3().crossVectors(vArm, vForearm);
+      if (nBend.lengthSq() > 1e-4) {
+        nBend.normalize();
+        if (nBend.dot(hNat) < 0) nBend.negate();
+        const blendW = Math.min(1, (flexAngle - 0.08) / 0.25);
+        zHinge.lerp(nBend, blendW).normalize();
+      }
+    }
+  }
+
+  let zUpper = zHinge.clone().sub(uArm.clone().multiplyScalar(zHinge.dot(uArm)));
+  if (zUpper.lengthSq() < 1e-4) zUpper.copy(hNat);
+  else zUpper.normalize();
+
+  const xUpper = new THREE.Vector3().crossVectors(uArm, zUpper).normalize();
+  zUpper.crossVectors(xUpper, uArm).normalize();
+
+  solveVirtualBoneToWorldQ(bUpper, makeBasisQuat(xUpper, uArm, zUpper));
+
+  if (hasForearm && bLower) {
+    const bendAxis = isLeft ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 0, 1);
+    bLower.quaternion.setFromAxisAngle(bendAxis, flexAngle).normalize();
+    bLower.updateMatrixWorld(true);
+  }
+}
+
+function solveVirtualLeg(bUpper, bLower, vThigh, vShin, pelvisLateral) {
+  if (!bUpper || !vThigh || vThigh.lengthSq() < 1e-4) return;
+  const uThigh = vThigh.clone().normalize();
+
+  const xLat = pelvisLateral && pelvisLateral.lengthSq() >= 1e-4
+    ? pelvisLateral.clone().normalize()
+    : new THREE.Vector3(1, 0, 0);
+
+  let xUpper = xLat.clone().sub(uThigh.clone().multiplyScalar(xLat.dot(uThigh)));
+  if (xUpper.lengthSq() < 1e-4) xUpper.copy(xLat);
+  else xUpper.normalize();
+
+  const zUpper = new THREE.Vector3().crossVectors(xUpper, uThigh).normalize();
+  xUpper.crossVectors(uThigh, zUpper).normalize();
+
+  solveVirtualBoneToWorldQ(bUpper, makeBasisQuat(xUpper, uThigh, zUpper));
+
+  if (bLower && vShin && vShin.lengthSq() > 1e-4) {
+    const uShin = vShin.clone().normalize();
+    const dotCollinear = Math.max(-1, Math.min(1, uThigh.dot(uShin)));
+    let kneeFlex = Math.acos(dotCollinear);
+    if (dotCollinear > 0.5) {
+      const tExt = Math.max(0, Math.min(1, (dotCollinear - 0.5) / 0.35));
+      const easeExt = tExt * tExt * (3 - 2 * tExt);
+      kneeFlex *= (1 - easeExt);
+    }
+    kneeFlex = Math.max(0, Math.min(Math.PI * 0.86, kneeFlex));
+    bLower.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), kneeFlex).normalize();
+    bLower.updateMatrixWorld(true);
+  }
+}
+
+function solveVirtualFoot(bFoot, vFoot, pelvisLateral) {
+  if (!bFoot || !vFoot || vFoot.lengthSq() < 1e-4) return;
+  const curYaw = Math.atan2(vFoot.x, vFoot.z);
+  const lenXZ = Math.hypot(vFoot.x, vFoot.z);
+  const curPitch = Math.max(-0.85, Math.min(0.25, Math.atan2(vFoot.y, Math.max(0.04, lenXZ))));
+  const cosP = Math.cos(curPitch);
+  const yFoot = new THREE.Vector3(Math.sin(curYaw) * cosP, Math.sin(curPitch), Math.cos(curYaw) * cosP).normalize();
+
+  const xLat = pelvisLateral ? pelvisLateral.clone() : new THREE.Vector3(1, 0, 0);
+  let xFoot = xLat.clone().sub(yFoot.clone().multiplyScalar(xLat.dot(yFoot)));
+  if (xFoot.lengthSq() < 1e-4) xFoot.set(1, 0, 0);
+  else xFoot.normalize();
+
+  const zFoot = new THREE.Vector3().crossVectors(xFoot, yFoot).normalize();
+  xFoot.crossVectors(yFoot, zFoot).normalize();
+  solveVirtualBoneToWorldQ(bFoot, makeBasisQuat(xFoot, yFoot, zFoot));
+}
+
+function computeFingerLocalQuat(ftype, idx, sideKey, fData) {
+  const key = ftype.toLowerCase();
+  let curl = 0.15;
+  if (fData && fData.detected && typeof fData[key] === 'number') {
+    curl = fData[key];
+  } else if (fData && typeof fData.general_curl === 'number') {
+    curl = fData.general_curl;
+  } else if (fData && typeof fData[key] === 'number') {
+    curl = fData[key];
+  }
+
+  let closedCurl = curl;
+  if (closedCurl > 0.25) {
+    const u = Math.min(1, (closedCurl - 0.25) / 0.45);
+    closedCurl = 0.25 + 0.75 * Math.sin(u * Math.PI * 0.5);
+  }
+
+  const bname = `${ftype}${idx}.${sideKey}`;
+  const restArr = FINGER_REST_QUATS[bname] || [0, 0, 0, 1];
+  const restQ = new THREE.Quaternion(restArr[0], restArr[1], restArr[2], restArr[3]).normalize();
+
+  if (ftype === 'Thumb') {
+    const sideSign = sideKey === 'L' ? 1 : -1;
+    let axis;
+    let ang;
+    if (idx === 1) {
+      axis = new THREE.Vector3(-0.7575, 0.3361 * sideSign, 0.5597 * sideSign).normalize();
+      ang = closedCurl * 1.38;
+    } else if (idx === 2) {
+      axis = new THREE.Vector3(-1.0, 0.2 * sideSign, 0.15 * sideSign).normalize();
+      ang = closedCurl * 1.3;
+    } else {
+      axis = new THREE.Vector3(-1.0, 0, 0);
+      ang = closedCurl * 0.9;
+    }
+    return restQ.multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)).normalize();
+  }
+
+  const maxAngles =
+    ftype === 'Index' ? [1.45, 1.75, 1.2] :
+    ftype === 'Middle' ? [1.42, 1.72, 1.2] :
+    ftype === 'Ring' ? [1.43, 1.65, 1.15] : [1.42, 1.65, 1.15];
+  const rawFlex = fData?.detected && fData?.phalanges?.[key]?.[idx - 1] !== undefined
+    ? Math.min(maxAngles[idx - 1], fData.phalanges[key][idx - 1] * (1 + 0.45 * closedCurl))
+    : closedCurl * maxAngles[idx - 1];
+  const flexAng = Math.max(0, Math.min(1.95, rawFlex));
+  return restQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-1, 0, 0), flexAng)).normalize();
+}
+
+/**
+ * Преобразует JSON-файл анимации (либо стандартный Three.js AnimationClip,
+ * либо запись MoCap студии { metadata, frames, rotations }) в готовый THREE.AnimationClip.
+ */
+export function convertMocapJsonToAnimationClip(jsonData, clipName = 'mocap_custom') {
+  if (!jsonData || typeof jsonData !== 'object') {
+    throw new Error('Некорректный JSON-файл анимации');
+  }
+
+  // Формат 1: уже готовый Three.js AnimationClip ({ duration, tracks })
+  if (Array.isArray(jsonData.tracks)) {
+    const parsed = THREE.AnimationClip.parse(jsonData);
+    if (!parsed || !parsed.tracks || parsed.tracks.length === 0) {
+      throw new Error('В JSON-файле не найдены анимационные треки');
+    }
+    if (clipName) parsed.name = clipName;
+    return parsed;
+  }
+
+  // Формат 2: запись MoCap студии ({ metadata, frames, rotations })
+  const rawFrames = Array.isArray(jsonData.frames) ? jsonData.frames : [];
+  const rawRotations = Array.isArray(jsonData.rotations) ? jsonData.rotations : [];
+  const frameCount = Math.max(rawFrames.length, rawRotations.length);
+
+  if (frameCount === 0) {
+    throw new Error('В JSON-файле нет ни треков, ни кадров захвата движения');
+  }
+
+  const meta = jsonData.metadata || {};
+  const fallbackDt = 1 / Math.max(1, Number(meta.fps) || 30);
+
+  // Нормализация временной шкалы (строго >= 0 и монотонно возрастает)
+  const times = [];
+  const t0 = rawFrames.length > 0 && typeof rawFrames[0]?.time === 'number' ? rawFrames[0].time : 0;
+  for (let i = 0; i < frameCount; i++) {
+    const rawT = rawFrames[i] && typeof rawFrames[i].time === 'number'
+      ? rawFrames[i].time - t0
+      : i * fallbackDt;
+    const safeT = i === 0 ? Math.max(0, rawT) : Math.max(times[i - 1] + 0.004, rawT);
+    times.push(safeT);
+  }
+
+  const duplicatedSingle = frameCount === 1;
+  if (duplicatedSingle) {
+    times.push(Math.max(0.5, Number(meta.duration) || 0.5));
+  }
+
+  const { root, bones } = createVirtualKaratekaRig();
+  const boneSamples = {};
+  for (const name of Object.keys(KARATEKA_GLB_REST)) {
+    boneSamples[name] = [];
+  }
+  const fingerBoneNames = [];
+  for (const side of ['L', 'R']) {
+    for (const ftype of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+      for (let idx = 1; idx <= 3; idx++) {
+        const fn = `${ftype}${idx}.${side}`;
+        fingerBoneNames.push(fn);
+        boneSamples[fn] = [];
+      }
+    }
+  }
+  const hipsPosSamples = [];
+
+  let lastPelvisRawYaw = null;
+  let continuousPelvisYaw = 0;
+  const minConf = 0.08;
+
+  const processIndex = (i) => {
+    const frame = rawFrames[i] || {};
+    const rotFrame = rawRotations[i] || {};
+    const pts = frame.joints || {};
+    const vis = frame.confidence || {};
+    const conf = (k) => (vis[k] !== undefined ? vis[k] : 1.0);
+
+    // Сбрасываем виртуальный риг в позу покоя перед кадром
+    for (const node of Object.values(bones)) {
+      node.quaternion.copy(node.userData.restLocalQ);
+      node.position.copy(node.userData.restPos);
+    }
+    root.updateMatrixWorld(true);
+
+    const hasLandmarks = Object.keys(pts).length >= 4;
+    let torsoFwdNormal = new THREE.Vector3(0, 0, 1);
+    let pelvisLateral = new THREE.Vector3(1, 0, 0);
+
+    if (hasLandmarks) {
+      const hipsConfident =
+        pts.left_hip && pts.right_hip && conf('left_hip') >= minConf && conf('right_hip') >= minConf;
+      const shConfident =
+        pts.left_shoulder && pts.right_shoulder && conf('left_shoulder') >= minConf && conf('right_shoulder') >= minConf;
+
+      if (hipsConfident && shConfident) {
+        const midHip = new THREE.Vector3(...pts.left_hip).add(new THREE.Vector3(...pts.right_hip)).multiplyScalar(0.5);
+        const midSh = new THREE.Vector3(...pts.left_shoulder).add(new THREE.Vector3(...pts.right_shoulder)).multiplyScalar(0.5);
+        const vSpine = midSh.clone().sub(midHip);
+
+        const vHipsLat = new THREE.Vector3(...pts.left_hip).sub(new THREE.Vector3(...pts.right_hip));
+        if (vHipsLat.lengthSq() > 1e-4) {
+          pelvisLateral.copy(vHipsLat).normalize();
+          const nPelvisFwd = new THREE.Vector3(-vHipsLat.z, 0, vHipsLat.x).normalize();
+          const rawHipYaw = Math.atan2(nPelvisFwd.x, nPelvisFwd.z);
+          if (lastPelvisRawYaw !== null) {
+            let dYaw = rawHipYaw - lastPelvisRawYaw;
+            while (dYaw > Math.PI) dYaw -= 2 * Math.PI;
+            while (dYaw < -Math.PI) dYaw += 2 * Math.PI;
+            continuousPelvisYaw += dYaw;
+          } else {
+            continuousPelvisYaw = rawHipYaw;
+          }
+          lastPelvisRawYaw = rawHipYaw;
+
+          const trunkPitch = Math.atan2(vSpine.z, Math.max(0.08, vSpine.y));
+          const pelvicTilt = Math.max(-0.5, Math.min(0.5, trunkPitch * 0.35));
+          const pelvicRoll = Math.max(-0.4, Math.min(0.4, Math.atan2(vHipsLat.y, Math.hypot(vHipsLat.x, vHipsLat.z))));
+          const qDelta = new THREE.Quaternion().setFromEuler(new THREE.Euler(-pelvicTilt, continuousPelvisYaw, pelvicRoll, 'YXZ'));
+          const targetHipsWorldQ = qDelta.multiply(bones.Hips.userData.restWorldQ);
+          solveVirtualBoneToWorldQ(bones.Hips, targetHipsWorldQ);
+        }
+
+        if (vSpine.lengthSq() > 1e-4) {
+          const uy = vSpine.clone().normalize();
+          const vLat = new THREE.Vector3(...pts.left_shoulder).sub(new THREE.Vector3(...pts.right_shoulder));
+          if (vLat.lengthSq() > 1e-4) {
+            vLat.normalize();
+            const ux = vLat.clone().sub(uy.clone().multiplyScalar(vLat.dot(uy)));
+            if (ux.lengthSq() > 1e-4) {
+              ux.normalize();
+              const uz = new THREE.Vector3().crossVectors(ux, uy).normalize();
+              torsoFwdNormal.copy(uz);
+              ux.crossVectors(uy, uz).normalize();
+              const targetTorsoWorldQ = makeBasisQuat(ux, uy, uz);
+              const hipsWorldQ = new THREE.Quaternion();
+              bones.Hips.getWorldQuaternion(hipsWorldQ);
+
+              solveVirtualBoneToWorldQ(bones.Spine, hipsWorldQ.clone().slerp(targetTorsoWorldQ, 0.35));
+              solveVirtualBoneToWorldQ(bones.Spine1, hipsWorldQ.clone().slerp(targetTorsoWorldQ, 0.7));
+              solveVirtualBoneToWorldQ(bones.Chest, targetTorsoWorldQ);
+            }
+          }
+        }
+      } else if (shConfident) {
+        // Запись только верхней части тела (например, за столом перед камерой)
+        const vLat = new THREE.Vector3(...pts.left_shoulder).sub(new THREE.Vector3(...pts.right_shoulder));
+        if (vLat.lengthSq() > 1e-4) {
+          const uy = new THREE.Vector3(0, 1, 0);
+          const ux = vLat.clone().normalize();
+          const uz = new THREE.Vector3().crossVectors(ux, uy).normalize();
+          torsoFwdNormal.copy(uz);
+          ux.crossVectors(uy, uz).normalize();
+          const targetTorsoWorldQ = makeBasisQuat(ux, uy, uz);
+          const hipsWorldQ = new THREE.Quaternion();
+          bones.Hips.getWorldQuaternion(hipsWorldQ);
+          solveVirtualBoneToWorldQ(bones.Spine, hipsWorldQ.clone().slerp(targetTorsoWorldQ, 0.35));
+          solveVirtualBoneToWorldQ(bones.Spine1, hipsWorldQ.clone().slerp(targetTorsoWorldQ, 0.7));
+          solveVirtualBoneToWorldQ(bones.Chest, targetTorsoWorldQ);
+        }
+      }
+
+      // Руки (Правая и Левая)
+      if (pts.right_shoulder && pts.right_elbow && conf('right_shoulder') >= minConf && conf('right_elbow') >= minConf) {
+        const vArm = new THREE.Vector3(...pts.right_elbow).sub(new THREE.Vector3(...pts.right_shoulder));
+        const vFore = pts.right_wrist && conf('right_wrist') >= minConf
+          ? new THREE.Vector3(...pts.right_wrist).sub(new THREE.Vector3(...pts.right_elbow))
+          : null;
+        solveVirtualArm(bones['UpperArm.R'], bones['LowerArm.R'], vArm, vFore, torsoFwdNormal, 'R');
+      }
+      if (pts.left_shoulder && pts.left_elbow && conf('left_shoulder') >= minConf && conf('left_elbow') >= minConf) {
+        const vArm = new THREE.Vector3(...pts.left_elbow).sub(new THREE.Vector3(...pts.left_shoulder));
+        const vFore = pts.left_wrist && conf('left_wrist') >= minConf
+          ? new THREE.Vector3(...pts.left_wrist).sub(new THREE.Vector3(...pts.left_elbow))
+          : null;
+        solveVirtualArm(bones['UpperArm.L'], bones['LowerArm.L'], vArm, vFore, torsoFwdNormal, 'L');
+      }
+
+      // Ноги (только при достаточной уверенности распознавания нижней части)
+      if (pts.right_hip && pts.right_knee && conf('right_hip') >= minConf && conf('right_knee') >= minConf) {
+        const vThigh = new THREE.Vector3(...pts.right_knee).sub(new THREE.Vector3(...pts.right_hip));
+        const anklePt = pts.right_ankle && conf('right_ankle') >= minConf ? pts.right_ankle : pts.right_heel;
+        const vShin = anklePt && conf('right_ankle') >= minConf
+          ? new THREE.Vector3(...anklePt).sub(new THREE.Vector3(...pts.right_knee))
+          : null;
+        solveVirtualLeg(bones['UpperLeg.R'], bones['LowerLeg.R'], vThigh, vShin, pelvisLateral);
+        if (anklePt && pts.right_foot_index && conf('right_foot_index') >= minConf) {
+          solveVirtualFoot(bones['Foot.R'], new THREE.Vector3(...pts.right_foot_index).sub(new THREE.Vector3(...anklePt)), pelvisLateral);
+        }
+      }
+      if (pts.left_hip && pts.left_knee && conf('left_hip') >= minConf && conf('left_knee') >= minConf) {
+        const vThigh = new THREE.Vector3(...pts.left_knee).sub(new THREE.Vector3(...pts.left_hip));
+        const anklePt = pts.left_ankle && conf('left_ankle') >= minConf ? pts.left_ankle : pts.left_heel;
+        const vShin = anklePt && conf('left_ankle') >= minConf
+          ? new THREE.Vector3(...anklePt).sub(new THREE.Vector3(...pts.left_knee))
+          : null;
+        solveVirtualLeg(bones['UpperLeg.L'], bones['LowerLeg.L'], vThigh, vShin, pelvisLateral);
+        if (anklePt && pts.left_foot_index && conf('left_foot_index') >= minConf) {
+          solveVirtualFoot(bones['Foot.L'], new THREE.Vector3(...pts.left_foot_index).sub(new THREE.Vector3(...anklePt)), pelvisLateral);
+        }
+      }
+
+      // Голова (Metsuke)
+      if (frame.head) {
+        const h = frame.head;
+        const euler = new THREE.Euler(-(h.pitch || 0), h.yaw || 0, h.roll || 0, 'YXZ');
+        bones.Head.quaternion.copy(bones.Head.userData.restLocalQ.clone().multiply(new THREE.Quaternion().setFromEuler(euler))).normalize();
+        bones.Head.updateMatrixWorld(true);
+      }
+
+      // Заземление таза на татами по нижней стопе
+      root.updateMatrixWorld(true);
+      const footLPos = new THREE.Vector3();
+      const footRPos = new THREE.Vector3();
+      bones['Foot.L'].getWorldPosition(footLPos);
+      bones['Foot.R'].getWorldPosition(footRPos);
+      const lowestAnkleY = Math.min(footLPos.y, footRPos.y);
+      let hipsY = 0.9;
+      if (Number.isFinite(lowestAnkleY) && lowestAnkleY < 2.5 && lowestAnkleY > -2.5) {
+        hipsY = Math.max(0.35, Math.min(1.45, 0.9 + (0.08 - lowestAnkleY)));
+      }
+      hipsPosSamples.push(0, hipsY, 0);
+    } else {
+      // Фолбэк на precomputed rotations (если landmarks отсутствуют)
+      for (const [bName, node] of Object.entries(bones)) {
+        const rq = rotFrame[bName];
+        if (Array.isArray(rq) && rq.length === 4) {
+          node.quaternion.set(rq[0], rq[1], rq[2], rq[3]).normalize();
+        }
+      }
+      const rp = Array.isArray(frame.rootPosition) ? frame.rootPosition : [0, 0.9, 0];
+      hipsPosSamples.push(0, Math.max(0.35, Math.min(1.45, Number(rp[1]) || 0.9)), 0);
+    }
+
+    // Сохраняем семплы основных костей с коррекцией знака кватерниона (antipodal continuity)
+    for (const [bName, node] of Object.entries(bones)) {
+      const q = node.quaternion.clone().normalize();
+      const arr = boneSamples[bName];
+      if (arr.length >= 4) {
+        const dot = arr[arr.length - 4] * q.x + arr[arr.length - 3] * q.y + arr[arr.length - 2] * q.z + arr[arr.length - 1] * q.w;
+        if (dot < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+      }
+      arr.push(q.x, q.y, q.z, q.w);
+    }
+
+    // Пальцы рук
+    for (const side of ['left', 'right']) {
+      const sideKey = side === 'left' ? 'L' : 'R';
+      const fData = frame.fingers?.[side];
+      for (const ftype of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+        for (let idx = 1; idx <= 3; idx++) {
+          const fn = `${ftype}${idx}.${sideKey}`;
+          let q;
+          if (fData) {
+            q = computeFingerLocalQuat(ftype, idx, sideKey, fData);
+          } else if (Array.isArray(rotFrame[fn]) && rotFrame[fn].length === 4) {
+            q = new THREE.Quaternion(rotFrame[fn][0], rotFrame[fn][1], rotFrame[fn][2], rotFrame[fn][3]).normalize();
+          } else {
+            const restArr = FINGER_REST_QUATS[fn] || [0, 0, 0, 1];
+            q = new THREE.Quaternion(restArr[0], restArr[1], restArr[2], restArr[3]).normalize();
+          }
+          const arr = boneSamples[fn];
+          if (arr.length >= 4) {
+            const dot = arr[arr.length - 4] * q.x + arr[arr.length - 3] * q.y + arr[arr.length - 2] * q.z + arr[arr.length - 1] * q.w;
+            if (dot < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+          }
+          arr.push(q.x, q.y, q.z, q.w);
+        }
+      }
+    }
+  };
+
+  for (let i = 0; i < frameCount; i++) {
+    processIndex(i);
+  }
+  if (duplicatedSingle) {
+    processIndex(0);
+  }
+
+  const tracks = [
+    new THREE.VectorKeyframeTrack('Hips.position', times, hipsPosSamples),
+  ];
+  for (const [bName, values] of Object.entries(boneSamples)) {
+    if (values.length === times.length * 4) {
+      tracks.push(new THREE.QuaternionKeyframeTrack(`${bName}.quaternion`, times, values));
+    }
+  }
+
+  const duration = Math.max(0.4, times[times.length - 1] || Number(meta.duration) || 1.0);
+  return new THREE.AnimationClip(clipName || meta.project_name || 'mocap_custom', duration, tracks);
+}
+
+/**
+ * Загружает MoCap JSON-файл с сервера по имени файла или URL и конвертирует в THREE.AnimationClip.
+ */
+export async function fetchAndConvertMocapClip(filenameOrUrl, clipName = null) {
+  const clean = String(filenameOrUrl || '').replace(/^mocap:/, '').trim();
+  if (!clean) throw new Error('Не указано имя файла анимации');
+
+  const urls = clean.startsWith('http') || clean.startsWith('/')
+    ? [clean]
+    : [
+        `/api/record/download/${encodeURIComponent(clean)}`,
+        `/anims/${encodeURIComponent(clean)}`,
+        `/uploads/recordings/${encodeURIComponent(clean)}`,
+      ];
+
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const jsonData = await res.json();
+      const clip = convertMocapJsonToAnimationClip(jsonData, clipName || `mocap:${clean}`);
+      return { clip, jsonData, url };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  throw lastErr || new Error(`Не удалось загрузить файл анимации: ${clean}`);
+}
+
+/**
+ * Экспортирует THREE.AnimationClip в JSON-формат Three.js (совместимый с /anims/*.json).
+ */
+export function exportClipToThreeJson(clip) {
+  if (!clip) return null;
+  return THREE.AnimationClip.toJSON(clip);
+}
+
+/**
+ * Локальный каталог загруженных с ПК пользовательских MoCap JSON-анимаций.
+ */
+export function loadImportedMocapClips() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(CUSTOM_MOCAP_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveImportedMocapClip(entry) {
+  if (!entry || !entry.id) return false;
+  try {
+    const existing = loadImportedMocapClips();
+    const updated = [entry, ...existing.filter((x) => x.id !== entry.id)].slice(0, 12);
+    localStorage.setItem(CUSTOM_MOCAP_STORAGE_KEY, JSON.stringify(updated));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteImportedMocapClip(id) {
+  try {
+    const existing = loadImportedMocapClips();
+    localStorage.setItem(CUSTOM_MOCAP_STORAGE_KEY, JSON.stringify(existing.filter((x) => x.id !== id)));
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -62,8 +62,15 @@ async function request(path, options = {}) {
   const { params, headers = {}, body, _retried = false, ...restOptions } = options;
   const url = buildUrl(path, params);
 
+  const isSilentAuthRoute =
+    path.includes('/auth/login') ||
+    path.includes('/auth/register') ||
+    path.includes('/auth/refresh') ||
+    path.includes('/auth/delete-account');
+
   const requestHeaders = {
     ...headers,
+    ...(isSilentAuthRoute ? { 'X-Client-Silent-Auth': '1' } : {}),
   };
 
   if (accessToken && !requestHeaders.Authorization) {
@@ -105,6 +112,13 @@ async function request(path, options = {}) {
   }
 
   if (response.ok) {
+    if (data && data.success === false && data.error) {
+      const errStatus = data.status || 400;
+      const err = new Error(data.error.message || `Ошибка запроса: ${errStatus}`);
+      err.status = errStatus;
+      err.response = { status: errStatus, data };
+      throw err;
+    }
     return { data, status: response.status, headers: response.headers };
   }
 

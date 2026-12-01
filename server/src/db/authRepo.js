@@ -31,15 +31,25 @@ async function getById(userId) {
   return rows[0] || null;
 }
 
-async function updateProfile(userId, { displayName, bio, avatarUrl }) {
+async function updateProfile(userId, { displayName, bio, avatarUrl, beltTitle, beltColor, beltStripes, karateStyle, dojoRank }) {
   const rows = await callProcedure('sp_Auth_UpdateProfile', {
     UserId: userId,
     DisplayName: displayName ?? null,
     Bio: bio ?? null,
     AvatarUrl: avatarUrl ?? null,
+    BeltTitle: beltTitle ?? null,
+    BeltColor: beltColor ?? null,
+    BeltStripes: beltStripes ?? null,
+    KarateStyle: karateStyle ?? null,
+    DojoRank: dojoRank ?? null,
     SetDisplayName: displayName !== undefined,
     SetBio: bio !== undefined,
     SetAvatarUrl: avatarUrl !== undefined,
+    SetBeltTitle: beltTitle !== undefined,
+    SetBeltColor: beltColor !== undefined,
+    SetBeltStripes: beltStripes !== undefined,
+    SetKarateStyle: karateStyle !== undefined,
+    SetDojoRank: dojoRank !== undefined,
   });
   return rows[0];
 }

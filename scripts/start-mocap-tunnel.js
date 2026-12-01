@@ -70,12 +70,13 @@ function updateTunnelStatus(url, active = true) {
 let currentProcess = null;
 let reconnectTimer = null;
 let healthCheckTimer = null;
+let startupTimer = null;
 let currentUrl = null;
 let providerIndex = 0;
 
 const PROVIDERS = [
-  { name: 'LocalhostRun', host: 'nokey@localhost.run', args: (p) => ['-o', 'StrictHostKeyChecking=no', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=5', '-R', `80:127.0.0.1:${p}`, 'nokey@localhost.run'] },
-  { name: 'Serveo', host: 'serveo.net', args: (p) => ['-o', 'StrictHostKeyChecking=no', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=5', '-R', `80:127.0.0.1:${p}`, 'serveo.net'] },
+  { name: 'LocalhostRun', host: 'nokey@localhost.run', args: (p) => ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=5', '-R', `80:127.0.0.1:${p}`, 'nokey@localhost.run'] },
+  { name: 'Serveo', host: 'serveo.net', args: (p) => ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=5', '-R', `80:127.0.0.1:${p}`, 'serveo.net'] },
 ];
 
 let consecutiveFailures = 0;
@@ -116,6 +117,7 @@ function checkTunnelHealth() {
 
 function restartTunnel() {
   consecutiveFailures = 0;
+  if (startupTimer) clearTimeout(startupTimer);
   if (reconnectTimer) clearTimeout(reconnectTimer);
   if (healthCheckTimer) clearInterval(healthCheckTimer);
   if (currentProcess) {
@@ -129,7 +131,7 @@ function restartTunnel() {
 function startTunnel() {
   const provider = PROVIDERS[providerIndex];
   console.log('\n========================================================');
-  console.log('🥋 Karate Bunkai Explorer — AI MoCap Global Internet Tunnel');
+  console.log('Karate Bunkai Explorer — AI MoCap Global Internet Tunnel');
   console.log('========================================================');
   console.log(`[+] Создание глобального HTTPS-туннеля через ${provider.name} для порта ${PORT}...`);
 
@@ -138,6 +140,15 @@ function startTunnel() {
   currentProcess = spawn(sshBin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
 
   let buffer = '';
+  let gotUrl = false;
+
+  if (startupTimer) clearTimeout(startupTimer);
+  startupTimer = setTimeout(() => {
+    if (!gotUrl) {
+      console.warn(`[!] ${provider.name} не ответил за 12 сек. Переключаемся на резервный провайдер...`);
+      restartTunnel();
+    }
+  }, 12000);
 
   const handleData = (chunk) => {
     const text = chunk.toString();
@@ -146,6 +157,8 @@ function startTunnel() {
     // Ищем URL вида https://...serveousercontent.com или https://...lhr.life
     const match = buffer.match(/https:\/\/[a-zA-Z0-9_.-]+(?:\.serveousercontent\.com|\.lhr\.life)/i);
     if (match && match[0] !== currentUrl) {
+      gotUrl = true;
+      if (startupTimer) clearTimeout(startupTimer);
       currentUrl = match[0];
       updateTunnelStatus(currentUrl, true);
 
@@ -154,8 +167,8 @@ function startTunnel() {
       console.log(`🌐 Публичный адрес:      ${currentUrl}`);
       console.log('--------------------------------------------------------');
       console.log(`📱 Камера 1 (Фронт):     ${currentUrl}/cam1`);
-      console.log(`📱 Камера 2 (Бок 90°):   ${currentUrl}/cam2`);
-      console.log(`📱 Камера 3 (Диагональ): ${currentUrl}/cam3`);
+      console.log(`📱 Камера 2 (Слева +90°):  ${currentUrl}/cam2`);
+      console.log(`📱 Камера 3 (Справа -90°): ${currentUrl}/cam3`);
       console.log(`🥋 3D Додзё студия:      ${currentUrl}/studio`);
       console.log('--------------------------------------------------------');
       console.log('✔ Смартфон может быть в ЛЮБОЙ сети (4G / 5G / LTE / другой Wi-Fi)!');
@@ -171,6 +184,7 @@ function startTunnel() {
   currentProcess.stderr.on('data', handleData);
 
   currentProcess.on('close', (code) => {
+    if (startupTimer) clearTimeout(startupTimer);
     console.log(`[!] Туннель закрылся (код ${code}). Переподключение через 4 секунды...`);
     updateTunnelStatus(currentUrl, false);
     if (healthCheckTimer) clearInterval(healthCheckTimer);
@@ -178,6 +192,7 @@ function startTunnel() {
   });
 
   currentProcess.on('error', (err) => {
+    if (startupTimer) clearTimeout(startupTimer);
     console.error('[!] Ошибка запуска ssh:', err.message);
     if (healthCheckTimer) clearInterval(healthCheckTimer);
     reconnectTimer = setTimeout(startTunnel, 4000);
@@ -186,6 +201,7 @@ function startTunnel() {
 
 function cleanup() {
   console.log('\n[+] Остановка интернет-туннеля...');
+  if (startupTimer) clearTimeout(startupTimer);
   if (reconnectTimer) clearTimeout(reconnectTimer);
   if (healthCheckTimer) clearInterval(healthCheckTimer);
   updateTunnelStatus(null, false);

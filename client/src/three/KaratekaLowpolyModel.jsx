@@ -13,7 +13,7 @@ import {
   hasRootDisplacement,
   synthesizeReiBowClip,
 } from './modularAnimationEngine.js';
-import { generateUnsuJump360Clip } from './customMotionManager.js';
+import { generateUnsuJump360Clip, fetchAndConvertMocapClip } from './customMotionManager.js';
 import { resolveComposedClip } from './kataCompositionEngine.js';
 import { HEIAN_SHODAN_CANONICAL_EVENTS } from './kataMotionUtils.js';
 
@@ -637,10 +637,10 @@ export default function KaratekaLowpolyModel({
     });
   }, [animations]);
 
-  // Переключение стойки (stance) — только если НЕ активен kataMode и НЕ активен модульный режим
+  // Переключение стойки (stance) — только если НЕ активен kataMode, модульный режим и activeClip
   useEffect(() => {
     if (kataMode || !clipsLoaded || !mixer) return;
-    if (modularLowerClip || modularUpperClip) return;
+    if (modularLowerClip || modularUpperClip || activeClip) return;
 
     const clipName = getStanceClipName(stance || 'ready');
     const rawClip = resolveClip(clipName) || globalClipCache.get(clipName);
@@ -664,7 +664,7 @@ export default function KaratekaLowpolyModel({
       groupRef.current.position.set(0, 0, 0);
       groupRef.current.rotation.set(0, 0, 0);
     }
-  }, [kataMode, stance, clipsLoaded, mixer, speed, getFilteredClip, modularLowerClip, modularUpperClip]);
+  }, [kataMode, stance, clipsLoaded, mixer, speed, getFilteredClip, modularLowerClip, modularUpperClip, activeClip]);
 
   // Модульный режим (Modular Layered Motion):
   // Синтез независимого нижнего слоя стойки/шага и верхнего слоя техники
@@ -732,95 +732,103 @@ export default function KaratekaLowpolyModel({
     replayTrigger,
   ]);
 
-  // Запуск динамического приема (activeClip: jump_turn_360, kick_mae_geri, etc.)
+  // Запуск динамического приема (activeClip: jump_turn_360, mocap:..., AnimationClip, etc.)
   useEffect(() => {
     if (kataMode || !clipsLoaded || !mixer || !activeClip) return;
     if (modularLowerClip || modularUpperClip) return;
 
-    let rawClip = typeof activeClip === 'object' && activeClip?.tracks
+    let isCancelled = false;
+    let cleanupFinished = null;
+
+    const playResolvedClip = (resolvedRaw) => {
+      if (isCancelled || !resolvedRaw) return;
+      const finalClipSource = lockInPlace ? makeClipInPlace(resolvedRaw) : resolvedRaw;
+      const clip = getFilteredClip(finalClipSource);
+      if (!clip || clip.tracks.length === 0) return;
+
+      mixer.stopAllAction();
+      try {
+        mixer.uncacheClip(clip);
+      } catch (_) {}
+
+      const action = mixer.clipAction(clip);
+      action.reset();
+      action.setLoop(modularLoop ? THREE.LoopRepeat : THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+      action.timeScale = speed;
+
+      if (currentActionRef.current && currentActionRef.current !== action) {
+        action.crossFadeFrom(currentActionRef.current, 0.15, true);
+      }
+      action.play();
+      action.paused = !isPlaying;
+      currentActionRef.current = action;
+      activeClipRef.current = action;
+
+      if (groupRef.current && typeof modularTurn === 'number') {
+        const rad = THREE.MathUtils.degToRad(modularTurn);
+        groupRef.current.rotation.y = rad;
+      }
+
+      if (!modularLoop) {
+        const onFinished = (e) => {
+          if (e.action === action) {
+            mixer.removeEventListener('finished', onFinished);
+            activeClipRef.current = null;
+
+            const stanceClipName = getStanceClipName(stance);
+            const rawStanceClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
+            const stanceClip = rawStanceClip ? getFilteredClip(rawStanceClip) : null;
+            if (stanceClip && stanceClip.tracks.length > 0) {
+              const stanceAction = mixer.clipAction(stanceClip);
+              stanceAction.reset();
+              stanceAction.setLoop(THREE.LoopRepeat);
+              stanceAction.timeScale = speed;
+              stanceAction.crossFadeFrom(action, 0.3, true);
+              stanceAction.play();
+              currentActionRef.current = stanceAction;
+            }
+          }
+        };
+
+        mixer.addEventListener('finished', onFinished);
+        cleanupFinished = () => mixer.removeEventListener('finished', onFinished);
+      }
+    };
+
+    const rawClip = typeof activeClip === 'object' && activeClip?.tracks
       ? activeClip
       : (resolveClip(activeClip) || globalClipCache.get(activeClip));
 
     if (!rawClip) {
-      if (typeof activeClip === 'string' && (activeClip.startsWith('kata_') || activeClip === 'unsu')) {
+      if (typeof activeClip === 'string' && activeClip.startsWith('mocap:')) {
+        fetchAndConvertMocapClip(activeClip, activeClip)
+          .then(({ clip }) => {
+            if (!isCancelled && clip) {
+              registerCustomClip(activeClip, clip);
+              playResolvedClip(clip);
+            }
+          })
+          .catch((err) => {
+            console.warn('[KaratekaLowpolyModel] Ошибка загрузки MoCap клипа:', activeClip, err);
+          });
+      } else if (typeof activeClip === 'string' && (activeClip.startsWith('kata_') || activeClip === 'unsu')) {
         const slug = activeClip.replace(/^kata_/, '');
         ensureKataClipLoaded(slug).then((loaded) => {
-          if (loaded && mixer && !modularLowerClip && !modularUpperClip) {
-            const finalLoaded = lockInPlace ? makeClipInPlace(loaded) : loaded;
-            const c = getFilteredClip(finalLoaded);
-            if (!c || c.tracks.length === 0) return;
-            mixer.stopAllAction();
-            try { mixer.uncacheClip(c); } catch (_) {}
-            const act = mixer.clipAction(c);
-            act.reset();
-            act.setLoop(modularLoop ? THREE.LoopRepeat : THREE.LoopOnce, 1);
-            act.timeScale = speed;
-            act.play();
-            currentActionRef.current = act;
-            activeClipRef.current = act;
+          if (!isCancelled && loaded) {
+            playResolvedClip(loaded);
           }
         });
       }
-      return;
+    } else {
+      playResolvedClip(rawClip);
     }
 
-    if (lockInPlace) {
-      rawClip = makeClipInPlace(rawClip);
-    }
-    const clip = getFilteredClip(rawClip);
-    if (!clip || clip.tracks.length === 0) return;
-
-    mixer.stopAllAction();
-    try {
-      mixer.uncacheClip(clip);
-    } catch (_) {}
-
-    const action = mixer.clipAction(clip);
-    action.reset();
-    action.setLoop(modularLoop ? THREE.LoopRepeat : THREE.LoopOnce, 1);
-    action.clampWhenFinished = true;
-    action.timeScale = speed;
-
-    if (currentActionRef.current) {
-      action.crossFadeFrom(currentActionRef.current, 0.15, true);
-    }
-    action.play();
-    currentActionRef.current = action;
-    activeClipRef.current = action;
-
-    if (groupRef.current && typeof modularTurn === 'number') {
-      const rad = THREE.MathUtils.degToRad(modularTurn);
-      groupRef.current.rotation.y = rad;
-    }
-
-    if (!modularLoop) {
-      const onFinished = (e) => {
-        if (e.action === action) {
-          mixer.removeEventListener('finished', onFinished);
-          activeClipRef.current = null;
-
-          // Возврат в текущую базовую стойку
-          const stanceClipName = getStanceClipName(stance);
-          const rawStanceClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
-          const stanceClip = rawStanceClip ? getFilteredClip(rawStanceClip) : null;
-          if (stanceClip && stanceClip.tracks.length > 0) {
-            const stanceAction = mixer.clipAction(stanceClip);
-            stanceAction.reset();
-            stanceAction.setLoop(THREE.LoopRepeat);
-            stanceAction.timeScale = speed;
-            stanceAction.crossFadeFrom(action, 0.3, true);
-            stanceAction.play();
-            currentActionRef.current = stanceAction;
-          }
-        }
-      };
-
-      mixer.addEventListener('finished', onFinished);
-      return () => {
-        mixer.removeEventListener('finished', onFinished);
-      };
-    }
-  }, [kataMode, activeClip, clipsLoaded, mixer, stance, speed, getFilteredClip, modularLowerClip, modularUpperClip, modularLoop, modularTurn, replayTrigger, lockInPlace]);
+    return () => {
+      isCancelled = true;
+      if (cleanupFinished) cleanupFinished();
+    };
+  }, [kataMode, activeClip, clipsLoaded, mixer, stance, speed, isPlaying, getFilteredClip, modularLowerClip, modularUpperClip, modularLoop, modularTurn, replayTrigger, lockInPlace]);
 
   // Режим Ката (Kata Mode): Клиповая композиция шагов либо MoCap мастер-прогон
   useEffect(() => {
@@ -975,7 +983,7 @@ export default function KaratekaLowpolyModel({
       action.fadeIn(crossFadeSec);
     }
 
-    if (kataScrubProgress !== null) {
+    if (kataScrubProgress !== null && !isPlaying) {
       const clipDuration = clip.duration;
       action.time = Math.max(0, Math.min(clipDuration, kataScrubProgress * clipDuration));
       action.play();

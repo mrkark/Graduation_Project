@@ -429,31 +429,12 @@ export default function KataDetailPage() {
                 </div>
                 <h2 className="kata-rail__title">Расшифровка движения</h2>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 {isKiai && (
                   <span className="kata-rail__kiai">КИАЙ!</span>
                 )}
                 <HankoSeal text="型" size="sm" variant="vermilion" shape="square" />
               </div>
-            </div>
-
-            <div className="kata-rail__tech-card">
-              <div className="kata-rail__tech-name">
-                {activeStep?.Technique || activeStep?.Title || 'Стойка готовности'}
-              </div>
-              <div className="kata-rail__specs">
-                <div className="kata-rail__spec">
-                  <span className="kata-rail__spec-lbl">Стойка ({stanceKanjiChar})</span>
-                  <span className="kata-rail__spec-val">{activeStep?.stance || 'Дзэнкуцу-дати'}</span>
-                </div>
-                <div className="kata-rail__spec">
-                  <span className="kata-rail__spec-lbl">Ось эмбусэна</span>
-                  <span className="kata-rail__spec-val">{activeStep?.Direction || '0° (Север)'}</span>
-                </div>
-              </div>
-              {activeStep?.Description && (
-                <p className="kata-rail__note">{activeStep.Description}</p>
-              )}
             </div>
 
             <div className="kata-rail__nav">
@@ -473,6 +454,25 @@ export default function KataDetailPage() {
               >
                 {activeStepIdx === stepsCount - 1 ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Финал <Check size={13} /></span> : 'След. шаг →'}
               </button>
+            </div>
+
+            <div className="kata-rail__tech-card">
+              <div className="kata-rail__tech-name">
+                {activeStep?.Technique || activeStep?.Title || 'Стойка готовности'}
+              </div>
+              <div className="kata-rail__specs">
+                <div className="kata-rail__spec">
+                  <span className="kata-rail__spec-lbl">Стойка ({stanceKanjiChar})</span>
+                  <span className="kata-rail__spec-val">{activeStep?.stance || 'Дзэнкуцу-дати'}</span>
+                </div>
+                <div className="kata-rail__spec">
+                  <span className="kata-rail__spec-lbl">Ось эмбусэна</span>
+                  <span className="kata-rail__spec-val">{activeStep?.Direction || '0° (Север)'}</span>
+                </div>
+              </div>
+              {activeStep?.Description && (
+                <p className="kata-rail__note">{activeStep.Description}</p>
+              )}
             </div>
 
             <div className="kata-rail__list" role="listbox" aria-label="Пошаговый реестр ката">

@@ -19,6 +19,7 @@ import {
   synthesizeHoldExtendedPunchClip,
   synthesizeReiBowClip,
 } from './modularAnimationEngine.js';
+import { fetchAndConvertMocapClip } from './customMotionManager.js';
 
 /**
  * Аутентичный 3D-аватар каратиста Шотокан для многопользовательских симуляций Бункая.
@@ -41,6 +42,7 @@ import {
 // Глобальный кэш распарсенных AnimationClip
 const globalClipCache = new Map();
 let globalClipPromise = null;
+const mocapFetchPromises = new Map();
 
 const CLIP_FILES = {
   choku_zuki: '/anims/choku_zuki.json',
@@ -591,6 +593,25 @@ export default function MultiAvatarModel({
     let found = null;
     if (globalClipCache.has(name)) {
       found = globalClipCache.get(name);
+    } else if (name.startsWith('mocap:')) {
+      if (!mocapFetchPromises.has(name)) {
+        const p = fetchAndConvertMocapClip(name, name)
+          .then(({ clip }) => {
+            if (clip) {
+              globalClipCache.set(name, makeClipInPlace(clip));
+              setClipCacheVersion((v) => v + 1);
+            }
+          })
+          .catch((err) => {
+            console.warn('[MultiAvatarModel] Не удалось загрузить MoCap клип:', name, err);
+          });
+        mocapFetchPromises.set(name, p);
+      } else {
+        mocapFetchPromises.get(name).then(() => {
+          if (globalClipCache.has(name)) setClipCacheVersion((v) => v + 1);
+        });
+      }
+      return null;
     } else if (ACTION_ALIASES[name] && globalClipCache.has(ACTION_ALIASES[name])) {
       found = globalClipCache.get(ACTION_ALIASES[name]);
     } else {
@@ -922,7 +943,7 @@ export default function MultiAvatarModel({
       ? resolveRawClipByName(overrideRawName)
       : resolveClipByName(targetName, idx === 0);
     if (!playable) {
-      if (clipCacheVersion > 0) {
+      if (clipCacheVersion > 0 && !String(targetName).startsWith('mocap:')) {
         animationRegistry.reportMissing(targetName, {
           role,
           context: `MultiAvatarModel sequence player for role ${role}`,

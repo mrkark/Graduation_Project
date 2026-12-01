@@ -23,6 +23,11 @@ const updateProfileValidator = [
   body('displayName').optional({ nullable: true }).trim().isLength({ max: 100 }),
   body('bio').optional({ nullable: true }).trim().isLength({ max: 4000 }),
   body('avatarUrl').optional({ nullable: true }).trim().isLength({ max: 500 }),
+  body('beltTitle').optional({ nullable: true }).trim().isLength({ max: 100 }),
+  body('beltColor').optional({ nullable: true }).trim().isLength({ max: 20 }),
+  body('beltStripes').optional({ nullable: true }).isInt({ min: 0, max: 10 }),
+  body('karateStyle').optional({ nullable: true }).trim().isLength({ max: 100 }),
+  body('dojoRank').optional({ nullable: true }).trim().isLength({ max: 100 }),
 ];
 
 module.exports = { registerValidator, loginValidator, updateProfileValidator };

@@ -222,6 +222,165 @@
   border-top: 1px solid rgba(24, 20, 17, 0.14);
 }
 
+/* Редактор белого свитка Менкё и пояса */
+.profile-scroll-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4a3724;
+  background: rgba(74, 55, 36, 0.08);
+  border: 1px solid rgba(74, 55, 36, 0.28);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.profile-scroll-edit-btn:hover {
+  background: #4a3724;
+  color: #f4efe6;
+}
+
+.profile-scroll-editor {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(24, 20, 17, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.profile-scroll-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 124px;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.profile-scroll-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.profile-scroll-field label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c5146;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']),
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field select {
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  color: #181411;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(74, 55, 36, 0.35);
+  border-radius: 2px;
+  box-shadow: none;
+  outline: none;
+}
+
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):hover,
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field select:hover {
+  background: #ffffff;
+  border-color: rgba(74, 55, 36, 0.6);
+}
+
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):focus,
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field select:focus {
+  border-color: #bc2a22;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #bc2a22;
+}
+
+.profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  color: #5c5146;
+  background: rgba(74, 55, 36, 0.08);
+}
+
+.profile-belt-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 4px 0;
+}
+
+.profile-belt-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  border: 2px solid rgba(24, 20, 17, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.profile-belt-swatch:hover {
+  transform: scale(1.1);
+}
+
+.profile-belt-swatch.active {
+  border-color: #bc2a22;
+  box-shadow: 0 0 0 2px #f4efe6, 0 0 0 4px #bc2a22;
+  transform: scale(1.08);
+}
+
+.profile-scroll-editor-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.profile-scroll-save-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: #181411;
+  color: #f4efe6;
+  border: 1px solid #181411;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.profile-scroll-save-btn:hover:not(:disabled) {
+  background: #bc2a22;
+  border-color: #bc2a22;
+}
+
+.profile-scroll-cancel-btn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: transparent;
+  color: #5c5146;
+  border: 1px solid rgba(24, 20, 17, 0.25);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.profile-scroll-cancel-btn:hover:not(:disabled) {
+  background: rgba(24, 20, 17, 0.08);
+  color: #181411;
+}
+
 /* Правая колонка: Панель формы Хиноки */
 .profile-right-col {
   display: flex;

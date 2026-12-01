@@ -158,7 +158,16 @@ export default function AdminCommentsPage() {
                         </span>
                       </td>
                       <td>
-                        <span className="admin-role-badge admin-role-badge--moderator" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span
+                          className="admin-role-badge admin-role-badge--moderator"
+                          style={{
+                            display: 'inline-block',
+                            maxWidth: 300,
+                            whiteSpace: 'normal',
+                            wordBreak: 'break-word',
+                            lineHeight: 1.35,
+                          }}
+                        >
                           {targetTitle}
                         </span>
                       </td>

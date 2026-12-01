@@ -162,9 +162,19 @@ CREATE OR ALTER PROCEDURE dbo.sp_Auth_UpdateProfile
     @DisplayName NVARCHAR(100) = NULL,
     @Bio NVARCHAR(MAX) = NULL,
     @AvatarUrl NVARCHAR(500) = NULL,
+    @BeltTitle NVARCHAR(100) = NULL,
+    @BeltColor NVARCHAR(20) = NULL,
+    @BeltStripes INT = NULL,
+    @KarateStyle NVARCHAR(100) = NULL,
+    @DojoRank NVARCHAR(100) = NULL,
     @SetDisplayName BIT = 0,
     @SetBio BIT = 0,
-    @SetAvatarUrl BIT = 0
+    @SetAvatarUrl BIT = 0,
+    @SetBeltTitle BIT = 0,
+    @SetBeltColor BIT = 0,
+    @SetBeltStripes BIT = 0,
+    @SetKarateStyle BIT = 0,
+    @SetDojoRank BIT = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -177,6 +187,11 @@ BEGIN
         Display_Name = CASE WHEN @SetDisplayName = 1 THEN @DisplayName ELSE Display_Name END,
         Bio          = CASE WHEN @SetBio = 1 THEN @Bio ELSE Bio END,
         Avatar_URL   = CASE WHEN @SetAvatarUrl = 1 THEN @AvatarUrl ELSE Avatar_URL END,
+        Belt_Title   = CASE WHEN @SetBeltTitle = 1 THEN @BeltTitle ELSE Belt_Title END,
+        Belt_Color   = CASE WHEN @SetBeltColor = 1 THEN @BeltColor ELSE Belt_Color END,
+        Belt_Stripes = CASE WHEN @SetBeltStripes = 1 THEN @BeltStripes ELSE Belt_Stripes END,
+        Karate_Style = CASE WHEN @SetKarateStyle = 1 THEN @KarateStyle ELSE Karate_Style END,
+        Dojo_Rank    = CASE WHEN @SetDojoRank = 1 THEN @DojoRank ELSE Dojo_Rank END,
         Updated_At   = SYSUTCDATETIME()
     WHERE User_ID = @UserId;
 

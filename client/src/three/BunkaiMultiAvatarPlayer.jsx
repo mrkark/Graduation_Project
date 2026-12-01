@@ -244,6 +244,7 @@ export default function BunkaiMultiAvatarPlayer({
   activeStepIndex = 0,
   onStepParamChange = null,
   canEdit = true,
+  hideEditorPanel = false,
 }) {
   const [currentStepIdx, setCurrentStepIdx] = useState(activeStepIndex || 0);
   const [showUke2, setShowUke2] = useState(defaultParticipantMode === '3-person');
@@ -690,16 +691,18 @@ export default function BunkaiMultiAvatarPlayer({
   const handlePlayEntireBunkai = useCallback(() => {
     resetLocalStepOverrides();
     lastEmittedStepRef.current = 0;
+    phraseRef.current = 0;
+    zanshinTimerRef.current = 0;
+    setScrubProgress(null);
+    setStepCompleted(false);
     setCurrentStepIdx(0);
     if (onStepChange) onStepChange(0);
     setStateMode('continuous');
     setAutoAdvance(true);
     setIsLoopingStep(false);
     setIsPlaying(true);
-    if (currentStepIdx === 0) {
-      setReplayNonce((n) => n + 1);
-    }
-  }, [onStepChange, resetLocalStepOverrides, currentStepIdx]);
+    setReplayNonce((n) => n + 1);
+  }, [onStepChange, resetLocalStepOverrides]);
 
   const handleStepSelect = useCallback((idx) => {
     resetLocalStepOverrides();
@@ -711,15 +714,19 @@ export default function BunkaiMultiAvatarPlayer({
 
   const handleTogglePlay = useCallback(() => {
     setScrubProgress(null);
-    if (!isPlaying && (phraseRef.current >= 0.99 || stepCompleted)) {
+    const isActivelyPlaying = isPlaying && (!stepCompleted || autoAdvance || isLoopingStep);
+    if (isActivelyPlaying) {
+      setIsPlaying(false);
+    } else if (phraseRef.current >= 0.99 || stepCompleted) {
       setStepCompleted(false);
       zanshinTimerRef.current = 0;
+      phraseRef.current = 0;
       setIsPlaying(true);
       setReplayNonce((n) => n + 1);
     } else {
-      setIsPlaying((p) => !p);
+      setIsPlaying(true);
     }
-  }, [isPlaying, stepCompleted]);
+  }, [isPlaying, stepCompleted, autoAdvance, isLoopingStep]);
 
   // Быстрые горячие клавиши для тестирования: R — повторить шаг, Space — пауза/воспроизведение
   useEffect(() => {
@@ -880,11 +887,21 @@ export default function BunkaiMultiAvatarPlayer({
       }
     }
     function handleKeyDown(e) {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
       if (e.key === 'Escape' && isFullscreen) {
         setIsFullscreen(false);
         if (document.fullscreenElement) {
           document.exitFullscreen?.().catch(() => {});
         }
+      } else if (isFullscreen && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleStepSelect(Math.max(0, currentStepIdx - 1));
+      } else if (isFullscreen && e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleStepSelect(Math.min(chainedEpisodes.length - 1, currentStepIdx + 1));
       }
     }
     document.addEventListener('fullscreenchange', handleFsChange);
@@ -893,7 +910,7 @@ export default function BunkaiMultiAvatarPlayer({
       document.removeEventListener('fullscreenchange', handleFsChange);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, currentStepIdx, chainedEpisodes.length, handleStepSelect]);
 
   useEffect(() => {
     if (!isFullscreen) return undefined;
@@ -1210,7 +1227,15 @@ export default function BunkaiMultiAvatarPlayer({
       </div>
 
       {/* Панель управления воспроизведением */}
-      <div style={{ background: '#15110d', padding: '10px 14px', borderTop: '1px solid #3a2c1e', overflowX: 'hidden' }}>
+      <div
+        style={{
+          background: '#15110d',
+          padding: '10px 14px',
+          borderTop: '1px solid #3a2c1e',
+          overflowX: 'hidden',
+          ...(isFullscreen ? { maxHeight: '38vh', overflowY: 'auto' } : {}),
+        }}
+      >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
           {/* Переключение шагов */}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1233,9 +1258,34 @@ export default function BunkaiMultiAvatarPlayer({
             >
               <ChevronLeft size={14} /> Предыдущий
             </button>
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#d2a84e', minWidth: 56, textAlign: 'center' }}>
-              {currentStepIdx + 1} / {chainedEpisodes.length}
-            </span>
+            {isFullscreen ? (
+              <select
+                value={currentStepIdx}
+                onChange={(e) => handleStepSelect(Number(e.target.value))}
+                style={{
+                  background: '#0d0b09',
+                  border: '1px solid #d2a84e',
+                  borderRadius: 2,
+                  color: '#d2a84e',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  padding: '5px 8px',
+                  maxWidth: 220,
+                  cursor: 'pointer',
+                }}
+                aria-label="Выбор шага бункай"
+              >
+                {chainedEpisodes.map((ep, idx) => (
+                  <option key={idx} value={idx}>
+                    {idx + 1}/{chainedEpisodes.length}: {(ep.title || `Шаг ${idx + 1}`).replace(/^Шаг\s*\d+:\s*/i, '')}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#d2a84e', minWidth: 56, textAlign: 'center' }}>
+                {currentStepIdx + 1} / {chainedEpisodes.length}
+              </span>
+            )}
             <button
               type="button"
               className="btn btn-subtle"
@@ -1274,7 +1324,7 @@ export default function BunkaiMultiAvatarPlayer({
               }}
               onClick={handleTogglePlay}
             >
-              {isPlaying && !stepCompleted ? (
+              {isPlaying && (!stepCompleted || autoAdvance || isLoopingStep) ? (
                 <><Pause size={13} fill="currentColor" /> Пауза</>
               ) : (
                 <><Play size={13} fill="currentColor" /> Воспроизведение</>
@@ -1445,7 +1495,7 @@ export default function BunkaiMultiAvatarPlayer({
           </div>
         </div>
 
-        {canEdit ? (
+        {canEdit && !hideEditorPanel ? (
           <>
             {/* ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМА ПАНЕЛИ: УНИВЕРСАЛЬНАЯ ПАНЕЛЬ (9 ГРУПП) vs КОМПАКТНЫЕ КАРТОЧКИ */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>

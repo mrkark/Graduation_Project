@@ -283,6 +283,25 @@ export default function BunkaiDetailPage() {
                   <HankoSeal text="分解" size="sm" variant="vermilion" shape="square" />
                 </div>
 
+                <div className="bunkai-rail__nav">
+                  <button
+                    type="button"
+                    className="bunkai-rail__nav-btn"
+                    onClick={() => setActiveStepIndex((prev) => Math.max(0, prev - 1))}
+                    disabled={activeStepIndex === 0}
+                  >
+                    ← Назад
+                  </button>
+                  <button
+                    type="button"
+                    className="bunkai-rail__nav-btn bunkai-rail__nav-btn--primary"
+                    onClick={() => setActiveStepIndex((prev) => Math.min(effectiveSteps.length - 1, prev + 1))}
+                    disabled={activeStepIndex >= effectiveSteps.length - 1}
+                  >
+                    Вперёд →
+                  </button>
+                </div>
+
                 <div className="bunkai-rail__duel-grid">
                   <div className="bunkai-rail__duel-cell">
                     <span className="bunkai-rail__duel-lbl">Тори · Атака</span>
@@ -302,25 +321,6 @@ export default function BunkaiDetailPage() {
                   {activeBStep.notes && (
                     <p className="bunkai-rail__note">{activeBStep.notes}</p>
                   )}
-                </div>
-
-                <div className="bunkai-rail__nav">
-                  <button
-                    type="button"
-                    className="bunkai-rail__nav-btn"
-                    onClick={() => setActiveStepIndex((prev) => Math.max(0, prev - 1))}
-                    disabled={activeStepIndex === 0}
-                  >
-                    ← Назад
-                  </button>
-                  <button
-                    type="button"
-                    className="bunkai-rail__nav-btn bunkai-rail__nav-btn--primary"
-                    onClick={() => setActiveStepIndex((prev) => Math.min(effectiveSteps.length - 1, prev + 1))}
-                    disabled={activeStepIndex >= effectiveSteps.length - 1}
-                  >
-                    Вперёд →
-                  </button>
                 </div>
 
                 <div className="bunkai-rail__list" role="listbox" aria-label="Шаги бункай">

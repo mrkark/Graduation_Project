@@ -35,7 +35,7 @@ import cv2
 import numpy as np
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
-from fastapi.responses import HTMLResponse, Response, StreamingResponse, FileResponse
+from fastapi.responses import HTMLResponse, Response, StreamingResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -870,7 +870,7 @@ ICON_TPOSE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 ICON_SWORDS_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>'
 ICON_VIDEO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>'
 ICON_CUBE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>'
-ICON_MODAL_QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>'
+ICON_MODAL_QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d2a84e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>'
 ICON_RECORD_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="flex-shrink:0;"><circle cx="12" cy="12" r="8"/></svg>'
 ICON_FOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 8 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'
 ICON_LAYERS_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
@@ -885,24 +885,30 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Karate Motion Studio — Мульти-Камерный AI Мокап</title>
+  <title>Bunkai Explorer — 3D Студия Мокап</title>
   <style>
     :root {{
-      --bg: #0b0c10;
-      --card-bg: #14161f;
-      --panel-border: #222634;
-      --accent: #e05260;
-      --accent-glow: rgba(224, 82, 96, 0.35);
-      --green: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.35);
-      --cyan: #06b6d4;
-      --cyan-glow: rgba(6, 182, 212, 0.35);
-      --purple: #a855f7;
-      --purple-glow: rgba(168, 85, 247, 0.35);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --danger: #ef4444;
-      --danger-glow: rgba(239, 68, 68, 0.5);
+      --bg: #0d0b09;
+      --card-bg: #15110d;
+      --panel-border: #3a2c1e;
+      --wood-highlight: #5a442e;
+      --gold: #d2a84e;
+      --gold-bright: #eccf8c;
+      --accent: #bc2a22;
+      --accent-hover: #d4372e;
+      --accent-glow: rgba(188, 42, 34, 0.35);
+      --gold-glow: rgba(210, 168, 78, 0.25);
+      --green: #d2a84e;
+      --green-glow: rgba(210, 168, 78, 0.28);
+      --cyan: #c98e4b;
+      --cyan-glow: rgba(201, 142, 75, 0.28);
+      --purple: #bc2a22;
+      --purple-glow: rgba(188, 42, 34, 0.3);
+      --text: #f4efe6;
+      --text-secondary: #c9bfb0;
+      --text-muted: #8b8071;
+      --danger: #bc2a22;
+      --danger-glow: rgba(188, 42, 34, 0.45);
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
@@ -920,27 +926,49 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     body.embedded .studio-grid {{ height: calc(100vh - 36px); }}
 
     header {{
-      background: #12141c;
-      border-bottom: 1px solid var(--panel-border);
-      padding: 8px 16px;
+      background: linear-gradient(180deg, #17120d 0%, #110d0a 100%);
+      border-bottom: 1px solid var(--wood-highlight);
+      border-top: 2px solid var(--gold);
+      padding: 8px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 10;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
     }}
     .brand {{
       display: flex;
       align-items: center;
       gap: 10px;
     }}
-    .brand-icon {{ font-size: 22px; }}
+    .btn-back-dojo {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 2px;
+      background: #1a140f;
+      border: 1px solid var(--wood-highlight);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }}
+    .btn-back-dojo:hover {{
+      background: rgba(210, 168, 78, 0.14);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }}
+    .brand-icon {{ font-size: 22px; display: inline-flex; align-items: center; }}
     .brand-title {{
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.5px;
     }}
     .brand-sub {{
       font-size: 11px;
@@ -956,20 +984,20 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       font-size: 11px;
       font-weight: 700;
       padding: 4px 10px;
-      border-radius: 16px;
-      background: #1a1e29;
-      border: 1px solid #374151;
-      color: #94a3b8;
+      border-radius: 2px;
+      background: #15110d;
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 5px;
       transition: all 0.2s;
     }}
-    .pill.c1.live {{ background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: var(--green); box-shadow: 0 0 10px var(--green-glow); }}
-    .pill.c2.live {{ background: rgba(6, 182, 212, 0.2); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }}
-    .pill.c3.live {{ background: rgba(168, 85, 247, 0.2); border-color: var(--purple); color: var(--purple); box-shadow: 0 0 10px var(--purple-glow); }}
+    .pill.c1.live {{ background: rgba(210, 168, 78, 0.16); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 10px var(--gold-glow); }}
+    .pill.c2.live {{ background: rgba(201, 142, 75, 0.18); border-color: var(--cyan); color: var(--gold-bright); box-shadow: 0 0 10px var(--cyan-glow); }}
+    .pill.c3.live {{ background: rgba(188, 42, 34, 0.2); border-color: var(--accent); color: #fca5a5; box-shadow: 0 0 10px var(--accent-glow); }}
 
-    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: #64748b; }}
+    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: #5a442e; }}
     .pill.live .dot {{ background: currentColor; box-shadow: 0 0 6px currentColor; }}
 
     .top-controls {{
@@ -979,11 +1007,11 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       flex-wrap: wrap;
     }}
     .btn {{
-      background: #202432;
+      background: #1a140f;
       border: 1px solid var(--panel-border);
-      color: #e5e7eb;
+      color: var(--text-secondary);
       padding: 6px 12px;
-      border-radius: 6px;
+      border-radius: 2px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -992,36 +1020,35 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 6px;
       transition: all 0.15s;
     }}
-    .btn:hover {{ background: #2b3144; border-color: #4b5563; }}
+    .btn:hover {{ background: #271e15; border-color: var(--gold); color: var(--text); }}
     .btn.active {{
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
+      background: var(--gold);
+      color: #14100b;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold-glow);
     }}
     .btn-green {{
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      border: none;
-      box-shadow: 0 0 12px var(--green-glow);
+      background: #1b1610;
+      color: var(--gold-bright);
+      border: 1px solid var(--wood-highlight);
     }}
-    .btn-green:hover {{ filter: brightness(1.1); }}
+    .btn-green:hover {{ background: #271e15; border-color: var(--gold); color: #fffaf4; }}
 
     /* Mode Switcher Segment */
     .mode-switch-deck {{
       display: flex;
-      background: #090a0f;
+      background: #0d0b09;
       padding: 3px;
-      border-radius: 8px;
-      border: 1px solid #282f42;
-      gap: 4px;
+      border-radius: 2px;
+      border: 1px solid var(--panel-border);
+      gap: 3px;
     }}
     .mode-btn {{
       padding: 5px 12px;
-      border-radius: 6px;
-      border: none;
+      border-radius: 2px;
+      border: 1px solid transparent;
       background: transparent;
-      color: #94a3b8;
+      color: var(--text-muted);
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
@@ -1030,24 +1057,26 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 5px;
       transition: all 0.15s;
     }}
+    .mode-btn:hover:not(.active) {{ color: var(--text); }}
     .mode-btn.active {{
-      background: #2563eb;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+      background: var(--gold);
+      color: #14100b;
+      border-color: var(--gold-bright);
     }}
 
     .btn-rec {{
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--accent);
+      color: #fffaf4;
+      border: 1px solid #d94138;
       font-weight: 800;
-      box-shadow: 0 0 14px var(--danger-glow);
+      box-shadow: 0 4px 14px var(--danger-glow);
       padding: 6px 14px;
     }}
+    .btn-rec:hover {{ background: var(--accent-hover); color: #fff; border-color: #ef4444; }}
     .btn-rec.recording {{
-      background: #11141d;
-      border: 1px solid var(--danger);
-      color: var(--danger);
+      background: #1a1210;
+      border: 1px solid #ef4444;
+      color: #ef4444;
       animation: pulseRec 1.2s infinite;
     }}
     @keyframes pulseRec {{
@@ -1057,9 +1086,9 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
     /* Layer Bar (Visible when in Layered Mode) */
     .layered-bar {{
-      background: #161824;
-      border-bottom: 1px solid #282f42;
-      padding: 6px 16px;
+      background: #15110d;
+      border-bottom: 1px solid var(--panel-border);
+      padding: 6px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1072,11 +1101,11 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       align-items: center;
     }}
     .layer-pill-btn {{
-      background: #0f121a;
-      border: 1px solid #2a334a;
-      color: #cbd5e1;
+      background: #0d0b09;
+      border: 1px solid var(--panel-border);
+      color: var(--text-secondary);
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 2px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1085,23 +1114,23 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 6px;
     }}
     .layer-pill-btn.active {{
-      background: #3b82f6;
-      color: #ffffff;
-      border-color: #60a5fa;
+      background: var(--gold);
+      color: #14100b;
+      border-color: var(--gold-bright);
     }}
     .layer-pill-btn.recorded {{
-      border-color: var(--green);
-      color: #a7f3d0;
+      border-color: rgba(210, 168, 78, 0.65);
+      color: var(--gold-bright);
     }}
 
     .studio-grid {{
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 8px;
+      gap: 10px;
+      padding: 10px;
       overflow: hidden;
-      background: #0b0c10;
+      background: var(--bg);
     }}
 
     @media (max-width: 960px) {{
@@ -1113,28 +1142,30 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
     .panel-box {{
       background: var(--card-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
+      border: 1px solid var(--wood-highlight);
+      border-top: 2px solid var(--gold);
+      border-radius: 2px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
     }}
     .panel-header {{
-      background: rgba(20, 22, 31, 0.95);
-      padding: 7px 12px;
+      background: linear-gradient(180deg, #17120d 0%, #120e0a 100%);
+      padding: 8px 14px;
       border-bottom: 1px solid var(--panel-border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
       font-weight: 700;
-      color: #d1d5db;
+      color: var(--text);
     }}
     .panel-content {{
       flex: 1;
       position: relative;
-      background: #000;
+      background: #090806;
       overflow: hidden;
       display: flex;
       justify-content: center;
@@ -1145,24 +1176,25 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       width: 100%;
       height: 100%;
       object-fit: contain;
-      background: #000;
+      background: #090806;
     }}
 
     #viewer-frame {{
       width: 100%;
       height: 100%;
       border: none;
-      background: #141518;
+      background: #0d0b09;
     }}
 
     footer {{
-      background: #12141c;
+      background: #120e0b;
       border-top: 1px solid var(--panel-border);
-      padding: 6px 16px;
+      padding: 7px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
+      color: var(--text-secondary);
       flex-wrap: wrap;
       gap: 8px;
     }}
@@ -1172,14 +1204,14 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       align-items: center;
       font-family: monospace;
     }}
-    .telem-val {{ color: var(--green); font-weight: bold; }}
+    .telem-val {{ color: var(--gold); font-weight: bold; }}
 
-    /* Modern Cyber-Dojo QR Modal */
+    /* Budo-Dojo QR & Recordings Modal */
     .modal-overlay {{
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 6, 4, 0.88);
+      backdrop-filter: blur(8px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -1187,21 +1219,22 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     }}
     .modal-overlay.open {{ display: flex; }}
     .modal-card {{
-      background: #151824;
-      border: 1px solid #2d364d;
-      border-radius: 16px;
+      background: #15110d;
+      border: 1px solid var(--wood-highlight);
+      border-top: 3px solid var(--gold);
+      border-radius: 2px;
       padding: 22px;
-      max-width: 520px;
+      max-width: 540px;
       width: 92%;
       text-align: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
     }}
 
     /* Interactive T-Scheme Diagram */
     .t-scheme {{
-      background: #0b0d14;
-      border: 1px solid #22293c;
-      border-radius: 12px;
+      background: #0d0b09;
+      border: 1px solid var(--panel-border);
+      border-radius: 2px;
       padding: 12px;
       margin: 12px 0;
       display: flex;
@@ -1210,12 +1243,13 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 8px;
     }}
     .t-node {{
-      background: #1b2030;
-      border: 1px solid #374151;
+      background: #1a140f;
+      border: 1px solid var(--panel-border);
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 2px;
       font-size: 11px;
       font-weight: 700;
+      color: var(--text-secondary);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1223,22 +1257,19 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       transition: all 0.2s;
     }}
     .t-node.c1.active {{
-      background: rgba(16, 185, 129, 0.25);
-      border-color: var(--green);
-      color: var(--green);
-      box-shadow: 0 0 12px var(--green-glow);
+      background: rgba(210, 168, 78, 0.18);
+      border-color: var(--gold);
+      color: var(--gold-bright);
     }}
     .t-node.c2.active {{
-      background: rgba(6, 182, 212, 0.25);
+      background: rgba(201, 142, 75, 0.18);
       border-color: var(--cyan);
-      color: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan-glow);
+      color: var(--gold-bright);
     }}
     .t-node.c3.active {{
-      background: rgba(168, 85, 247, 0.25);
-      border-color: var(--purple);
-      color: var(--purple);
-      box-shadow: 0 0 12px var(--purple-glow);
+      background: rgba(188, 42, 34, 0.2);
+      border-color: var(--accent);
+      color: #fca5a5;
     }}
 
     .t-middle-row {{
@@ -1250,12 +1281,12 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 8px;
     }}
     .t-person-box {{
-      background: #10131d;
-      border: 1px dashed #d4af37;
+      background: rgba(210, 168, 78, 0.1);
+      border: 1px dashed var(--gold);
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 2px;
       font-size: 11px;
-      color: #fbbf24;
+      color: var(--gold-bright);
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1265,29 +1296,30 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     .qr-frame {{
       width: 175px;
       height: 175px;
-      border-radius: 12px;
+      border-radius: 2px;
       margin: 10px auto;
-      background: #ffffff;
+      background: #f4efe6;
       padding: 6px;
       display: block;
-      border: 3px solid var(--green);
-      box-shadow: 0 0 18px var(--green-glow);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
       transition: all 0.3s ease;
     }}
-    .qr-frame.c2 {{ border-color: var(--cyan); box-shadow: 0 0 18px var(--cyan-glow); }}
-    .qr-frame.c3 {{ border-color: var(--purple); box-shadow: 0 0 18px var(--purple-glow); }}
+    .qr-frame.c2 {{ border-color: var(--cyan); }}
+    .qr-frame.c3 {{ border-color: var(--accent); }}
 
     .toast {{
       position: fixed;
       bottom: 40px;
       right: 20px;
-      background: #10b981;
-      color: #000;
-      padding: 12px 20px;
-      border-radius: 8px;
+      background: var(--gold);
+      color: #14100b;
+      padding: 10px 18px;
+      border-radius: 2px;
+      border: 1px solid var(--gold-bright);
       font-weight: 700;
       font-size: 13px;
-      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
       display: none;
       z-index: 2000;
       animation: fadeIn 0.3s;
@@ -1299,10 +1331,11 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 <body class="{'embedded' if embedded else ''}">
   <header>
     <div class="brand">
+      <a href="/karate-studio" class="btn-back-dojo">← Додзё</a>
       <span class="brand-icon">{ICON_SWORDS_SVG}</span>
       <div>
-        <div class="brand-title">KARATE MOTION STUDIO</div>
-        <div class="brand-sub">Мульти-Камерный AI Мокап · T-Схема (до 3 Камер)</div>
+        <div class="brand-title">BUNKAI EXPLORER · 3D МОКАП СТУДИЯ</div>
+        <div class="brand-sub">Мульти-камерный AI захват движений · T-схема (до 3 камер)</div>
       </div>
     </div>
 
@@ -1386,10 +1419,10 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     </div>
 
     <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; color: #fff; font-weight: 700;" onclick="mergeRecordedLayers()">
+      <button class="btn" style="background: var(--gold); border: 1px solid var(--gold-bright); color: #14100b; font-weight: 700;" onclick="mergeRecordedLayers()">
         {ICON_SPARKLE_SVG} <span>Объединить слои в Ката</span>
       </button>
-      <button class="btn" style="background: transparent; color: #9ca3af;" onclick="clearRecordedLayers()">
+      <button class="btn" style="background: transparent; color: var(--text-muted);" onclick="clearRecordedLayers()">
         <span>Сброс слоев</span>
       </button>
     </div>
@@ -1399,8 +1432,8 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     <!-- LEFT PANEL: Multi-Camera Live Composite Video Feed -->
     <div class="panel-box">
       <div class="panel-header">
-        <span style="display: inline-flex; align-items: center; gap: 6px;">{ICON_VIDEO_SVG} <span>Видеопоток (OpenCV Скелет)</span></span>
-        <span id="active-cams-count" style="color: #10b981; font-family: monospace;">0 Камер</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--gold);">{ICON_VIDEO_SVG} <span>Видеопоток (OpenCV Скелет)</span></span>
+        <span id="active-cams-count" style="color: var(--gold-bright); font-family: monospace;">0 Камер</span>
       </div>
       <div class="panel-content">
         <img id="video-feed" src="/video_feed" alt="Ожидание подключения камер..." />
@@ -1410,8 +1443,8 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     <!-- RIGHT PANEL: Single 3D Master Avatar Model -->
     <div class="panel-box">
       <div class="panel-header">
-        <span style="display: inline-flex; align-items: center; gap: 6px;">{ICON_CUBE_SVG} <span>3D Аватар Мастера (Живой Fused Rig)</span></span>
-        <span style="color: #10b981; font-size: 11px; font-weight: 700;">● Живой отклик активен</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--gold);">{ICON_CUBE_SVG} <span>3D Аватар Мастера (Живой Fused Rig)</span></span>
+        <span style="color: var(--gold-bright); font-size: 11px; font-weight: 700;">● Живой отклик активен</span>
       </div>
       <div class="panel-content" style="position: relative;">
         <iframe id="viewer-frame" src="/viewer"></iframe>
@@ -1429,7 +1462,7 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     </div>
 
     <div class="telem-group">
-      <span id="record-status-telem" style="color:#9ca3af;">Запись: не активна</span>
+      <span id="record-status-telem" style="color: var(--text-muted);">Запись: не активна</span>
       <span>•</span>
       <span>Точность: <span id="telem-score" class="telem-val">95%</span></span>
       <span>•</span>
@@ -1437,13 +1470,13 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     </div>
   </footer>
 
-  <!-- Redesigned Cyber-Dojo QR Modal with Interactive T-Scheme -->
+  <!-- Budo-Dojo QR Modal with Interactive T-Scheme -->
   <div id="qr-modal" class="modal-overlay" onclick="closeQrModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="color: #fff; font-size: 16.5px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <h3 style="color: var(--gold); font-family: Georgia, serif; font-size: 17px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 8px;">
         {ICON_MODAL_QR_SVG} <span>Подключение Смартфонов (T-Схема)</span>
       </h3>
-      <p style="color: #94a3b8; font-size: 12px;">Выберите камеру на схеме и отсканируйте код камерой телефона:</p>
+      <p style="color: var(--text-muted); font-size: 12px;">Выберите камеру на схеме и отсканируйте код камерой телефона:</p>
 
       <!-- Interactive T-Scheme Diagram -->
       <div class="t-scheme">
@@ -1465,8 +1498,8 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
       <img id="modal-qr-img" src="/qr/cam1.png" alt="QR Код" class="qr-frame" />
 
-      <div style="font-size: 12px; font-family: monospace; color: #10b981; margin: 8px 0; padding: 7px 12px; background: #0c0e15; border-radius: 8px; border: 1px solid #232a3b; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-        <span id="modal-phone-url" style="color: #6ee7b7; word-break: break-all; text-align: left;">
+      <div style="font-size: 12px; font-family: monospace; color: var(--gold); margin: 8px 0; padding: 7px 12px; background: #0d0b09; border-radius: 2px; border: 1px solid #3a2c1e; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span id="modal-phone-url" style="color: var(--gold-bright); word-break: break-all; text-align: left;">
           https://{host_ip}:{HTTPS_PORT}/cam1
         </span>
         <button class="btn" style="padding: 3px 8px; font-size: 10.5px; white-space: nowrap;" onclick="copyQrLink()">
@@ -1474,7 +1507,7 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
         </button>
       </div>
 
-      <p id="modal-cam-desc" style="font-size: 11.5px; color: #94a3b8; margin-bottom: 12px; line-height: 1.45;">
+      <p id="modal-cam-desc" style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.45;">
         Камера 1 (Фронт 0°): Установите прямо перед собой на уровне пояса/груди (2-3 метра). Захватывает лицо, плечи, руки и прямые удары.
       </p>
 
@@ -1487,11 +1520,11 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
   <!-- Recordings Modal -->
   <div id="rec-modal" class="modal-overlay" onclick="closeRecordingsModal(event)">
     <div class="modal-card" style="max-width: 540px; text-align: left;" onclick="event.stopPropagation()">
-      <h3 style="color: #fff; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-        {ICON_FOLDER_SVG} <span>Сохраненные файлы анимаций (MoCap JSON)</span>
+      <h3 style="color: var(--gold); font-family: Georgia, serif; font-size: 17px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        {ICON_FOLDER_SVG} <span>Сохранённые файлы анимаций (MoCap JSON)</span>
       </h3>
       <div id="rec-list-container" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
-        <div style="color: #9ca3af; font-size: 12px;">Загрузка списка записей...</div>
+        <div style="color: var(--text-muted); font-size: 12px;">Загрузка списка записей...</div>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button class="btn" onclick="closeRecordingsModal()">Закрыть</button>
@@ -1598,12 +1631,12 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
           c.innerHTML = items.map(function(it) {{
             const durStr = it.duration ? it.duration + ' сек' : '';
             const sizeStr = it.size_kb ? it.size_kb + ' КБ' : '';
-            return '<div style="background:#0f121a; border:1px solid #282f42; border-radius:6px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">' +
+            return '<div style="background:#0d0b09; border:1px solid #3a2c1e; border-radius:2px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">' +
               '<div>' +
-                '<div style="color:#f3f4f6; font-size:12.5px; font-weight:700;">' + it.filename + '</div>' +
-                '<div style="color:#9ca3af; font-size:11px;">Кадров: ' + (it.frames || '—') + ' | ' + durStr + ' | ' + sizeStr + '</div>' +
+                '<div style="color:#f4efe6; font-size:12.5px; font-weight:700;">' + it.filename + '</div>' +
+                '<div style="color:#8b8071; font-size:11px;">Кадров: ' + (it.frames || '—') + ' | ' + durStr + ' | ' + sizeStr + '</div>' +
               '</div>' +
-              '<a href="/uploads/recordings/' + it.filename + '" download style="background:#10b981; color:#000; font-weight:700; font-size:11px; padding:5px 10px; border-radius:4px; text-decoration:none;">Скачать</a>' +
+              '<a href="/uploads/recordings/' + it.filename + '" download style="background:#d2a84e; color:#14100b; font-weight:700; font-size:11px; padding:5px 10px; border-radius:2px; text-decoration:none;">Скачать</a>' +
             '</div>';
           }}).join('');
         }}
@@ -1635,9 +1668,14 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
     async function toggleRecording() {{
       if (!isRecActive) {{
+        if (!window._hasActiveCameras) {{
+          showToast('Сначала подключите хотя бы 1 камеру (QR)!');
+          return;
+        }}
         const url = recMode === 'layered' ? ('/api/record/layer/start?layer=' + activeLayer) : '/api/record/start';
         try {{
           const res = await fetch(url, {{ method: 'POST' }});
+          const data = await res.json().catch(() => ({{}}));
           if (res.ok) {{
             isRecActive = true;
             recStartMs = Date.now();
@@ -1648,6 +1686,8 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
                 updateRecUI(true, elapsed);
               }}, 500);
             }}
+          }} else {{
+            showToast(data.message || 'Подключите хотя бы одну камеру перед началом записи!');
           }}
         }} catch (e) {{}}
       }} else {{
@@ -1778,6 +1818,13 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
           const countTag = document.getElementById('active-cams-count');
 
           const active = st.active_cameras || [];
+          window._hasActiveCameras = active.length > 0;
+          const recBtnEl = document.getElementById('btn-record');
+          if (recBtnEl && !isRecActive) {{
+            recBtnEl.disabled = active.length === 0;
+            recBtnEl.style.opacity = active.length === 0 ? '0.5' : '1';
+            recBtnEl.title = active.length === 0 ? 'Подключите хотя бы 1 камеру (QR)' : '';
+          }}
           p1.classList.toggle('live', active.includes('cam1'));
           p2.classList.toggle('live', active.includes('cam2'));
           p3.classList.toggle('live', active.includes('cam3'));
@@ -1966,11 +2013,25 @@ async def set_record_mode(mode: str = "full"):
     return {"status": "ok", "recording_mode": recording_mode}
 
 
+def get_active_cameras(timeout_sec: float = 4.0) -> List[str]:
+    t_now = time.time()
+    return [cid for cid, t in camera_last_seen.items() if t_now - t < timeout_sec]
+
+
 @app.post("/api/record/start")
 @app.post("/record/start")
 @app.post("/studio/record/start")
 async def start_recording_endpoint():
     global is_recording, recording_start_time, recording_frames, recording_rotations, recording_mode
+    if not get_active_cameras():
+        return JSONResponse(
+            status_code=400,
+            content={
+                "status": "no_cameras",
+                "is_recording": False,
+                "message": "Нет подключённых камер. Сначала подключите хотя бы 1 камеру смартфона (QR-код)!",
+            },
+        )
     with recording_lock:
         recording_mode = "full"
         is_recording = True
@@ -2095,6 +2156,15 @@ async def select_layer(layer: str = "lower"):
 @app.post("/record/layer/start")
 async def start_layer_recording(layer: str = "lower"):
     global is_recording, recording_mode, active_recording_layer, recording_start_time
+    if not get_active_cameras():
+        return JSONResponse(
+            status_code=400,
+            content={
+                "status": "no_cameras",
+                "is_recording": False,
+                "message": "Нет подключённых камер. Сначала подключите хотя бы 1 камеру смартфона (QR-код)!",
+            },
+        )
     if layer == "head_fingers":
         layer = "fingers"
     valid_layers = ["lower", "upper", "fingers"]

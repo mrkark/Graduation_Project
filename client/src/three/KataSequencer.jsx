@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import KaratekaLowpolyModel from './KaratekaLowpolyModel';
 import TraditionalDojo from './TraditionalDojo';
 import { animationRegistry } from './animationRegistry';
-import { Camera, Zap, RotateCcw, Repeat, Play, Pause, AlertTriangle, ListOrdered, Compass, Maximize2, Minimize2 } from 'lucide-react';
+import { Camera, Zap, RotateCcw, Repeat, Play, Pause, AlertTriangle, ListOrdered, Compass, Maximize2, Minimize2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
  * Непрерывный секвенсер Ката Шотокан (Kata Sequencer v4).
@@ -349,10 +349,30 @@ export default function KataSequencer({
       }
     }
     function handleKeyDown(e) {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
       if (e.key === 'Escape' && isFullscreen) {
         setIsFullscreen(false);
         if (document.fullscreenElement) {
           document.exitFullscreen?.().catch(() => {});
+        }
+      } else if (isFullscreen && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectStep(Math.max(0, currentIdx - 1));
+      } else if (isFullscreen && e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectStep(Math.min(totalStepsCount - 1, currentIdx + 1));
+      } else if (isFullscreen && e.code === 'Space') {
+        e.preventDefault();
+        if (!hasStarted) {
+          setHasStarted(true);
+          if (composedSteps.length > 0) selectStep(0);
+          else setIsPlaying(true);
+        } else {
+          setScrubProgress(null);
+          setIsPlaying((p) => !p);
         }
       }
     }
@@ -362,7 +382,7 @@ export default function KataSequencer({
       document.removeEventListener('fullscreenchange', handleFsChange);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, currentIdx, totalStepsCount, selectStep, hasStarted, composedSteps.length]);
 
   useEffect(() => {
     if (!isFullscreen) return undefined;
@@ -534,7 +554,7 @@ export default function KataSequencer({
           </div>
         )}
 
-        {/* Компактный информационный оверлей */}
+        {/* Кнопки камеры и полноэкранного режима справа сверху (без текстовой плашки слева) */}
         <div
           style={{
             position: 'absolute',
@@ -542,62 +562,12 @@ export default function KataSequencer({
             left: 12,
             right: 12,
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             alignItems: 'flex-start',
             pointerEvents: 'none',
             zIndex: 10,
           }}
         >
-          <div
-            style={{
-              background: 'rgba(12, 10, 8, 0.88)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(197, 160, 89, 0.35)',
-              borderRadius: 8,
-              padding: '6px 14px',
-              pointerEvents: 'auto',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
-            }}
-          >
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-gold, #c5a059)', fontWeight: 700 }}>
-                {kataTitle}
-              </span>
-              <span style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)' }}>•</span>
-              <span style={{ fontSize: '0.76rem', color: (!hasStarted || currentStep.isYoiStart || currentStep.isYoiEnd) ? 'var(--color-gold, #c5a059)' : (playbackMode === 'full' ? '#68d391' : 'var(--color-washi, #f4efe6)'), fontWeight: 600 }}>
-                {currentStep.isYoiEnd
-                  ? 'Завершение формы'
-                  : (!hasStarted || currentStep.isYoiStart)
-                  ? 'Начало формы'
-                  : (playbackMode === 'full'
-                      ? `Мастер-прогон (${currentTime.toFixed(1)}с / ${totalDuration.toFixed(1)}с)`
-                      : `Шаг ${currentStep.techniqueNumber || currentIdx} из ${techniqueCount}`)}
-              </span>
-              {isCurrentKiai && hasStarted && (
-                <span
-                  style={{
-                    fontSize: '0.68rem',
-                    background: '#b91c1c',
-                    color: '#fff',
-                    padding: '2px 7px',
-                    borderRadius: 8,
-                    fontWeight: 800,
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  КИАЙ!
-                </span>
-              )}
-            </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--color-gold, #c5a059)', marginTop: 2, fontWeight: 600 }}>
-              {currentStep.isYoiEnd
-                ? 'Завершение формы — Поклон Рэй'
-                : (!hasStarted || currentStep.isYoiStart)
-                ? 'Начало формы — Поклон Рэй'
-                : `${currentStep.technique || currentStep.title || 'Каноническая техника'} • Стойка: ${currentStep.stance || 'zenkutsu'} • ${currentStep.facingDeg}°`}
-            </div>
-          </div>
-
           {/* Быстрые кнопки камеры и полноэкранного режима */}
           <div
             style={{
@@ -727,7 +697,7 @@ export default function KataSequencer({
                   setIsPlaying(true);
                   setCurrentIdx(0);
                   setCurrentTime(0);
-                  setScrubProgress(0);
+                  setScrubProgress(null);
                   setReplayTrigger((prev) => prev + 1);
                 }}
                 style={{
@@ -743,6 +713,83 @@ export default function KataSequencer({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Zap size={13} /> Всё ката</span>
               </button>
             </div>
+
+            {/* Навигация по шагам в полноэкранном режиме */}
+            {isFullscreen && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 4 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={currentIdx <= 0}
+                  onClick={() => selectStep(Math.max(0, currentIdx - 1))}
+                  style={{
+                    padding: '5px 10px',
+                    fontSize: '0.8rem',
+                    borderRadius: 2,
+                    background: '#0d0b09',
+                    border: '1px solid #3a2c1e',
+                    color: '#efe6d5',
+                    opacity: currentIdx <= 0 ? 0.45 : 1,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                  title="Предыдущий шаг (←)"
+                >
+                  <ChevronLeft size={14} /> Пред.
+                </button>
+                <select
+                  value={currentIdx}
+                  onChange={(e) => selectStep(Number(e.target.value))}
+                  style={{
+                    background: '#0d0b09',
+                    border: '1px solid #d2a84e',
+                    borderRadius: 2,
+                    color: '#d2a84e',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    padding: '5px 8px',
+                    maxWidth: 220,
+                    cursor: 'pointer',
+                  }}
+                  aria-label="Выбор шага ката"
+                >
+                  {composedSteps.map((st, idx) => {
+                    const label = st.isYoiStart
+                      ? 'Нач: Поклон Рэй'
+                      : st.isYoiEnd
+                      ? 'Кон: Поклон Рэй'
+                      : `${st.techniqueNumber || idx}. ${st.technique || st.title || 'Шаг'}`;
+                    return (
+                      <option key={idx} value={idx}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                </select>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={currentIdx >= totalStepsCount - 1}
+                  onClick={() => selectStep(Math.min(totalStepsCount - 1, currentIdx + 1))}
+                  style={{
+                    padding: '5px 10px',
+                    fontSize: '0.8rem',
+                    borderRadius: 2,
+                    background: '#0d0b09',
+                    border: '1px solid #3a2c1e',
+                    color: '#efe6d5',
+                    opacity: currentIdx >= totalStepsCount - 1 ? 0.45 : 1,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                  title="Следующий шаг (→)"
+                >
+                  След. <ChevronRight size={14} />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Кнопки воспроизведения, паузы и повтора */}
@@ -751,6 +798,7 @@ export default function KataSequencer({
               className="btn btn-primary"
               style={{ minWidth: 140, padding: '6px 14px', fontSize: '0.85rem' }}
               onClick={() => {
+                setScrubProgress(null);
                 if (!hasStarted) {
                   setHasStarted(true);
                   if (composedSteps.length > 0) {
@@ -762,7 +810,6 @@ export default function KataSequencer({
                   if (playbackMode === 'full' && currentTime >= totalDuration - 0.1) {
                     setCurrentIdx(0);
                     setCurrentTime(0);
-                    setScrubProgress(0);
                     setReplayTrigger((prev) => prev + 1);
                     setIsPlaying(true);
                   } else {
@@ -789,12 +836,12 @@ export default function KataSequencer({
               className="btn"
               style={{ padding: '6px 12px', fontSize: '0.85rem' }}
               onClick={() => {
+                setScrubProgress(null);
                 setHasStarted(true);
                 setIsPlaying(true);
                 if (playbackMode === 'full') {
                   setCurrentIdx(0);
                   setCurrentTime(0);
-                  setScrubProgress(0);
                 }
                 setReplayTrigger((prev) => prev + 1);
               }}
