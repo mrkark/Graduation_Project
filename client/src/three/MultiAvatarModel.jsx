@@ -20,6 +20,8 @@ import {
   synthesizeReiBowClip,
 } from './modularAnimationEngine.js';
 import { fetchAndConvertMocapClip } from './customMotionManager.js';
+import { retargetClipToMannequin } from './mannequinRetargeter.js';
+import { applyBudoMaterialsToAvatar } from './budoModelMaterials.js';
 
 /**
  * Аутентичный 3D-аватар каратиста Шотокан для многопользовательских симуляций Бункая.
@@ -246,11 +248,11 @@ async function ensureClipsCached() {
           if (!res.ok) return;
           const json = await res.json();
           const parsed = THREE.AnimationClip.parse(json);
-          const clip = makeClipInPlace(patchAgeUkeClip(parsed, key));
-          if (!globalClipCache.has(key) || key === 'heian_shodan') {
+          const clip = retargetClipToMannequin(makeClipInPlace(patchAgeUkeClip(parsed, key)));
+          if (clip && (!globalClipCache.has(key) || key === 'heian_shodan')) {
             globalClipCache.set(key, clip);
           }
-          if (ACTION_ALIASES[key] && !globalClipCache.has(ACTION_ALIASES[key])) {
+          if (clip && ACTION_ALIASES[key] && !globalClipCache.has(ACTION_ALIASES[key])) {
             globalClipCache.set(ACTION_ALIASES[key], clip);
           }
         } catch {
@@ -320,7 +322,8 @@ export default function MultiAvatarModel({
   const bonesRef = useRef({});
 
   // Загружаем единую библиотеку техник каратэ Шотокан v4 (213 клипов)
-  const { scene, animations } = useGLTF('/models/karateka_techniques_v4.glb');
+  const { scene } = useGLTF('/models/karateka_fighter_sculpted.glb');
+  const { animations } = useGLTF('/models/karateka_anims_v4.glb');
 
   // Клонируем SkinnedMesh через SkeletonUtils
   const { clonedModel, modelScale, modelYOffset, sceneNames } = useMemo(() => {
@@ -332,53 +335,11 @@ export default function MultiAvatarModel({
     const s = size.y > 0 ? 1.78 / size.y : 1.0;
     const yOffset = -bbox.min.y * s;
 
-    // Назначение цветов согласно канонической спецификации:
-    // СИНИЙ персонаж — атакующий (ТОРИ)
-    // БЕЛЫЙ персонаж — защищающийся (УКЭ)
-    let giColor = '#1e40af'; // Насыщенное синее доги Тори (атакующий)
-    let beltColor = '#111827'; // Черный пояс мастера
-
-    if (role === 'uke' || role === 'uke1') {
-      giColor = '#faf9f6'; // Белоснежное традиционное доги Укэ (защищающийся)
-      beltColor = '#181818';
-    } else if (role === 'uke2') {
-      giColor = '#475569'; // Графитовое доги дополнительного участника
-      beltColor = '#2a1212';
-    }
-
-    clone.traverse((child) => {
-      if (child.isMesh && child.material) {
-        child.frustumCulled = false;
-        child.castShadow = true;
-        child.receiveShadow = true;
-        const matName = child.material.name || '';
-        const meshName = child.name || '';
-        // Полное независимое клонирование материалов для каждого экземпляра модели
-        const newMat = child.material.clone();
-        newMat.side = THREE.DoubleSide;
-        newMat.shadowSide = THREE.DoubleSide;
-
-        if (matName.includes('Skin') || meshName.includes('Body') || meshName.includes('Head') || meshName.includes('Face')) {
-          newMat.color = new THREE.Color(0xfff1e6);
-          newMat.roughness = 0.65;
-          newMat.metalness = 0.02;
-        } else if (matName.includes('Belt') || meshName.includes('Belt') || meshName.includes('Obi')) {
-          newMat.color = new THREE.Color(beltColor);
-          newMat.roughness = 0.75;
-          newMat.metalness = 0.05;
-        } else if (matName.includes('Gi') || meshName.includes('Jacket') || meshName.includes('Pants') || meshName.includes('Sleeve') || meshName.includes('Cloth') || meshName.includes('Suit')) {
-          newMat.color = new THREE.Color(giColor);
-          newMat.roughness = 0.85;
-          newMat.metalness = 0.02;
-        } else {
-          // Гарантированное независимое назначение цвета кимоно для любых элементов формы
-          newMat.color = new THREE.Color(giColor);
-          newMat.roughness = 0.85;
-          newMat.metalness = 0.02;
-        }
-        child.material = newMat;
-      }
-    });
+    // Назначение материалов в стиле Modern Dark Budo Minimalism (дизайн Figma):
+    // ТОРИ (Атакующий): глубокое угольное доги Суми (#252321) + обсидиановая скульптурная кожа
+    // УКЭ 1 (Защищающийся): тёплое слоновое доги (#EDE6D8) + обсидиановая скульптурная кожа
+    // УКЭ 2 (Фланговый): глубокое бордово-умбровое доги Ханко (#53221F)
+    applyBudoMaterialsToAvatar(clone, { styleKey: role });
 
     const sceneNamesSet = new Set();
     clone.traverse((o) => {
@@ -412,32 +373,34 @@ export default function MultiAvatarModel({
   const [clipCacheVersion, setClipCacheVersion] = useState(0);
 
   // Синхронно регистрируем 213 клипов из GLB до запуска первого эффекта воспроизведения
+  // Сначала синтезируем производные клипы в исходной системе костей V4, затем ретаргетим под Mannequin
   useMemo(() => {
     if (animations && animations.length > 0) {
+      const rawV4 = new Map();
       animations.forEach((c) => {
-        if (!globalClipCache.has(c.name)) {
-          const patched = makeClipInPlace(patchAgeUkeClip(c, c.name));
-          globalClipCache.set(c.name, patched);
+        if (!rawV4.has(c.name)) {
+          rawV4.set(c.name, makeClipInPlace(patchAgeUkeClip(c, c.name)));
         }
       });
+
       // Виртуальные зеркальные стойки и шаги (Миги Фудо-дати, челночные отходы вправо)
-      if (globalClipCache.has('fudo_dachi') && !globalClipCache.has('fudo_dachi_right')) {
-        globalClipCache.set('fudo_dachi_right', mirrorClipLeftRight(globalClipCache.get('fudo_dachi'), 'fudo_dachi_right'));
+      if (rawV4.has('fudo_dachi') && !rawV4.has('fudo_dachi_right')) {
+        rawV4.set('fudo_dachi_right', mirrorClipLeftRight(rawV4.get('fudo_dachi'), 'fudo_dachi_right'));
       }
-      if (globalClipCache.has('slide_backward') && !globalClipCache.has('slide_backward_right')) {
-        const sbMirrored = mirrorClipLeftRight(globalClipCache.get('slide_backward'), 'slide_backward_right_raw');
-        const heikoUpper = globalClipCache.get('heiko_dachi');
-        globalClipCache.set(
+      if (rawV4.has('slide_backward') && !rawV4.has('slide_backward_right')) {
+        const sbMirrored = mirrorClipLeftRight(rawV4.get('slide_backward'), 'slide_backward_right_raw');
+        const heikoUpper = rawV4.get('heiko_dachi');
+        rawV4.set(
           'slide_backward_right',
           heikoUpper
             ? synthesizeModularClip({ lowerClip: sbMirrored, upperClip: heikoUpper, name: 'slide_backward_right', bypassCache: true })
             : sbMirrored
         );
       }
-      if (globalClipCache.has('slide_forward') && !globalClipCache.has('slide_forward_right')) {
-        const sfMirrored = mirrorClipLeftRight(globalClipCache.get('slide_forward'), 'slide_forward_right_raw');
-        const heikoUpper = globalClipCache.get('heiko_dachi');
-        globalClipCache.set(
+      if (rawV4.has('slide_forward') && !rawV4.has('slide_forward_right')) {
+        const sfMirrored = mirrorClipLeftRight(rawV4.get('slide_forward'), 'slide_forward_right_raw');
+        const heikoUpper = rawV4.get('heiko_dachi');
+        rawV4.set(
           'slide_forward_right',
           heikoUpper
             ? synthesizeModularClip({ lowerClip: sfMirrored, upperClip: heikoUpper, name: 'slide_forward_right', bypassCache: true })
@@ -445,46 +408,54 @@ export default function MultiAvatarModel({
         );
       }
       // Синтезируем удары в голову (Дзёдан) на основе готовых клипов Ой-дзуки
-      if (globalClipCache.has('oi_zuki_right') && !globalClipCache.has('oi_zuki_jodan_right')) {
-        const jodanR = synthesizeJodanOiZukiClip(globalClipCache.get('oi_zuki_right'), 'right', 'oi_zuki_jodan_right');
-        if (jodanR) globalClipCache.set('oi_zuki_jodan_right', jodanR);
+      if (rawV4.has('oi_zuki_right') && !rawV4.has('oi_zuki_jodan_right')) {
+        const jodanR = synthesizeJodanOiZukiClip(rawV4.get('oi_zuki_right'), 'right', 'oi_zuki_jodan_right');
+        if (jodanR) rawV4.set('oi_zuki_jodan_right', jodanR);
       }
-      if (globalClipCache.has('oi_zuki_left') && !globalClipCache.has('oi_zuki_jodan_left')) {
-        const jodanL = synthesizeJodanOiZukiClip(globalClipCache.get('oi_zuki_left'), 'left', 'oi_zuki_jodan_left');
-        if (jodanL) globalClipCache.set('oi_zuki_jodan_left', jodanL);
+      if (rawV4.has('oi_zuki_left') && !rawV4.has('oi_zuki_jodan_left')) {
+        const jodanL = synthesizeJodanOiZukiClip(rawV4.get('oi_zuki_left'), 'left', 'oi_zuki_jodan_left');
+        if (jodanL) rawV4.set('oi_zuki_jodan_left', jodanL);
       }
       // В Мусуби-дати и Хэйсоку-дати руки опущены вдоль тела, а не подняты перед грудью
-      if (globalClipCache.has('stance_musubi') && globalClipCache.has('heiko_dachi')) {
-        globalClipCache.set(
+      if (rawV4.has('stance_musubi') && rawV4.has('heiko_dachi')) {
+        rawV4.set(
           'stance_musubi',
           synthesizeModularClip({
-            lowerClip: globalClipCache.get('stance_musubi'),
-            upperClip: globalClipCache.get('heiko_dachi'),
+            lowerClip: rawV4.get('stance_musubi'),
+            upperClip: rawV4.get('heiko_dachi'),
             name: 'stance_musubi',
             bypassCache: true,
           })
         );
       }
-      if (globalClipCache.has('stance_heisoku') && globalClipCache.has('heiko_dachi')) {
-        globalClipCache.set(
+      if (rawV4.has('stance_heisoku') && rawV4.has('heiko_dachi')) {
+        rawV4.set(
           'stance_heisoku',
           synthesizeModularClip({
-            lowerClip: globalClipCache.get('stance_heisoku'),
-            upperClip: globalClipCache.get('heiko_dachi'),
+            lowerClip: rawV4.get('stance_heisoku'),
+            upperClip: rawV4.get('heiko_dachi'),
             name: 'stance_heisoku',
             bypassCache: true,
           })
         );
       }
-      if (globalClipCache.has('heiko_dachi') && globalClipCache.has('stance_musubi')) {
+      if (rawV4.has('heiko_dachi') && rawV4.has('stance_musubi')) {
         const reiBowClip = synthesizeReiBowClip({
-          heikoClip: globalClipCache.get('heiko_dachi'),
-          musubiClip: globalClipCache.get('stance_musubi'),
+          heikoClip: rawV4.get('heiko_dachi'),
+          musubiClip: rawV4.get('stance_musubi'),
           duration: 3.8,
           name: 'rei_bow',
         });
-        if (reiBowClip) globalClipCache.set('rei_bow', reiBowClip);
+        if (reiBowClip) rawV4.set('rei_bow', reiBowClip);
       }
+
+      rawV4.forEach((rawClip, clipKey) => {
+        if (!globalClipCache.has(clipKey)) {
+          const retargeted = retargetClipToMannequin(rawClip);
+          if (retargeted) globalClipCache.set(clipKey, retargeted);
+        }
+      });
+
       Object.entries(ACTION_ALIASES).forEach(([k, v]) => {
         if (!globalClipCache.has(k) && globalClipCache.has(v)) {
           globalClipCache.set(k, globalClipCache.get(v));
@@ -598,7 +569,8 @@ export default function MultiAvatarModel({
         const p = fetchAndConvertMocapClip(name, name)
           .then(({ clip }) => {
             if (clip) {
-              globalClipCache.set(name, makeClipInPlace(clip));
+              const readyClip = retargetClipToMannequin(makeClipInPlace(clip));
+              globalClipCache.set(name, readyClip);
               setClipCacheVersion((v) => v + 1);
             }
           })
@@ -1437,8 +1409,9 @@ export default function MultiAvatarModel({
     }
 
     // Обновление миксера анимации: плавный непрерывный поток между техниками и стойками
+    const dt = Math.min(Math.max(delta, 0), 0.05);
     if (mixer && activeActionRef.current && prevStepKeyRef.current === stepKey) {
-      fadeRemainingRef.current = Math.max(0, fadeRemainingRef.current - delta);
+      fadeRemainingRef.current = Math.max(0, fadeRemainingRef.current - dt);
       const isCrossFading = fadeRemainingRef.current > 0;
       const curClip = activeActionRef.current.getClip();
       const curClipDuration = curClip?.duration || 1.0;
@@ -1457,7 +1430,7 @@ export default function MultiAvatarModel({
       } else if (phrase >= 1.0) {
         activeActionRef.current.clampWhenFinished = true;
         activeActionRef.current.paused = true;
-        mixer.update(isCrossFading ? delta : 0);
+        mixer.update(isCrossFading ? dt : 0);
       } else if (isPlaying) {
         const lastClipInSeq = String(clipSequence[clipSequence.length - 1] || '').toLowerCase();
         const isLastTechnique = seqIndexRef.current >= clipSequence.length - 1;
@@ -1496,15 +1469,15 @@ export default function MultiAvatarModel({
           activeActionRef.current.time = holdEndTime;
           activeActionRef.current.clampWhenFinished = true;
           activeActionRef.current.paused = true;
-          mixer.update(isCrossFading ? delta : 0);
+          mixer.update(isCrossFading ? dt : 0);
         } else if (waitingStanceActiveRef.current && phrase < reactionDelay) {
           // Пока действует reactionDelay, Укэ плавно удерживает исходную стойку (включая завершение кроссфейда)
           activeActionRef.current.paused = false;
-          mixer.update(delta);
+          mixer.update(dt);
         } else {
           activeActionRef.current.paused = false;
           const speedMultiplier = (isDefender && seqIndexRef.current === 0 && curClipName !== 'rei_bow') ? 1.15 : 1.0;
-          mixer.update(delta * speed * speedMultiplier);
+          mixer.update(dt * speedMultiplier);
           if (activeActionRef.current.time > holdEndTime && isLastTechnique && !needsStanceOverride) {
             activeActionRef.current.time = holdEndTime;
             activeActionRef.current.paused = true;
@@ -1668,4 +1641,4 @@ export default function MultiAvatarModel({
   );
 }
 
-useGLTF.preload('/models/karateka_techniques_v4.glb');
+useGLTF.preload('/models/karateka_fighter_sculpted.glb');

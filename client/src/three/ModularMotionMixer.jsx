@@ -867,14 +867,16 @@ export default function ModularMotionMixer({
           camera={{ position: [0, 1.4, 3.4], fov: 42 }}
           style={{ width: '100%', height: '100%' }}
         >
-          <ambientLight intensity={0.8} />
+          <color attach="background" args={['#1c1610']} />
+          <ambientLight intensity={0.95} color="#fff5e6" />
           <directionalLight
             position={[4, 6, 4]}
-            intensity={1.2}
+            intensity={1.8}
+            color="#fff6e5"
             castShadow
             shadow-mapSize={[1024, 1024]}
           />
-          <directionalLight position={[-3, 4, -3]} intensity={0.5} color="#bfa15f" />
+          <directionalLight position={[-3, 4, -3]} intensity={0.9} color="#f0d594" />
 
           <TraditionalDojo />
 

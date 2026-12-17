@@ -3,19 +3,19 @@ import KaratekaLowpolyModel from './KaratekaLowpolyModel';
 
 export const STYLES = {
   tori: {
-    giColor: '#faf9f6',
-    beltColor: '#141414',
-    skinColor: '#ffffff',
+    giColor: '#ede6d8',
+    beltColor: '#141210',
+    skinColor: '#dfb192',
   },
   uke: {
-    giColor: '#243346',
-    beltColor: '#181818',
-    skinColor: '#ffffff',
+    giColor: '#252321',
+    beltColor: '#12100e',
+    skinColor: '#363331',
   },
   uke2: {
-    giColor: '#342b2b',
-    beltColor: '#3a1212',
-    skinColor: '#ffffff',
+    giColor: '#53221f',
+    beltColor: '#171411',
+    skinColor: '#363331',
   },
 };
 

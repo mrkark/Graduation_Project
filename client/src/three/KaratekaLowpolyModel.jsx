@@ -12,10 +12,13 @@ import {
   patchAgeUkeClip,
   hasRootDisplacement,
   synthesizeReiBowClip,
+  synthesizeKumiteKamaeClips,
 } from './modularAnimationEngine.js';
 import { generateUnsuJump360Clip, fetchAndConvertMocapClip } from './customMotionManager.js';
 import { resolveComposedClip } from './kataCompositionEngine.js';
 import { HEIAN_SHODAN_CANONICAL_EVENTS } from './kataMotionUtils.js';
+import { retargetClipToMannequin } from './mannequinRetargeter.js';
+import { applyBudoMaterialsToAvatar } from './budoModelMaterials.js';
 
 export {
   synthesizeModularClip,
@@ -157,8 +160,8 @@ export function resolveClip(name) {
   if (!name) return null;
   if (globalClipCache.has(name)) return globalClipCache.get(name);
   if (name === 'jump_turn_360') {
-    const unsuClip = generateUnsuJump360Clip('jump_turn_360');
-    globalClipCache.set('jump_turn_360', unsuClip);
+    const unsuClip = retargetClipToMannequin(generateUnsuJump360Clip('jump_turn_360'));
+    if (unsuClip) globalClipCache.set('jump_turn_360', unsuClip);
     return unsuClip;
   }
   if (name === 'shuto_uke') {
@@ -185,6 +188,8 @@ function getStanceClipName(stanceName) {
       return globalClipCache.has('kokutsu_dachi_left') ? 'kokutsu_dachi_left' : 'stance_kokutsu';
     case 'moto':
       return globalClipCache.has('stance_moto_right') ? 'stance_moto_right' : (globalClipCache.has('stance_moto_left') ? 'stance_moto_left' : 'stance_ready');
+    case 'kumite_kamae':
+      return globalClipCache.has('kumite_kamae') ? 'kumite_kamae' : (globalClipCache.has('stance_moto_left') ? 'stance_moto_left' : 'stance_ready');
     case 'heiko':
       return globalClipCache.has('heiko_dachi') ? 'heiko_dachi' : 'stance_ready';
     case 'fudo':
@@ -264,7 +269,7 @@ export async function ensureKataClipLoaded(kataSlug) {
       url,
       (gltf) => {
         if (gltf.animations && gltf.animations.length > 0) {
-          const clip = gltf.animations[0];
+          const clip = retargetClipToMannequin(gltf.animations[0]);
           globalClipCache.set(kataSlug, clip);
           globalClipCache.set(clip.name, clip);
           populateKataSubclips(kataSlug, clip);
@@ -280,7 +285,7 @@ export async function ensureKataClipLoaded(kataSlug) {
           animOnlyUrl,
           (gltf2) => {
             if (gltf2.animations && gltf2.animations.length > 0) {
-              const clip = gltf2.animations[0];
+              const clip = retargetClipToMannequin(gltf2.animations[0]);
               globalClipCache.set(kataSlug, clip);
               globalClipCache.set(clip.name, clip);
               populateKataSubclips(kataSlug, clip);
@@ -400,6 +405,118 @@ function filterClipToScene(clip, sceneNames) {
   return new THREE.AnimationClip(clip.name, clip.duration, validTracks);
 }
 
+const rawV4Cache = new Map();
+let heroBasePromise = null;
+let fullAnimsPromise = null;
+
+function registerRawV4Clips(rawAnimations) {
+  if (!rawAnimations || rawAnimations.length === 0) return;
+  rawAnimations.forEach((clip) => {
+    if (clip.name !== 'tech_shuto_uke_left' && clip.name !== 'tech_shuto_uke_right' && clip.name !== 'shuto_uke') {
+      if (!rawV4Cache.has(clip.name)) {
+        rawV4Cache.set(clip.name, patchAgeUkeClip(clip));
+      }
+    }
+  });
+  // В Мусуби-дати руки опущены вдоль корпуса (как в Хэйко-дати)
+  if (rawV4Cache.has('stance_musubi') && rawV4Cache.has('heiko_dachi') && !rawV4Cache.has('stance_musubi__modular')) {
+    rawV4Cache.set(
+      'stance_musubi',
+      synthesizeModularClip({
+        lowerClip: rawV4Cache.get('stance_musubi'),
+        upperClip: rawV4Cache.get('heiko_dachi'),
+        name: 'stance_musubi',
+        bypassCache: true,
+      })
+    );
+    rawV4Cache.set('stance_musubi__modular', true);
+  }
+  // Единый клип поклона Рэй (Хэйко -> Мусуби -> Поклон -> Хэйко)
+  if (rawV4Cache.has('heiko_dachi') && rawV4Cache.has('stance_musubi')) {
+    const reiBowClip = synthesizeReiBowClip({
+      heikoClip: rawV4Cache.get('heiko_dachi'),
+      musubiClip: rawV4Cache.get('stance_musubi'),
+      duration: 3.8,
+      name: 'rei_bow',
+    });
+    if (reiBowClip) rawV4Cache.set('rei_bow', reiBowClip);
+  }
+  // Однократный медленный выход в боевую стойку кумитэ (Камаэ) и её удержание
+  if (rawV4Cache.has('idle_shizentai') && rawV4Cache.has('stance_moto_left')) {
+    const { enterClip, holdClip } = synthesizeKumiteKamaeClips({
+      idleClip: rawV4Cache.get('idle_shizentai'),
+      motoClip: rawV4Cache.get('stance_moto_left'),
+      enterDuration: 3.8,
+      holdDuration: 3.4,
+    });
+    if (enterClip) rawV4Cache.set('kumite_kamae_enter', enterClip);
+    if (holdClip) rawV4Cache.set('kumite_kamae', holdClip);
+  }
+
+  rawV4Cache.forEach((rawClip, key) => {
+    if (key.endsWith('__modular') || !(rawClip instanceof THREE.AnimationClip)) return;
+    if (!globalClipCache.has(key) || key === 'stance_musubi') {
+      const retargeted = retargetClipToMannequin(rawClip);
+      if (retargeted) globalClipCache.set(key, retargeted);
+    }
+  });
+
+  // Привязываем канонические алиасы (например heian_shodan -> heian_shodan_preview)
+  Object.entries(ACTION_ALIASES).forEach(([aliasKey, targetName]) => {
+    if (aliasKey !== 'shuto_uke' && globalClipCache.has(targetName)) {
+      globalClipCache.set(aliasKey, globalClipCache.get(targetName));
+    }
+  });
+}
+
+async function loadHeroKamaeBaseClips() {
+  if (globalClipCache.has('kumite_kamae_enter') && globalClipCache.has('kumite_kamae')) {
+    return globalClipCache;
+  }
+  if (heroBasePromise) return heroBasePromise;
+
+  heroBasePromise = (async () => {
+    try {
+      const res = await fetch('/anims/hero_kamae_base.json');
+      if (res.ok) {
+        const jsonMap = await res.json();
+        const clips = Object.entries(jsonMap).map(([name, clipJson]) => {
+          const parsed = THREE.AnimationClip.parse(clipJson);
+          if (!parsed.name) parsed.name = name;
+          return parsed;
+        });
+        registerRawV4Clips(clips);
+      }
+    } catch (err) {
+      console.warn('[KaratekaLowpolyModel] Не удалось загрузить /anims/hero_kamae_base.json:', err);
+    }
+    return globalClipCache;
+  })();
+
+  return heroBasePromise;
+}
+
+async function loadFullAnimsLibrary() {
+  if (fullAnimsPromise) return fullAnimsPromise;
+  fullAnimsPromise = new Promise((resolve) => {
+    gltfLoader.load(
+      '/models/karateka_anims_v4.glb',
+      (gltf) => {
+        if (gltf.animations && gltf.animations.length > 0) {
+          registerRawV4Clips(gltf.animations);
+        }
+        resolve(globalClipCache);
+      },
+      undefined,
+      (err) => {
+        console.warn('[KaratekaLowpolyModel] Не удалось загрузить /models/karateka_anims_v4.glb:', err);
+        resolve(globalClipCache);
+      }
+    );
+  });
+  return fullAnimsPromise;
+}
+
 async function getCachedClips() {
   if (globalClipPromise) return globalClipPromise;
 
@@ -411,7 +528,8 @@ async function getCachedClips() {
           const res = await fetch(url);
           if (!res.ok) return;
           const json = await res.json();
-          const clip = THREE.AnimationClip.parse(json);
+          const clip = retargetClipToMannequin(THREE.AnimationClip.parse(json));
+          if (!clip) return;
           globalClipCache.set(name, clip);
           if (name === 'shuto_uke') {
             globalClipCache.set('tech_shuto_uke_left', clip);
@@ -426,6 +544,122 @@ async function getCachedClips() {
   })();
 
   return globalClipPromise;
+}
+
+function resolveKataStepClip({
+  currentStep,
+  sourceName,
+  kataLoadedClip,
+  kataExecutionMode,
+  kataTimeRange,
+  stepClip,
+  activeClip,
+  stance,
+}) {
+  let targetClip = null;
+  const rawMaster =
+    globalClipCache.get(sourceName) ||
+    kataLoadedClip ||
+    resolveClip(sourceName) ||
+    globalClipCache.get(`${sourceName}_preview`) ||
+    globalClipCache.get('heian_shodan_preview') ||
+    globalClipCache.get('heian_shodan');
+
+  const isBowStep = Boolean(
+    currentStep?.isYoi ||
+    currentStep?.isYoiStart ||
+    currentStep?.isYoiEnd ||
+    currentStep?.clipName === 'rei_bow' ||
+    stepClip === 'rei_bow' ||
+    activeClip === 'rei_bow'
+  );
+
+  if (kataExecutionMode === 'composed') {
+    const stepIdx = currentStep?.stepIndex !== undefined
+      ? currentStep.stepIndex
+      : (currentStep?.index !== undefined
+        ? currentStep.index
+        : (currentStep?.moveNumber !== undefined ? currentStep.moveNumber : null));
+
+    const candidateNames = [
+      isBowStep ? 'rei_bow' : null,
+      currentStep?.stepClipName,
+      currentStep?.kataStepClip,
+      stepClip,
+      activeClip,
+      stepIdx !== null ? `${sourceName}_step_${stepIdx}` : null,
+      stepIdx !== null ? `heian_shodan_step_${stepIdx}` : null,
+      currentStep?.clipName,
+    ].filter(Boolean);
+
+    let rawClip = null;
+    for (const name of candidateNames) {
+      rawClip = resolveClip(name) || globalClipCache.get(name);
+      if (rawClip) break;
+    }
+
+    if (!rawClip && rawMaster && currentStep && (currentStep.mocapStartTime !== undefined || currentStep.startTime !== undefined)) {
+      const sTime = currentStep.mocapStartTime !== undefined ? currentStep.mocapStartTime : currentStep.startTime;
+      const eTime = currentStep.mocapEndTime !== undefined ? currentStep.mocapEndTime : currentStep.endTime;
+      if (sTime !== undefined && eTime !== undefined && eTime > sTime) {
+        const num = stepIdx ?? 0;
+        rawClip = getSubclipForRange(
+          rawMaster,
+          `${sourceName}_step_${num}`,
+          sTime,
+          eTime,
+          60
+        );
+      }
+    }
+
+    if (!rawClip && currentStep) {
+      const resolved = resolveComposedClip(currentStep);
+      if (resolved?.clipName) {
+        rawClip = resolveClip(resolved.clipName) || globalClipCache.get(resolved.clipName);
+      }
+    }
+    if (!rawClip) {
+      const stanceClipName = getStanceClipName(currentStep?.stance || stance || 'ready');
+      rawClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
+    }
+    if (rawClip) {
+      const isStepMovement = !isBowStep && (hasRootDisplacement(rawClip) || (rawClip.name && rawClip.name.includes('_step_')));
+      targetClip = isStepMovement ? patchAgeUkeClip(rawClip) : makeClipInPlace(rawClip);
+    }
+  } else if (kataExecutionMode === 'full' && rawMaster && !kataTimeRange) {
+    targetClip = rawMaster;
+  } else if (isBowStep && (resolveClip('rei_bow') || globalClipCache.get('rei_bow'))) {
+    targetClip = makeClipInPlace(resolveClip('rei_bow') || globalClipCache.get('rei_bow'));
+  } else if (rawMaster && currentStep && (currentStep.mocapStartTime !== undefined || currentStep.startTime !== undefined)) {
+    const sTime = currentStep.mocapStartTime !== undefined ? currentStep.mocapStartTime : currentStep.startTime;
+    const eTime = currentStep.mocapEndTime !== undefined ? currentStep.mocapEndTime : currentStep.endTime;
+    if (sTime !== undefined && eTime !== undefined && eTime > sTime) {
+      const stepNum = currentStep.moveNumber !== undefined ? currentStep.moveNumber : (currentStep.n !== undefined ? currentStep.n : 0);
+      targetClip = getSubclipForRange(
+        rawMaster,
+        `${sourceName}_step_${stepNum}`,
+        sTime,
+        eTime,
+        60
+      );
+    } else {
+      targetClip = rawMaster;
+    }
+  } else if (rawMaster && kataTimeRange && Array.isArray(kataTimeRange) && kataTimeRange.length === 2) {
+    const [startTime, endTime] = kataTimeRange;
+    targetClip = getSubclipForRange(rawMaster, sourceName, startTime, endTime, 60);
+  } else {
+    const clipName = stepClip || activeClip;
+    const rawClip = resolveClip(clipName) || globalClipCache.get(clipName);
+    if (rawClip) {
+      targetClip = makeClipInPlace(rawClip);
+    } else {
+      const stanceClipName = getStanceClipName(stance);
+      targetClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
+    }
+  }
+  return targetClip;
 }
 
 export default function KaratekaLowpolyModel({
@@ -443,6 +677,9 @@ export default function KaratekaLowpolyModel({
   speed = 1.0,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
+  heroFastLoad = false,
+  onReady = null,
+  giStyle = null,
   kataMode = false,
   kataExecutionMode = 'composed',
   kataClipName = 'heian_shodan',
@@ -454,14 +691,16 @@ export default function KaratekaLowpolyModel({
   lockInPlace = false,
   currentStep = null,
   prevStep = null,
+  steps = null,
+  onStepDurationsResolved = null,
   onStepEnd = null,
+  onClipEnd = null,
   onTimeUpdate = null,
   onRootMove = null,
 }) {
   const groupRef = useRef();
 
-  // Загружаем полную библиотеку техник каратэ Шотокан v4 (213 клипов) вместе с мешем мастера
-  const { scene, animations } = useGLTF('/models/karateka_techniques_v4.glb');
+  const { scene } = useGLTF('/models/karateka_fighter_sculpted.glb');
 
   // Клонируем персонажа со скелетом через SkeletonUtils для независимой анимации Tori и Uke
   // ВАЖНО: нельзя трогать clone.position или clone.scale после клонирования SkinnedMesh —
@@ -482,65 +721,16 @@ export default function KaratekaLowpolyModel({
     // Применяется к родительскому group, а НЕ к clone.position
     const yOffset = -bbox.min.y * s;
 
-    // Аутентичные цвета каратэги и пояса в зависимости от роли
-    let giColor = '#faf9f6'; // Белоснежный плотный канвас Arawaza для Тори
-    let beltColor = '#141414'; // Kuro-Obi (Черный пояс 5-й Дан)
-
-    if (role === 'uke') {
-      giColor = '#243346'; // Традиционное темно-синее доги индиго для Укэ
-      beltColor = '#181818';
-    } else if (role === 'uke2') {
-      giColor = '#342b2b'; // Графитовое соревновательное доги
-      beltColor = '#3a1212';
-    }
-
-    clone.traverse((child) => {
-      if (child.isMesh) {
-        // Отключаем frustum culling для анимированных SkinnedMesh, чтобы одежда и части тела
-        // никогда не исчезали при приближении, наклоне или повороте камеры
-        child.frustumCulled = false;
-        child.castShadow = true;
-        child.receiveShadow = true;
-
-        const matName = child.material?.name || '';
-        const meshName = child.name || '';
-
-        if (child.material) {
-          // Клонируем исходный PBR-материал из Blender, СОХРАНЯЯ ВСЕ ТЕКСТУРЫ (диффузная, нормали, шероховатость)
-          const newMat = child.material.clone();
-          // ВАЖНО: DoubleSide для одежды (Gi, Pants, Belt), чтобы куртка и брюки отображались под любыми углами камеры
-          newMat.side = THREE.DoubleSide;
-          newMat.shadowSide = THREE.DoubleSide;
-
-          if (matName.includes('Skin') || meshName.includes('Mesh')) {
-            // Голова, лицо, глаза, шея, кисти рук, стопы — сохраняем естественную текстуру кожи
-            // Умножение на 0xffffff оставляет текстуру sensei_skin_diffuse максимально естественной
-            newMat.color = new THREE.Color(0xffffff);
-            newMat.roughness = 0.65;
-            newMat.metalness = 0.02;
-          } else if (matName.includes('Belt') || meshName.includes('Belt')) {
-            // Пояс Оби
-            newMat.color = new THREE.Color(beltColor);
-            newMat.roughness = 0.75;
-            newMat.metalness = 0.05;
-          } else if (matName.includes('Gi') || meshName.includes('Jacket') || meshName.includes('Pants')) {
-            // Хлопковое доги: белое для Тори, индиго для Укэ
-            newMat.color = new THREE.Color(giColor);
-            newMat.roughness = 0.85;
-            newMat.metalness = 0.02;
-          }
-
-          child.material = newMat;
-        }
-      }
-    });
+    // Применяем материалы стиля Modern Dark Budo Minimalism (Solo: слоновое ги + манекен / скульптурная кожа)
+    const styleKey = giStyle || (role === 'uke' || role === 'uke1' || role === 'uke2' ? role : 'solo');
+    applyBudoMaterialsToAvatar(clone, { styleKey });
 
     // Собираем имена всех объектов клона для фильтрации треков анимации
     // (см. filterClipToScene — защита от взрыва мешей при мёртвых трек-бондах)
     const sceneNames = collectSceneBoneNames(clone);
 
     return { clonedModel: clone, modelScale: s, modelYOffset: yOffset, sceneNames };
-  }, [scene, role]);
+  }, [scene, role, giStyle]);
 
   // AnimationMixer для воспроизведения клипов
   const mixer = useMemo(() => {
@@ -560,7 +750,10 @@ export default function KaratekaLowpolyModel({
   }, [sceneNames]);
 
   const [clipsLoaded, setClipsLoaded] = useState(false);
+  const [clipCacheVersion, setClipCacheVersion] = useState(0);
   const [kataLoadedClip, setKataLoadedClip] = useState(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const currentActionRef = useRef(null);
   const activeClipRef = useRef(null);
   const prevReplayTriggerRef = useRef(replayTrigger);
@@ -593,49 +786,44 @@ export default function KaratekaLowpolyModel({
     };
   }, [kataMode, kataClipName]);
 
-  // Предзагрузка клипов анимаций: сначала встроенные из GLB, затем внешние JSON
+  // Предзагрузка клипов анимаций: для Hero только лёгкий hero_kamae_base.json, для ката/студии полная библиотека
   useEffect(() => {
-    if (animations && animations.length > 0) {
-      animations.forEach((clip) => {
-        if (clip.name !== 'tech_shuto_uke_left' && clip.name !== 'tech_shuto_uke_right' && clip.name !== 'shuto_uke') {
-          const patched = patchAgeUkeClip(clip);
-          globalClipCache.set(clip.name, patched);
-        }
+    let cancelled = false;
+    if (heroFastLoad) {
+      loadHeroKamaeBaseClips().then(() => {
+        if (cancelled) return;
+        setClipsLoaded(true);
+        setClipCacheVersion((v) => v + 1);
+        onReadyRef.current?.();
       });
-      // В Мусуби-дати руки опущены вдоль корпуса (как в Хэйко-дати)
-      if (globalClipCache.has('stance_musubi') && globalClipCache.has('heiko_dachi')) {
-        globalClipCache.set(
-          'stance_musubi',
-          synthesizeModularClip({
-            lowerClip: globalClipCache.get('stance_musubi'),
-            upperClip: globalClipCache.get('heiko_dachi'),
-            name: 'stance_musubi',
-            bypassCache: true,
-          })
-        );
-      }
-      // Единый клип поклона Рэй (Хэйко -> Мусуби -> Поклон -> Хэйко)
-      if (globalClipCache.has('heiko_dachi') && globalClipCache.has('stance_musubi')) {
-        const reiBowClip = synthesizeReiBowClip({
-          heikoClip: globalClipCache.get('heiko_dachi'),
-          musubiClip: globalClipCache.get('stance_musubi'),
-          duration: 3.8,
-          name: 'rei_bow',
-        });
-        if (reiBowClip) globalClipCache.set('rei_bow', reiBowClip);
-      }
-      // Привязываем канонические алиасы (например heian_shodan -> heian_shodan_preview)
-      Object.entries(ACTION_ALIASES).forEach(([aliasKey, targetName]) => {
-        if (aliasKey !== 'shuto_uke' && globalClipCache.has(targetName)) {
-          globalClipCache.set(aliasKey, globalClipCache.get(targetName));
-        }
-      });
+      return () => { cancelled = true; };
     }
 
-    getCachedClips().then(() => {
-      setClipsLoaded(true);
+    loadHeroKamaeBaseClips().then(() => {
+      if (cancelled) return;
+      if (kataMode) {
+        setClipsLoaded(true);
+        setClipCacheVersion((v) => v + 1);
+      }
     });
-  }, [animations]);
+
+    loadFullAnimsLibrary().then(() => {
+      if (cancelled) return;
+      setClipsLoaded(true);
+      setClipCacheVersion((v) => v + 1);
+      onReadyRef.current?.();
+    });
+
+    getCachedClips().then(() => {
+      if (cancelled) return;
+      setClipsLoaded(true);
+      setClipCacheVersion((v) => v + 1);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [heroFastLoad, kataMode]);
 
   // Переключение стойки (stance) — только если НЕ активен kataMode, модульный режим и activeClip
   useEffect(() => {
@@ -661,10 +849,10 @@ export default function KaratekaLowpolyModel({
     currentActionRef.current = newAction;
 
     if (groupRef.current) {
-      groupRef.current.position.set(0, 0, 0);
-      groupRef.current.rotation.set(0, 0, 0);
+      groupRef.current.position.set(position[0], position[1] + modelYOffset, position[2]);
+      groupRef.current.rotation.set(rotation[0], rotation[1], rotation[2]);
     }
-  }, [kataMode, stance, clipsLoaded, mixer, speed, getFilteredClip, modularLowerClip, modularUpperClip, activeClip]);
+  }, [kataMode, stance, clipsLoaded, clipCacheVersion, mixer, speed, getFilteredClip, modularLowerClip, modularUpperClip, activeClip]);
 
   // Модульный режим (Modular Layered Motion):
   // Синтез независимого нижнего слоя стойки/шага и верхнего слоя техники
@@ -761,7 +949,7 @@ export default function KaratekaLowpolyModel({
         action.crossFadeFrom(currentActionRef.current, 0.15, true);
       }
       action.play();
-      action.paused = !isPlaying;
+      action.paused = !isPlayingRef.current;
       currentActionRef.current = action;
       activeClipRef.current = action;
 
@@ -783,10 +971,14 @@ export default function KaratekaLowpolyModel({
               const stanceAction = mixer.clipAction(stanceClip);
               stanceAction.reset();
               stanceAction.setLoop(THREE.LoopRepeat);
-              stanceAction.timeScale = speed;
+              stanceAction.timeScale = speedRef.current;
+              stanceAction.paused = !isPlayingRef.current;
               stanceAction.crossFadeFrom(action, 0.3, true);
               stanceAction.play();
               currentActionRef.current = stanceAction;
+            }
+            if (typeof onClipEndRef.current === 'function') {
+              onClipEndRef.current();
             }
           }
         };
@@ -805,8 +997,9 @@ export default function KaratekaLowpolyModel({
         fetchAndConvertMocapClip(activeClip, activeClip)
           .then(({ clip }) => {
             if (!isCancelled && clip) {
-              registerCustomClip(activeClip, clip);
-              playResolvedClip(clip);
+              const readyClip = retargetClipToMannequin(clip);
+              registerCustomClip(activeClip, readyClip);
+              playResolvedClip(readyClip);
             }
           })
           .catch((err) => {
@@ -828,121 +1021,65 @@ export default function KaratekaLowpolyModel({
       isCancelled = true;
       if (cleanupFinished) cleanupFinished();
     };
-  }, [kataMode, activeClip, clipsLoaded, mixer, stance, speed, isPlaying, getFilteredClip, modularLowerClip, modularUpperClip, modularLoop, modularTurn, replayTrigger, lockInPlace]);
+  }, [kataMode, activeClip, clipsLoaded, clipCacheVersion, mixer, stance, getFilteredClip, modularLowerClip, modularUpperClip, modularLoop, modularTurn, replayTrigger, lockInPlace]);
+
+  // Пауза / воспроизведение вне kataMode (не перезапускает однократный клип при снятии с паузы)
+  useEffect(() => {
+    if (kataMode) return;
+    if (activeClipRef.current) {
+      activeClipRef.current.paused = !isPlaying;
+    } else if (currentActionRef.current) {
+      currentActionRef.current.paused = !isPlaying;
+    }
+  }, [kataMode, isPlaying]);
+
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  const onClipEndRef = useRef(onClipEnd);
+  onClipEndRef.current = onClipEnd;
+  const kataScrubProgressRef = useRef(kataScrubProgress);
+  kataScrubProgressRef.current = kataScrubProgress;
+  const onStepEndRef = useRef(onStepEnd);
+  onStepEndRef.current = onStepEnd;
+
+  // Разрешаем реальные длительности клипов для каждого шага ката (синхронизация таймлайна)
+  useEffect(() => {
+    if (!clipsLoaded || typeof onStepDurationsResolved !== 'function') return;
+    if (!Array.isArray(steps) || steps.length === 0) return;
+    const sourceName = kataClipName || 'heian_shodan';
+    const durations = steps.map((st) => {
+      const targetClip = resolveKataStepClip({
+        currentStep: st,
+        sourceName,
+        kataLoadedClip,
+        kataExecutionMode,
+        kataTimeRange: null,
+        stepClip: st?.clipName || null,
+        activeClip: null,
+        stance: st?.stance || stance,
+      });
+      return targetClip?.duration > 0 ? +targetClip.duration.toFixed(3) : (st?.duration || 2.0);
+    });
+    onStepDurationsResolved(durations);
+  }, [clipsLoaded, clipCacheVersion, kataLoadedClip, kataClipName, kataExecutionMode, steps, stance, onStepDurationsResolved]);
 
   // Режим Ката (Kata Mode): Клиповая композиция шагов либо MoCap мастер-прогон
   useEffect(() => {
     if (!kataMode || !clipsLoaded || !mixer) return;
 
-    let targetClip = null;
     const sourceName = kataClipName || 'heian_shodan';
-    const rawMaster =
-      globalClipCache.get(sourceName) ||
-      kataLoadedClip ||
-      resolveClip(sourceName) ||
-      globalClipCache.get(`${sourceName}_preview`) ||
-      globalClipCache.get('heian_shodan_preview') ||
-      globalClipCache.get('heian_shodan');
-
-    const isBowStep = Boolean(
-      currentStep?.isYoi ||
-      currentStep?.isYoiStart ||
-      currentStep?.isYoiEnd ||
-      currentStep?.clipName === 'rei_bow' ||
-      stepClip === 'rei_bow' ||
-      activeClip === 'rei_bow'
-    );
-
-    if (kataExecutionMode === 'composed') {
-      // 1. Полноценная клиповая анимация ката (библиотека 213 техник Шотокан v4 + отдельные клипы перемещений шагов)
-      const stepIdx = currentStep?.stepIndex !== undefined
-        ? currentStep.stepIndex
-        : (currentStep?.index !== undefined
-          ? currentStep.index
-          : (currentStep?.moveNumber !== undefined ? currentStep.moveNumber : null));
-
-      const candidateNames = [
-        isBowStep ? 'rei_bow' : null,
-        currentStep?.stepClipName,
-        currentStep?.kataStepClip,
-        stepClip,
-        activeClip,
-        stepIdx !== null ? `${sourceName}_step_${stepIdx}` : null,
-        stepIdx !== null ? `heian_shodan_step_${stepIdx}` : null,
-        currentStep?.clipName,
-      ].filter(Boolean);
-
-      let rawClip = null;
-      for (const name of candidateNames) {
-        rawClip = resolveClip(name) || globalClipCache.get(name);
-        if (rawClip) break;
-      }
-
-      // Если отдельный подклип ещё не в кэше, но есть rawMaster и тайминги шага
-      if (!rawClip && rawMaster && currentStep && (currentStep.mocapStartTime !== undefined || currentStep.startTime !== undefined)) {
-        const sTime = currentStep.mocapStartTime !== undefined ? currentStep.mocapStartTime : currentStep.startTime;
-        const eTime = currentStep.mocapEndTime !== undefined ? currentStep.mocapEndTime : currentStep.endTime;
-        if (sTime !== undefined && eTime !== undefined && eTime > sTime) {
-          const num = stepIdx ?? 0;
-          rawClip = getSubclipForRange(
-            rawMaster,
-            `${sourceName}_step_${num}`,
-            sTime,
-            eTime,
-            60
-          );
-        }
-      }
-
-      if (!rawClip && currentStep) {
-        const resolved = resolveComposedClip(currentStep);
-        if (resolved?.clipName) {
-          rawClip = resolveClip(resolved.clipName) || globalClipCache.get(resolved.clipName);
-        }
-      }
-      if (!rawClip) {
-        const stanceClipName = getStanceClipName(currentStep?.stance || stance || 'ready');
-        rawClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
-      }
-      if (rawClip) {
-        const isStepMovement = !isBowStep && (hasRootDisplacement(rawClip) || (rawClip.name && rawClip.name.includes('_step_')));
-        targetClip = isStepMovement ? patchAgeUkeClip(rawClip) : makeClipInPlace(rawClip);
-      }
-    } else if (kataExecutionMode === 'full' && rawMaster && !kataTimeRange) {
-      // Монолитная мастер-анимация ката
-      targetClip = rawMaster;
-    } else if (isBowStep && (resolveClip('rei_bow') || globalClipCache.get('rei_bow'))) {
-      targetClip = makeClipInPlace(resolveClip('rei_bow') || globalClipCache.get('rei_bow'));
-    } else if (rawMaster && currentStep && (currentStep.mocapStartTime !== undefined || currentStep.startTime !== undefined)) {
-      // Канонический клиповый шаг ката с естественными переходами из стойки в стойку (MoCap нарезка)
-      const sTime = currentStep.mocapStartTime !== undefined ? currentStep.mocapStartTime : currentStep.startTime;
-      const eTime = currentStep.mocapEndTime !== undefined ? currentStep.mocapEndTime : currentStep.endTime;
-      if (sTime !== undefined && eTime !== undefined && eTime > sTime) {
-        const stepNum = currentStep.moveNumber !== undefined ? currentStep.moveNumber : (currentStep.n !== undefined ? currentStep.n : 0);
-        targetClip = getSubclipForRange(
-          rawMaster,
-          `${sourceName}_step_${stepNum}`,
-          sTime,
-          eTime,
-          60
-        );
-      } else {
-        targetClip = rawMaster;
-      }
-    } else if (rawMaster && kataTimeRange && Array.isArray(kataTimeRange) && kataTimeRange.length === 2) {
-      const [startTime, endTime] = kataTimeRange;
-      targetClip = getSubclipForRange(rawMaster, sourceName, startTime, endTime, 60);
-    } else {
-      // Fallback на технику или стойку шага
-      const clipName = stepClip || activeClip;
-      const rawClip = resolveClip(clipName) || globalClipCache.get(clipName);
-      if (rawClip) {
-        targetClip = makeClipInPlace(rawClip);
-      } else {
-        const stanceClipName = getStanceClipName(stance);
-        targetClip = resolveClip(stanceClipName) || globalClipCache.get(stanceClipName);
-      }
-    }
+    const targetClip = resolveKataStepClip({
+      currentStep,
+      sourceName,
+      kataLoadedClip,
+      kataExecutionMode,
+      kataTimeRange,
+      stepClip,
+      activeClip,
+      stance,
+    });
 
     if (!targetClip) return;
     const clip = getFilteredClip(targetClip);
@@ -950,6 +1087,10 @@ export default function KaratekaLowpolyModel({
 
     const isReplayRequested = prevReplayTriggerRef.current !== replayTrigger;
     prevReplayTriggerRef.current = replayTrigger;
+
+    const curSpeed = speedRef.current;
+    const curIsPlaying = isPlayingRef.current;
+    const curScrub = kataScrubProgressRef.current;
 
     // Защита от прерывания: если полный мастер-клип уже воспроизводится (или на паузе),
     // не сбрасываем его при смене активного шага таймлайна, если пользователь явно не нажал повтор!
@@ -960,17 +1101,17 @@ export default function KaratekaLowpolyModel({
       currentActionRef.current &&
       currentActionRef.current.getClip() === clip
     ) {
-      currentActionRef.current.timeScale = speed;
-      currentActionRef.current.paused = !isPlaying;
+      currentActionRef.current.timeScale = curSpeed;
+      currentActionRef.current.paused = !curIsPlaying;
       return;
     }
 
     const action = mixer.clipAction(clip);
     action.reset();
     action.enabled = true;
-    action.setEffectiveTimeScale(speed);
+    action.setEffectiveTimeScale(curSpeed);
     action.setEffectiveWeight(1.0);
-    action.setLoop(isLooping ? THREE.LoopRepeat : THREE.LoopOnce, 1);
+    action.setLoop(isLooping ? THREE.LoopRepeat : THREE.LoopOnce, isLooping ? Infinity : 1);
     action.clampWhenFinished = true;
 
     if (currentActionRef.current && currentActionRef.current !== action) {
@@ -983,25 +1124,26 @@ export default function KaratekaLowpolyModel({
       action.fadeIn(crossFadeSec);
     }
 
-    if (kataScrubProgress !== null && !isPlaying) {
+    if (curScrub !== null) {
       const clipDuration = clip.duration;
-      action.time = Math.max(0, Math.min(clipDuration, kataScrubProgress * clipDuration));
+      action.time = Math.max(0, Math.min(clipDuration, curScrub * clipDuration));
       action.play();
-      action.paused = true;
+      action.paused = !curIsPlaying;
       mixer.update(0);
-    } else if (isPlaying) {
+    } else if (curIsPlaying) {
       action.play();
       action.paused = false;
     } else {
       action.play();
       action.paused = true;
+      mixer.update(0);
     }
 
     currentActionRef.current = action;
 
     const onFinished = (e) => {
       if (e.action === action) {
-        if (onStepEnd) onStepEnd();
+        if (onStepEndRef.current) onStepEndRef.current();
       }
     };
 
@@ -1021,17 +1163,23 @@ export default function KaratekaLowpolyModel({
     kataTimeRange ? `${kataTimeRange[0]}_${kataTimeRange[1]}` : null,
     isLooping,
     clipsLoaded,
+    clipCacheVersion,
     mixer,
     getFilteredClip,
     replayTrigger,
     currentStep?.stepId || currentStep?.moveNumber || currentStep?.techniqueNumber,
-    speed,
   ]);
 
   // Пауза / воспроизведение в kataMode
   useEffect(() => {
     if (kataMode && currentActionRef.current) {
-      currentActionRef.current.paused = !isPlaying;
+      const act = currentActionRef.current;
+      const dur = act.getClip()?.duration || 0;
+      if (isPlaying && dur > 0 && act.time >= dur - 0.02) {
+        act.reset();
+        act.play();
+      }
+      act.paused = !isPlaying;
     }
   }, [kataMode, isPlaying]);
 
@@ -1083,8 +1231,9 @@ export default function KaratekaLowpolyModel({
 
   // Анимационный тик
   useFrame((_, delta) => {
+    const dt = Math.min(Math.max(delta, 0), 0.05);
     if (mixer) {
-      mixer.update(delta);
+      mixer.update(dt);
 
       // Динамическая коррекция слоев (доворот Ханми/Сёмен при необходимости)
       if (layerAdjustments?.torsoTwist && clonedModel) {

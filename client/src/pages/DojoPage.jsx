@@ -3,8 +3,8 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { listMyDojos, createDojo, getDojoDetails, inviteUserToDojo, respondDojoInvite, updateDojo, deleteDojo } from '../api/dojos';
 import { searchUsers, listFriends, sendFriendRequest, listFriendRequests } from '../api/friends';
-import { HankoSeal } from '../components/ui/JapaneseDecor';
-import { Home, Inbox, Plus, MessageSquare, Edit3, Trash2, Check, X, Mail, Users, UserCheck, UserPlus, Clock } from 'lucide-react';
+import { HankoSeal, DojoToriiIcon } from '../components/ui/JapaneseDecor';
+import { Inbox, Plus, MessageSquare, Edit3, Trash2, Check, X, Mail, Users, UserCheck, UserPlus, Clock } from 'lucide-react';
 import './DojoPage.css';
 
 function getSealFontSize(kanji) {
@@ -243,16 +243,15 @@ export default function DojoPage() {
   return (
     <div className="container dojo-page" style={{ paddingTop: '2rem' }}>
       <div className="catalog-header" style={{ marginBottom: '2rem' }}>
-        <div className="catalog-header__top">
+        <div className="catalog-header__top" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
           <div className="catalog-header__badge">
             <span className="catalog-header__badge-dot" />
             <span>Школы и братства Шотокан</span>
           </div>
-          <HankoSeal text="道場" size="md" variant="gold" shape="round" />
         </div>
-        <h1 className="catalog-header__title">
-          <span>Залы боевых искусств</span>
-          <span className="catalog-header__kanji">道場</span>
+        <h1 className="catalog-header__title" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span>Залы Додзё и Школы</span>
+          <HankoSeal text="道場" size="md" variant="vermilion" shape="square" />
         </h1>
         <p className="catalog-header__desc">
           Основывайте собственные Додзё, объединяйте соратников для совместного изучения 26 ката и разборов бункай.
@@ -266,7 +265,7 @@ export default function DojoPage() {
           className={`btn ${activeTab === 'my' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => switchTab('my')}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Home size={14} /> Мои Додзё ({activeDojos.length})</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><DojoToriiIcon size={15} /> Мои Додзё ({activeDojos.length})</span>
         </button>
         <button
           type="button"
@@ -301,7 +300,7 @@ export default function DojoPage() {
             <div>
               {activeDojos.length === 0 ? (
                 <div className="empty-catalog" style={{ textAlign: 'center', padding: '3rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}><Home size={42} color='var(--gold-soft)' /></div>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}><DojoToriiIcon size={44} color="var(--gold-soft)" /></div>
                   <h3>Вы пока не состоите ни в одном Додзё</h3>
                   <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
                     Основать собственную школу или дождитесь приглашения от сэнсэя.
@@ -314,65 +313,68 @@ export default function DojoPage() {
                 <div className="dojo-grid">
                   {activeDojos.map((d) => (
                     <div key={d.Dojo_ID} className="dojo-card">
-                      <div className="dojo-card__header">
+                      <div className="dojo-card__preview">
+                        <img
+                          src="/assets/budo/dojo_hall.jpg"
+                          alt={d.Name || 'Додзё'}
+                          className="dojo-card__preview-img"
+                          loading="lazy"
+                        />
+                        <div className="dojo-card__preview-scrim" />
+                        <span className="dojo-card__preview-pill">
+                          {d.MemberCount || d.MembersCount || 1} участников · {(d.Role || d.MyRole) === 'sensei' ? 'Сенсей' : 'Ученик'}
+                        </span>
                         <div className="dojo-card__seal" style={{ fontSize: getSealFontSize(d.Kanji) }}>
                           {d.Kanji || '道場'}
                         </div>
+                      </div>
+
+                      <div className="dojo-card__body">
                         <div className="dojo-card__info">
                           <div className="dojo-card__name">{d.Name}</div>
                           <div className="dojo-card__sensei">
                             Сэнсэй: <strong>{d.SenseiName || d.Sensei_Name || d.Sensei_Username || 'Мастер'}</strong>
                           </div>
                         </div>
+
+                        <div className="dojo-card__desc">
+                          {d.Description || 'Традиционные тренировки ката и бункай Шотокан каратэдо.'}
+                        </div>
                       </div>
 
-                      <div className="dojo-card__desc">
-                        {d.Description || 'Традиционные тренировки ката и бункай Шотокан каратэдо.'}
-                      </div>
-
-                      <div className="dojo-card__meta">
-                        <span>Участников: <strong>{d.MemberCount || d.MembersCount || 1}</strong></span>
-                        <span style={{ textTransform: 'uppercase', fontSize: '0.75rem', color: 'var(--gold)' }}>
-                          {(d.Role || d.MyRole) === 'sensei' ? 'Сэнсэй' : 'Ученик'}
-                        </span>
-                      </div>
-
-                      <div className="dojo-card__actions" style={{ flexDirection: 'column', gap: '0.5rem' }}>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem', padding: '6px 12px' }}
-                          onClick={() => navigate(`/chat?dojoId=${d.Dojo_ID}`)}
-                        >
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><MessageSquare size={13} /> Чат Додзё</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          className="btn btn-subtle"
-                          style={{ width: '100%' }}
-                          onClick={() => openDojoDetails(d.Dojo_ID)}
-                        >
-                          Соратники и приглашения →
-                        </button>
+                      <div className="dojo-card__actions">
+                        <div className="dojo-card__actions-main">
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => navigate(`/chat?dojoId=${d.Dojo_ID}`)}
+                          >
+                            <MessageSquare size={13} /> Чат Додзё
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-subtle"
+                            onClick={() => openDojoDetails(d.Dojo_ID)}
+                          >
+                            Пригласить
+                          </button>
+                        </div>
 
                         {((d.Role || d.MyRole) === 'sensei' || d.Creator_ID === user?.User_ID) && (
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem', width: '100%' }}>
+                          <div className="dojo-card__actions-manage">
                             <button
                               type="button"
-                              className="btn btn-secondary"
-                              style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                              className="btn btn-subtle"
                               onClick={() => handleStartEdit(d)}
                             >
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Edit3 size={13} /> Изменить</span>
+                              <Edit3 size={13} /> Изменить
                             </button>
                             <button
                               type="button"
                               className="btn btn-danger"
-                              style={{ padding: '4px 8px', fontSize: '0.78rem' }}
                               onClick={() => handleDeleteDojo(d.Dojo_ID, d.Name)}
                             >
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Trash2 size={13} /> Распустить</span>
+                              <Trash2 size={13} /> Распустить
                             </button>
                           </div>
                         )}
@@ -399,37 +401,50 @@ export default function DojoPage() {
                 <div className="dojo-grid">
                   {invitedDojos.map((d) => (
                     <div key={d.Dojo_ID} className="dojo-card">
-                      <div className="dojo-card__header">
+                      <div className="dojo-card__preview">
+                        <img
+                          src="/assets/budo/dojo_hall.jpg"
+                          alt={d.Name || 'Додзё'}
+                          className="dojo-card__preview-img"
+                          loading="lazy"
+                        />
+                        <div className="dojo-card__preview-scrim" />
+                        <span className="dojo-card__preview-pill">ПРИГЛАШЕНИЕ В ДОДЗЁ</span>
                         <div className="dojo-card__seal" style={{ fontSize: getSealFontSize(d.Kanji) }}>
                           {d.Kanji || '道場'}
                         </div>
+                      </div>
+
+                      <div className="dojo-card__body">
                         <div className="dojo-card__info">
                           <div className="dojo-card__name">{d.Name}</div>
                           <div className="dojo-card__sensei">
                             Приглашает Сэнсэй: <strong>{d.SenseiName || d.Sensei_Name || d.Sensei_Username || 'Мастер'}</strong>
                           </div>
                         </div>
+
+                        <div className="dojo-card__desc">
+                          {d.Description || 'Приглашение вступить в ряды соратников школы.'}
+                        </div>
                       </div>
 
-                      <div className="dojo-card__desc">
-                        {d.Description || 'Приглашение вступить в ряды соратников школы.'}
-                      </div>
-
-                      <div className="dojo-card__actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => handleRespondInvite(d.Dojo_ID, true)}
-                        >
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Check size={13} /> Вступить</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={() => handleRespondInvite(d.Dojo_ID, false)}
-                        >
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><X size={13} /> Отклонить</span>
-                        </button>
+                      <div className="dojo-card__actions">
+                        <div className="dojo-card__actions-main">
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => handleRespondInvite(d.Dojo_ID, true)}
+                          >
+                            <Check size={13} /> Вступить
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() => handleRespondInvite(d.Dojo_ID, false)}
+                          >
+                            <X size={13} /> Отклонить
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -442,7 +457,7 @@ export default function DojoPage() {
           {activeTab === 'create' && (
             <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg-surface)', padding: '2rem', borderRadius: '4px', border: '1px solid var(--border)' }}>
               <h2 style={{ color: 'var(--gold)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Home size={16} /> Основание новой школы</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><DojoToriiIcon size={18} color="var(--gold)" /> Основание новой школы</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
                 Основатель Додзё автоматически становится его Сэнсэем и может приглашать соратников.

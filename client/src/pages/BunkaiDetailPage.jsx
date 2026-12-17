@@ -8,6 +8,7 @@ import StatusBadge from '../components/StatusBadge';
 import VideoEmbed from '../components/VideoEmbed';
 import Comments from '../components/Comments';
 import { HankoSeal, ShotokanTiger } from '../components/ui/JapaneseDecor';
+import TatamiRadarWidget from '../components/ui/TatamiRadarWidget';
 import '../three/avatarWidget.css';
 import { Heart, MessageSquare, Swords, UserPlus, UserCheck, Clock } from 'lucide-react';
 import { buildStepsFromDb } from '../three/bunkaiScenarioEngine';
@@ -222,7 +223,7 @@ export default function BunkaiDetailPage() {
             </span>
             <span className="bunkai-unit__role-arrow">⇄</span>
             <span className="bunkai-role-tag bunkai-role-tag--tori">
-              <span className="bunkai-role-kanji">取</span> Тори (Синее доги)
+              <span className="bunkai-role-kanji">取</span> Тори (Угольное доги)
             </span>
           </div>
         </div>
@@ -238,11 +239,11 @@ export default function BunkaiDetailPage() {
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#0d0b09',
-                    color: 'var(--gold, #d2a84e)',
+                    background: '#0a0908',
+                    color: 'var(--gold, #d8ae56)',
                   }}
                 >
-                  <ShotokanTiger size={36} color="var(--gold, #d2a84e)" />
+                  <ShotokanTiger size={36} color="var(--gold, #d8ae56)" />
                   <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
                     Инициализация 3D моделей Тори и Укэ…
                   </p>
@@ -252,6 +253,7 @@ export default function BunkaiDetailPage() {
               <BunkaiMultiAvatarPlayer
                 steps={effectiveSteps}
                 defaultParticipantMode="2-person"
+                dojoVariant="hall"
                 height={540}
                 activeStepIndex={activeStepIndex}
                 onStepChange={setActiveStepIndex}
@@ -322,6 +324,23 @@ export default function BunkaiDetailPage() {
                     <p className="bunkai-rail__note">{activeBStep.notes}</p>
                   )}
                 </div>
+
+                <TatamiRadarWidget
+                  compact
+                  distanceM={activeBStep.optimalDistance || 1.45}
+                  entryAngleDeg={activeBStep.ukeEvasionAngleDeg ?? activeBStep.ukeSideAngleDeg ?? -45}
+                  toriYawDeg={activeBStep.toriEndAngleDeg ?? 0}
+                  ukeYawDeg={activeBStep.ukeEndAngleDeg ?? 180}
+                  participantMode={(activeBStep.participants || []).some((p) => p.role === 'uke2') ? '3-person' : '2-person'}
+                  title="РАДАР ПОЗИЦИЙ МА-АЙ"
+                />
+
+                <Link
+                  to={isCreator ? `/bunkai/${id}/edit` : `/bunkai/new${bunkai?.Kata_ID ? `?kataId=${bunkai.Kata_ID}` : ''}`}
+                  className="bunkai-rail__studio-cta"
+                >
+                  {isCreator ? 'Редактировать в 3D Студии →' : 'Открыть похожий сценарий в Студии →'}
+                </Link>
 
                 <div className="bunkai-rail__list" role="listbox" aria-label="Шаги бункай">
                   {effectiveSteps.map((st, idx) => {

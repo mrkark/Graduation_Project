@@ -1,16 +1,41 @@
 /* =========================================================
-   2. СВЯЗАННЫЕ КЕДРОВЫЕ ПРОЛЁТЫ (ТРИ СТОЛПА ДОДЗЁ · СТИЛЬ 2)
+   2. ТРИ СТОЛПА ПЛАТФОРМЫ (MODERN DARK BUDO MINIMALISM)
    ========================================================= */
 
-.pillars-dock {
-  background: #110d0a;
-  width: 100%;
+.pillars-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pillars-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pillars-section__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pillars-section__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
 }
 
 .pillars-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0;
+  gap: 1.25rem;
 }
 
 @media (max-width: 900px) {
@@ -23,30 +48,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: #110d0a;
-  border-right: 1px solid var(--border);
-  padding: 1.65rem 2.2rem;
-  transition: background-color 0.2s ease;
-  position: relative;
-}
-
-.pillar-item:last-child {
-  border-right: none;
-}
-
-@media (max-width: 900px) {
-  .pillar-item {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-    padding: 1.5rem;
-  }
-  .pillar-item:last-child {
-    border-bottom: none;
-  }
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  gap: 0.75rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-card);
 }
 
 .pillar-item:hover {
-  background: #17120e;
+  border-color: var(--gold-border);
+  transform: translateY(-2px);
 }
 
 .pillar-header {
@@ -54,12 +67,11 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  margin-bottom: 0.65rem;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .pillar-title {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-family: var(--font-display);
   font-weight: 700;
   margin: 0;
@@ -67,26 +79,31 @@
 }
 
 .pillar-kanji-box {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-kanji);
-  font-size: 1.1rem;
+  font-size: 0.85rem;
   color: var(--gold);
-  border: 1px solid var(--wood-highlight);
-  padding: 2px 8px;
-  line-height: 1.25;
+  background: var(--bg-subtle);
+  border: 1px solid var(--gold-border);
   flex-shrink: 0;
 }
 
 .pillar-kanji-box--red {
-  color: #f4efe6;
+  color: #fffdf9;
   background: var(--accent-red);
   border-color: var(--hanko-border);
 }
 
 .pillar-text {
-  font-size: 0.86rem;
-  color: var(--text-muted);
-  line-height: 1.52;
-  margin: 0 0 0.9rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
   flex: 1;
 }
 
@@ -102,7 +119,6 @@
 }
 
 .pillar-link-arr {
-  color: var(--gold);
   transition: transform 0.16s ease;
 }
 
@@ -115,45 +131,42 @@
 }
 
 /* =========================================================
-   3. ВИТРИНА НАЧАЛЬНЫХ ФОРМ ХЭЙАН (СТИЛЬ 2)
+   3. ВИТРИНА НАЧАЛЬНЫХ ФОРМ ХЭЙАН (КАРТОЧКИ С 3D-ПРЕВЬЮ)
    ========================================================= */
 
 .showcase-section {
-  padding-top: 0.5rem;
+  padding-top: 0.25rem;
 }
 
 .showcase-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
 .section-kicker {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--gold);
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
 }
 
 .showcase-title {
   margin: 0;
-  font-size: 2.15rem;
+  font-size: 1.85rem;
   font-weight: 700;
 }
 
-.showcase-all-link {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--gold);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  transition: color 0.16s ease;
+.showcase-all-btn {
+  height: 36px;
+  padding: 0 1rem;
+  font-size: 0.82rem;
 }
 
 .showcase-all-arr {
@@ -161,18 +174,14 @@
   transition: transform 0.16s ease;
 }
 
-.showcase-all-link:hover {
-  color: var(--gold-bright);
-}
-
-.showcase-all-link:hover .showcase-all-arr {
+.showcase-all-btn:hover .showcase-all-arr {
   transform: translateX(3px);
 }
 
 .showcase-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 @media (max-width: 860px) {
@@ -184,8 +193,7 @@
 .showcase-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 2rem;
+  border-radius: var(--radius-md);
   text-decoration: none;
   display: flex;
   flex-direction: column;
@@ -196,11 +204,9 @@
 }
 
 .showcase-card__obi {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
   height: 3px;
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .showcase-card:hover {
@@ -209,74 +215,91 @@
   box-shadow: var(--shadow-lift);
 }
 
+.showcase-card__media {
+  position: relative;
+  height: 176px;
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.showcase-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.showcase-card:hover .showcase-card__media img {
+  transform: scale(1.03);
+}
+
+.showcase-card__media-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(10, 9, 8, 0.88);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.showcase-card__body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
 .showcase-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.showcase-card__tag {
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border);
-}
-
-.showcase-card__tag--white {
-  background: rgba(244, 239, 230, 0.1);
-  color: #f4efe6;
-  border-color: rgba(244, 239, 230, 0.25);
-}
-
-.showcase-card__tag--green {
-  background: rgba(46, 125, 75, 0.16);
-  color: #82d69f;
-  border-color: rgba(46, 125, 75, 0.4);
-}
-
-.showcase-card__tag--blue {
-  background: rgba(39, 97, 154, 0.18);
-  color: #8cc1f5;
-  border-color: rgba(39, 97, 154, 0.4);
+  gap: 0.5rem;
 }
 
 .showcase-card__title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--text-primary);
 }
 
-.showcase-card__jp {
+.showcase-card__kanji {
   font-family: var(--font-kanji);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: var(--gold);
-  margin-top: 0.3rem;
-  margin-bottom: 1rem;
-  display: block;
 }
 
 .showcase-card__desc {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.58;
-  margin-bottom: 1.6rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
   flex: 1;
 }
 
-.showcase-card__action {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--gold);
-  display: inline-flex;
+.showcase-card__foot {
+  padding-top: 0.65rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  transition: color 0.16s ease;
+  justify-content: space-between;
+  font-size: 0.76rem;
 }
 
-.showcase-card:hover .showcase-card__action {
-  color: var(--gold-bright);
+.showcase-card__meta {
+  color: var(--text-secondary);
+}
+
+.showcase-card__action {
+  font-weight: 600;
+  color: var(--gold);
 }

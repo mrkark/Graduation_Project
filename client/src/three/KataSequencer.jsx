@@ -77,8 +77,8 @@ function EmbusenTrajectory({ points = [], currentIdx = 0, onSelectStep = null, e
         const isCurrent = idx === currentIdx;
         const isKiai = Boolean(events[idx]?.kiai);
         const isYoi = Boolean(events[idx]?.isYoi || idx === 0 || idx === points.length - 1);
-        const markerColor = isCurrent ? '#ffd700' : (isKiai ? '#ef4444' : (isYoi ? '#60a5fa' : '#c5a059'));
-        const markerRadius = isCurrent ? 0.08 : (isYoi ? 0.06 : 0.045);
+        const markerColor = isCurrent ? '#f0d594' : (isKiai ? '#c9332b' : (isYoi ? '#ede6d8' : '#d8ae56'));
+        const markerRadius = isCurrent ? 0.085 : (isYoi ? 0.06 : 0.045);
 
         return (
           <mesh
@@ -90,8 +90,8 @@ function EmbusenTrajectory({ points = [], currentIdx = 0, onSelectStep = null, e
               if (onSelectStep) onSelectStep(idx);
             }}
           >
-            <circleGeometry args={[markerRadius, 16]} />
-            <meshBasicMaterial color={markerColor} opacity={isCurrent ? 0.95 : (isYoi ? 0.8 : 0.6)} transparent />
+            <circleGeometry args={[markerRadius, 24]} />
+            <meshBasicMaterial color={markerColor} opacity={isCurrent ? 0.95 : (isYoi ? 0.8 : 0.65)} transparent />
           </mesh>
         );
       })}
@@ -176,6 +176,7 @@ export default function KataSequencer({
   const [currentIdx, setCurrentIdx] = useState(activeStepIndex);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLooping, setIsLooping] = useState(true);
+  const [isContinuous, setIsContinuous] = useState(false);
   const [speed, setSpeed] = useState(1.0);
   const [cameraFollow, setCameraFollow] = useState(true);
   const [warningMessage, setWarningMessage] = useState(null);
@@ -185,10 +186,21 @@ export default function KataSequencer({
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [totalDuration, setTotalDuration] = useState(29.48);
+  const [actualStepDurations, setActualStepDurations] = useState(null);
   const [scrubProgress, setScrubProgress] = useState(null);
 
   const controlsRef = useRef();
   const avatarRealPosRef = useRef([0, 0, 0]);
+  const autoAdvanceTimeoutRef = useRef(null);
+
+  const clearAutoAdvanceTimer = useCallback(() => {
+    if (autoAdvanceTimeoutRef.current !== null) {
+      clearTimeout(autoAdvanceTimeoutRef.current);
+      autoAdvanceTimeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearAutoAdvanceTimer(), [clearAutoAdvanceTimer]);
 
   // Загружаем канонические метаданные ката из /kata_data/*.json
   useEffect(() => {
@@ -229,11 +241,47 @@ export default function KataSequencer({
   const composedSteps = composedScenario.steps;
   const embusenPoints = composedScenario.embusenPoints;
   const totalStepsCount = composedSteps.length || 21;
+
+  useEffect(() => {
+    setActualStepDurations(null);
+  }, [kataSlug, composedSteps]);
+
+  const handleStepDurationsResolved = useCallback((durations) => {
+    if (Array.isArray(durations) && durations.length > 0) {
+      setActualStepDurations(durations);
+    }
+  }, []);
+
+  const { timelineSteps, actualTotalDuration } = useMemo(() => {
+    if (!Array.isArray(composedSteps) || composedSteps.length === 0) {
+      return { timelineSteps: [], actualTotalDuration: totalDuration || 29.48 };
+    }
+    let cum = 0;
+    const nextSteps = composedSteps.map((st, idx) => {
+      const resolvedDur = actualStepDurations && actualStepDurations[idx] > 0
+        ? actualStepDurations[idx]
+        : (st.duration || 2.0);
+      const startTime = +cum.toFixed(3);
+      cum += resolvedDur;
+      const endTime = +cum.toFixed(3);
+      return {
+        ...st,
+        duration: +resolvedDur.toFixed(3),
+        startTime,
+        endTime,
+      };
+    });
+    return {
+      timelineSteps: nextSteps,
+      actualTotalDuration: Math.max(0.1, +cum.toFixed(2)),
+    };
+  }, [composedSteps, actualStepDurations, totalDuration]);
+
   const techniqueCount = useMemo(() => {
     const techs = composedSteps.filter((s) => !s.isYoi && !s.isYoiStart && !s.isYoiEnd);
     return techs.length > 0 ? techs.length : totalStepsCount;
   }, [composedSteps, totalStepsCount]);
-  const currentStep = composedSteps[currentIdx] || {};
+  const currentStep = timelineSteps[currentIdx] || composedSteps[currentIdx] || {};
   const currentPosData = currentStep.position
     ? { position: currentStep.position, rotation: currentStep.rotation }
     : { position: [0, 0, 0], rotation: [0, 0, 0] };
@@ -269,13 +317,14 @@ export default function KataSequencer({
   }, [hasStarted]);
 
   const selectStep = useCallback((idx) => {
+    clearAutoAdvanceTimer();
     setCurrentIdx(idx);
     setHasStarted(true);
     setIsPlaying(true);
     setScrubProgress(null);
     setReplayTrigger((prev) => prev + 1);
     if (onStepChange) onStepChange(idx);
-  }, [onStepChange]);
+  }, [onStepChange, clearAutoAdvanceTimer]);
 
   const handleStepEnd = useCallback(() => {
     if (playbackMode === 'full') {
@@ -283,23 +332,31 @@ export default function KataSequencer({
         // Мгновенный бесшовный переход между шагами без искусственных пауз:
         // создает органичную непрерывную анимацию ката
         selectStep(currentIdx + 1);
+      } else if (isLooping) {
+        setCurrentTime(0);
+        selectStep(0);
       } else {
         setIsPlaying(false);
-        setCurrentTime(totalDuration);
+        setCurrentTime(actualTotalDuration);
       }
     } else if (playbackMode === 'steps') {
-      if (!isLooping) {
+      if (isContinuous && !isLooping) {
         if (currentIdx < totalStepsCount - 1) {
-          // При включенном автопереходе в пошаговом режиме выдерживаем естественную паузу фиксации удара (кимэ)
-          setTimeout(() => {
+          // При включенном непрерывном автопереходе выдерживаем естественную паузу фиксации удара (кимэ)
+          clearAutoAdvanceTimer();
+          autoAdvanceTimeoutRef.current = setTimeout(() => {
+            autoAdvanceTimeoutRef.current = null;
             selectStep(currentIdx + 1);
           }, 240);
         } else {
           setIsPlaying(false);
+          setIsContinuous(false);
         }
+      } else if (!isLooping) {
+        setIsPlaying(false);
       }
     }
-  }, [playbackMode, isLooping, currentIdx, totalStepsCount, selectStep, totalDuration]);
+  }, [playbackMode, isLooping, isContinuous, currentIdx, totalStepsCount, selectStep, actualTotalDuration, clearAutoAdvanceTimer]);
 
   // Синхронизация времени в реальном времени при полном мастер-прогоне
   const handleTimeUpdate = useCallback((time, dur, rootPos) => {
@@ -307,17 +364,31 @@ export default function KataSequencer({
       avatarRealPosRef.current = rootPos;
     }
 
+    if (dur > 0 && currentIdx >= 0 && composedSteps.length > 0) {
+      const knownDur = actualStepDurations?.[currentIdx];
+      if (!knownDur || Math.abs(knownDur - dur) > 0.02) {
+        setActualStepDurations((prev) => {
+          const base = Array.isArray(prev) && prev.length === composedSteps.length
+            ? [...prev]
+            : composedSteps.map((s) => s.duration || 2.0);
+          if (Math.abs((base[currentIdx] || 0) - dur) <= 0.02) return prev;
+          base[currentIdx] = +dur.toFixed(3);
+          return base;
+        });
+      }
+    }
+
     if (playbackMode === 'full') {
       // Режим клиповой композиции (composed):
       // time - локальное время клипа текущего шага, суммируем с базовым startTime шага
-      const step = composedSteps[currentIdx];
+      const step = timelineSteps[currentIdx];
       const stepBaseTime = step?.startTime || 0;
-      const globalTime = Math.min(totalDuration, +(stepBaseTime + time).toFixed(2));
+      const globalTime = Math.min(actualTotalDuration, +(stepBaseTime + time).toFixed(2));
       setCurrentTime(globalTime);
     } else {
       setCurrentTime(time);
     }
-  }, [playbackMode, composedSteps, currentIdx, totalDuration]);
+  }, [playbackMode, timelineSteps, composedSteps, actualStepDurations, currentIdx, actualTotalDuration]);
 
   function resetCamera() {
     if (controlsRef.current) {
@@ -404,17 +475,17 @@ export default function KataSequencer({
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0d0b09',
+        background: '#0a0908',
         borderRadius: 0,
         overflow: 'hidden',
-        border: '1px solid #3a2c1e',
+        border: '1px solid #2a241d',
       } : {
         position: 'relative',
         width: '100%',
-        background: '#0d0b09',
-        borderRadius: 2,
+        background: '#0a0908',
+        borderRadius: 8,
         overflow: 'hidden',
-        border: '1px solid #3a2c1e',
+        border: '1px solid #2a241d',
         boxShadow: '0 8px 32px rgba(0,0,0,0.65)',
       }}
     >
@@ -422,19 +493,21 @@ export default function KataSequencer({
       <div style={isFullscreen ? { width: '100%', flex: 1, minHeight: 0, position: 'relative' } : { width: '100%', height, position: 'relative' }}>
         <Canvas
           shadows
+          dpr={[1, 1.5]}
           camera={{ position: [0.0, 1.5, 3.8], fov: 42 }}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         >
-          <color attach="background" args={['#0e0d0b']} />
-          <ambientLight intensity={0.65} color="#fff6e5" />
+          <color attach="background" args={['#1c1610']} />
+          <ambientLight intensity={0.95} color="#fff5e6" />
           <directionalLight
             position={[3.5, 6.0, 3.5]}
-            intensity={1.1}
+            intensity={1.85}
+            color="#fff6e5"
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.0002}
           />
-          <directionalLight position={[-3.5, 3.5, -2.5]} intensity={0.35} color="#cbd5e1" />
+          <directionalLight position={[-3.5, 3.5, -2.5]} intensity={0.95} color="#f0d594" />
 
           {/* Традиционное деревянное додзё и татами */}
           <TraditionalDojo />
@@ -452,10 +525,12 @@ export default function KataSequencer({
             kataScrubProgress={scrubProgress}
             speed={speed}
             isPlaying={hasStarted && isPlaying}
-            isLooping={playbackMode === 'steps' ? isLooping : false}
+            isLooping={playbackMode === 'steps' ? (isLooping && !isContinuous) : false}
             replayTrigger={replayTrigger}
             currentStep={currentStep}
-            prevStep={composedSteps[currentIdx - 1] || null}
+            prevStep={timelineSteps[currentIdx - 1] || composedSteps[currentIdx - 1] || null}
+            steps={composedSteps}
+            onStepDurationsResolved={handleStepDurationsResolved}
             position={[0, 0, 0]}
             rotation={[0, 0, 0]}
             onStepEnd={handleStepEnd}
@@ -468,6 +543,7 @@ export default function KataSequencer({
             scale={6.5}
             blur={1.5}
             far={3.0}
+            resolution={256}
           />
 
           <SmoothCameraRig
@@ -617,12 +693,12 @@ export default function KataSequencer({
               data-testid="kata-fullscreen-toggle"
               onClick={toggleFullscreen}
               style={{
-                background: isFullscreen ? '#bc2a22' : 'rgba(21, 17, 13, 0.94)',
+                background: isFullscreen ? '#c9332b' : 'rgba(18, 16, 14, 0.94)',
                 backdropFilter: 'blur(8px)',
-                border: isFullscreen ? '1px solid #e03e36' : '1px solid #d2a84e',
-                borderRadius: 2,
+                border: isFullscreen ? '1px solid #e0473f' : '1px solid #d8ae56',
+                borderRadius: 6,
                 padding: '6px 11px',
-                color: isFullscreen ? '#ffffff' : '#d2a84e',
+                color: isFullscreen ? '#ffffff' : '#d8ae56',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -660,16 +736,17 @@ export default function KataSequencer({
         )}
       </div>
 
-      {/* Панель управления 3D-воспроизведением (Стиль 2 Будо-дзё) */}
-      <div style={{ background: '#15110d', padding: '12px 16px', borderTop: '1px solid #3a2c1e' }}>
+      {/* Панель управления 3D-воспроизведением (Стиль Будо-минимализм) */}
+      <div style={{ background: '#12100e', padding: '12px 16px', borderTop: '1px solid #2a241d', flexShrink: 0 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
           {/* Режимы: Пошагово / Всё ката */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 4, background: '#0d0b09', border: '1px solid #3a2c1e', padding: 3, borderRadius: 2 }}>
+            <div style={{ display: 'flex', gap: 4, background: '#0a0908', border: '1px solid #2a241d', padding: 3, borderRadius: 6 }}>
               <button
                 type="button"
                 className="btn"
                 onClick={() => {
+                  clearAutoAdvanceTimer();
                   setPlaybackMode('steps');
                   setHasStarted(true);
                   setIsPlaying(true);
@@ -679,10 +756,10 @@ export default function KataSequencer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  borderRadius: 2,
-                  border: playbackMode === 'steps' ? '1px solid #d2a84e' : '1px solid transparent',
-                  background: playbackMode === 'steps' ? 'rgba(210, 168, 78, 0.18)' : 'transparent',
-                  color: playbackMode === 'steps' ? '#d2a84e' : '#a8a29e',
+                  borderRadius: 5,
+                  border: playbackMode === 'steps' ? '1px solid #d8ae56' : '1px solid transparent',
+                  background: playbackMode === 'steps' ? 'rgba(216, 174, 86, 0.16)' : 'transparent',
+                  color: playbackMode === 'steps' ? '#d8ae56' : '#82786b',
                   fontWeight: playbackMode === 'steps' ? 700 : 500,
                 }}
               >
@@ -692,10 +769,13 @@ export default function KataSequencer({
                 type="button"
                 className="btn"
                 onClick={() => {
+                  clearAutoAdvanceTimer();
                   setPlaybackMode('full');
+                  setIsContinuous(false);
                   setHasStarted(true);
                   setIsPlaying(true);
                   setCurrentIdx(0);
+                  if (onStepChange) onStepChange(0);
                   setCurrentTime(0);
                   setScrubProgress(null);
                   setReplayTrigger((prev) => prev + 1);
@@ -703,10 +783,10 @@ export default function KataSequencer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  borderRadius: 2,
-                  border: playbackMode === 'full' ? '1px solid #bc2a22' : '1px solid transparent',
-                  background: playbackMode === 'full' ? 'rgba(188, 42, 34, 0.22)' : 'transparent',
-                  color: playbackMode === 'full' ? '#fca5a5' : '#a8a29e',
+                  borderRadius: 5,
+                  border: playbackMode === 'full' ? '1px solid #c9332b' : '1px solid transparent',
+                  background: playbackMode === 'full' ? 'rgba(201, 51, 43, 0.2)' : 'transparent',
+                  color: playbackMode === 'full' ? '#ff9e96' : '#82786b',
                   fontWeight: playbackMode === 'full' ? 700 : 500,
                 }}
               >
@@ -725,10 +805,10 @@ export default function KataSequencer({
                   style={{
                     padding: '5px 10px',
                     fontSize: '0.8rem',
-                    borderRadius: 2,
-                    background: '#0d0b09',
-                    border: '1px solid #3a2c1e',
-                    color: '#efe6d5',
+                    borderRadius: 6,
+                    background: '#0a0908',
+                    border: '1px solid #2a241d',
+                    color: '#f5f0e7',
                     opacity: currentIdx <= 0 ? 0.45 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -742,10 +822,10 @@ export default function KataSequencer({
                   value={currentIdx}
                   onChange={(e) => selectStep(Number(e.target.value))}
                   style={{
-                    background: '#0d0b09',
-                    border: '1px solid #d2a84e',
-                    borderRadius: 2,
-                    color: '#d2a84e',
+                    background: '#0a0908',
+                    border: '1px solid #d8ae56',
+                    borderRadius: 6,
+                    color: '#d8ae56',
                     fontSize: '0.8rem',
                     fontWeight: 700,
                     padding: '5px 8px',
@@ -775,10 +855,10 @@ export default function KataSequencer({
                   style={{
                     padding: '5px 10px',
                     fontSize: '0.8rem',
-                    borderRadius: 2,
-                    background: '#0d0b09',
-                    border: '1px solid #3a2c1e',
-                    color: '#efe6d5',
+                    borderRadius: 6,
+                    background: '#0a0908',
+                    border: '1px solid #2a241d',
+                    color: '#f5f0e7',
                     opacity: currentIdx >= totalStepsCount - 1 ? 0.45 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -793,11 +873,13 @@ export default function KataSequencer({
           </div>
 
           {/* Кнопки воспроизведения, паузы и повтора */}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <button
+              type="button"
               className="btn btn-primary"
               style={{ minWidth: 140, padding: '6px 14px', fontSize: '0.85rem' }}
               onClick={() => {
+                clearAutoAdvanceTimer();
                 setScrubProgress(null);
                 if (!hasStarted) {
                   setHasStarted(true);
@@ -807,8 +889,9 @@ export default function KataSequencer({
                     setIsPlaying(true);
                   }
                 } else {
-                  if (playbackMode === 'full' && currentTime >= totalDuration - 0.1) {
+                  if (playbackMode === 'full' && currentTime >= actualTotalDuration - 0.1) {
                     setCurrentIdx(0);
+                    if (onStepChange) onStepChange(0);
                     setCurrentTime(0);
                     setReplayTrigger((prev) => prev + 1);
                     setIsPlaying(true);
@@ -833,14 +916,17 @@ export default function KataSequencer({
               )}
             </button>
             <button
+              type="button"
               className="btn"
               style={{ padding: '6px 12px', fontSize: '0.85rem' }}
               onClick={() => {
+                clearAutoAdvanceTimer();
                 setScrubProgress(null);
                 setHasStarted(true);
                 setIsPlaying(true);
                 if (playbackMode === 'full') {
                   setCurrentIdx(0);
+                  if (onStepChange) onStepChange(0);
                   setCurrentTime(0);
                 }
                 setReplayTrigger((prev) => prev + 1);
@@ -862,8 +948,10 @@ export default function KataSequencer({
                 pointerEvents: hasStarted ? 'auto' : 'none',
               }}
               onClick={() => {
+                clearAutoAdvanceTimer();
                 setHasStarted(false);
                 setIsPlaying(false);
+                setIsContinuous(false);
                 setCurrentIdx(0);
                 setScrubProgress(null);
                 setCurrentTime(0);
@@ -879,19 +967,71 @@ export default function KataSequencer({
             </button>
             {playbackMode === 'steps' && (
               <button
+                type="button"
                 className="btn"
+                data-testid="kata-continuous-toggle"
                 style={{
                   padding: '6px 12px',
                   fontSize: '0.85rem',
-                  border: isLooping ? '1px solid var(--color-gold, #c5a059)' : undefined,
-                  color: isLooping ? 'var(--color-gold, #c5a059)' : 'var(--color-text-muted, #a0a0a0)',
+                  border: isContinuous ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.16)',
+                  background: isContinuous ? 'rgba(16, 185, 129, 0.18)' : undefined,
+                  color: isContinuous ? '#6ee7b7' : 'var(--color-text-muted, #a0a0a0)',
+                  fontWeight: isContinuous ? 700 : 500,
                 }}
-                onClick={() => setIsLooping(!isLooping)}
-                title={isLooping ? 'Зацикливание включено' : 'Автопереход к следующему шагу включен'}
+                onClick={() => {
+                  clearAutoAdvanceTimer();
+                  const next = !isContinuous;
+                  setIsContinuous(next);
+                  if (next) {
+                    setIsLooping(false);
+                    setScrubProgress(null);
+                    setHasStarted(true);
+                    setIsPlaying(true);
+                    if (!hasStarted || currentIdx >= totalStepsCount - 1) {
+                      selectStep(0);
+                    } else {
+                      setReplayTrigger((prev) => prev + 1);
+                    }
+                  }
+                }}
+                title={isContinuous ? 'Непрерывный автопереход по шагам включен' : 'Включить непрерывный автопереход от шага к шагу'}
               >
-                {isLooping ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Repeat size={13} /> Зациклить</span> : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Play size={13} /> Автопереход</span>}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Play size={13} fill={isContinuous ? 'currentColor' : 'none'} /> Непрерывно
+                </span>
               </button>
             )}
+            <button
+              type="button"
+              className="btn"
+              data-testid="kata-loop-toggle"
+              style={{
+                padding: '6px 12px',
+                fontSize: '0.85rem',
+                border: isLooping ? '1px solid var(--color-gold, #c5a059)' : '1px solid rgba(255, 255, 255, 0.16)',
+                background: isLooping ? 'rgba(197, 160, 89, 0.16)' : undefined,
+                color: isLooping ? 'var(--color-gold, #c5a059)' : 'var(--color-text-muted, #a0a0a0)',
+                fontWeight: isLooping ? 700 : 500,
+              }}
+              onClick={() => {
+                clearAutoAdvanceTimer();
+                const next = !isLooping;
+                setIsLooping(next);
+                if (next) {
+                  setIsContinuous(false);
+                  setScrubProgress(null);
+                  setHasStarted(true);
+                  setIsPlaying(true);
+                }
+              }}
+              title={
+                playbackMode === 'full'
+                  ? (isLooping ? 'Непрерывный повтор всего ката по кругу включен' : 'Повторять всё ката по кругу')
+                  : (isLooping ? 'Зацикливание текущего шага включено' : 'Включить зацикливание текущего шага')
+              }
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Repeat size={13} /> Зациклить</span>
+            </button>
           </div>
 
           {/* Селектор скорости (Slow-Mo / Fast) — Задача 10: четкий контрастный дизайн, без "черного на черном" */}
@@ -927,34 +1067,34 @@ export default function KataSequencer({
         {/* Слайдер таймлайна в режиме полного ката */}
         {playbackMode === 'full' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #a0a0a0)', minWidth: 40 }}>
-              {currentTime.toFixed(1)}с
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #a0a0a0)', minWidth: 44 }}>
+              {Math.min(currentTime, actualTotalDuration).toFixed(1)}с
             </span>
             <input
               type="range"
               min="0"
-              max={totalDuration}
+              max={actualTotalDuration}
               step="0.05"
-              value={currentTime}
+              value={Math.min(currentTime, actualTotalDuration)}
               onChange={(e) => {
                 const val = parseFloat(e.target.value);
                 setCurrentTime(val);
-                // Поиск шага по времени в режиме клиповой композиции
-                const targetIdx = composedSteps.findIndex((s) => val >= s.startTime && val <= s.endTime);
-                const activeIdx = targetIdx !== -1 ? targetIdx : (val < (composedSteps[0]?.startTime || 0) ? 0 : composedSteps.length - 1);
+                // Поиск шага по времени в режиме клиповой композиции с реальными длительностями клипов
+                const targetIdx = timelineSteps.findIndex((s) => val >= s.startTime && val <= s.endTime);
+                const activeIdx = targetIdx !== -1 ? targetIdx : (val < (timelineSteps[0]?.startTime || 0) ? 0 : Math.max(0, timelineSteps.length - 1));
                 if (activeIdx !== currentIdx) {
                   setCurrentIdx(activeIdx);
                   if (onStepChange) onStepChange(activeIdx);
                 }
-                const activeStep = composedSteps[activeIdx];
+                const activeStep = timelineSteps[activeIdx];
                 const stepDuration = activeStep?.duration || 1.0;
                 const stepProgress = stepDuration > 0 ? (val - (activeStep.startTime || 0)) / stepDuration : 0;
                 setScrubProgress(Math.max(0, Math.min(1, stepProgress)));
               }}
               style={{ flex: 1, accentColor: 'var(--color-gold, #c5a059)', cursor: 'pointer' }}
             />
-            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #a0a0a0)', minWidth: 40 }}>
-              {totalDuration.toFixed(1)}с
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #a0a0a0)', minWidth: 44, textAlign: 'right' }}>
+              {actualTotalDuration.toFixed(1)}с
             </span>
           </div>
         )}

@@ -215,6 +215,18 @@ export default function KataListPage() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
   const searchBoxRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Избранные ката (Задача 8)
   const { kataFavorites, isKataFavorite, toggle: toggleFavorite, fetchFavorites, loaded: favsLoaded } = useFavoritesStore();
@@ -442,20 +454,15 @@ export default function KataListPage() {
 
   return (
     <div className="container kata-atlas">
-      {/* 1. ЭДИЦИОННЫЙ ЗАГОЛОВОК ДОДЗЁ */}
+      {/* 1. ЭДИЦИОННЫЙ ЗАГОЛОВОК ДОДЗЁ (FIGMA BUDO MINIMALISM) */}
       <header className="atlas-header">
         <div className="atlas-header__brand-block">
           <div className="atlas-header__eyebrow-row">
-            <span className="atlas-header__eyebrow">Шотокан Каратэдо · Традиционный канон (型)</span>
-            <HankoSeal text="型" size="sm" variant="vermilion" shape="square" />
+            <span className="atlas-header__eyebrow">ШОТОКАН КАРАТЭДО · КАНОН 26 ФОРМ</span>
           </div>
           <div className="atlas-header__title-row">
-            <ShotokanTiger size={38} color="var(--gold)" className="atlas-header__tiger" />
-            <h1 className="atlas-header__title">Атлас 26 Ката</h1>
+            <h1 className="atlas-header__title">Атлас 26 Ката · Павильоны мастерства</h1>
           </div>
-          <p className="atlas-header__subtitle">
-            Интерактивный свод канонических форм мастера Гитина Фунакоси: биомеханика, пошаговая геометрия и 3D-разбор.
-          </p>
         </div>
 
         <div className="atlas-header__controls">
@@ -472,7 +479,7 @@ export default function KataListPage() {
               className={`atlas-view-toggle__btn ${viewMode === 'table' ? 'active' : ''}`}
               onClick={() => setViewMode('table')}
             >
-              Сводный реестр
+              Реестр таблицей
             </button>
           </div>
 
@@ -485,23 +492,23 @@ export default function KataListPage() {
         </div>
       </header>
 
-      {/* 2. ПАНЕЛЬ ПОИСКА И СОРТИРОВКИ С АУТЕНТИЧНЫМ ДИЗАЙНОМ */}
+      {/* 2. ПАНЕЛЬ ПОИСКА И СОРТИРОВКИ */}
       <div className="atlas-search-section">
         <div className="atlas-search-strip">
           <div className="atlas-search-box" ref={searchBoxRef}>
             <div className="atlas-search-icon-badge">
-              <SearchIcon size={19} color="#d4a24c" className="atlas-search-icon" />
+              <SearchIcon size={16} color="#D8AE56" className="atlas-search-icon" />
             </div>
             <input
+              ref={searchInputRef}
               type="text"
               className="atlas-search-input"
               value={search}
-              style={{ paddingLeft: '3.8rem' }}
               onFocus={() => setShowSuggestions(true)}
               onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder="Поиск по названию ката (Хэйан, Бассай-дай, Канку-дай, Эмпи, Унсу)…"
+              placeholder="Поиск ката по названию или кандзи (Хэйан, Бассай-Дай, Эмпи, Унсу)..."
             />
-            {search && (
+            {search ? (
               <button
                 type="button"
                 className="atlas-search-clear-btn"
@@ -514,6 +521,8 @@ export default function KataListPage() {
               >
                 <X size={14} />
               </button>
+            ) : (
+              <span className="atlas-search-kbd">⌘K</span>
             )}
 
             {/* Задача 2: Выпадающие динамические подсказки */}
@@ -632,16 +641,13 @@ export default function KataListPage() {
       ) : viewMode === 'atlas' ? (
         /* 4. СТИЛЬ 2 «БУДО-ДЗЁ» — 2-КОЛОНОЧНЫЙ ВЕРСТАК (СПОТЛАЙТ + РЕЕСТР КАТА) */
         <div className="atlas-workbench">
-          {/* ЛЕВАЯ КОЛОНКА: ИЗБРАННАЯ КАТА В ФОКУСЕ */}
+          {/* ЛЕВАЯ КОЛОНКА: ИЗБРАННАЯ КАТА В ФОКУСЕ (FIGMA SPOTLIGHT) */}
           {activeKata ? (
             <aside className="atlas-spotlight">
               <div className="atlas-spotlight__eyebrow">
-                <div className="atlas-spotlight__eyebrow-left">
-                  <BeltBadge belt={getKataBeltInfo(activeKata)} size="sm" />
-                  <span className="atlas-spotlight__badge-kanji">
-                    {getKataKanji(activeKata)} · {formatSteps(activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34))}
-                  </span>
-                </div>
+                <span className="atlas-spotlight__badge-kanji">
+                  ФОКУС · {getKataKanji(activeKata)} · {formatSteps(activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34)).toUpperCase()}
+                </span>
                 <HankoSeal
                   text={getKataKanji(activeKata).slice(0, 2)}
                   size="sm"
@@ -650,12 +656,7 @@ export default function KataListPage() {
                 />
               </div>
 
-              <div>
-                <h2 className="atlas-spotlight__title">{activeKata.Title}</h2>
-                <div className="atlas-spotlight__subtitle-meta">
-                  {activeKata.Style || 'Шотокан Каратэдо'} · 3D-разбор с моделью додзё
-                </div>
-              </div>
+              <h2 className="atlas-spotlight__title">{activeKata.Title}</h2>
 
               <div className="atlas-spotlight__visual">
                 <img
@@ -674,14 +675,11 @@ export default function KataListPage() {
                   aria-label="Избранное"
                 >
                   {isKataFavorite(activeKata.Kata_ID) ? (
-                    <Heart size={16} fill="#ef4444" color="#ef4444" />
+                    <Heart size={15} fill="#C9332B" color="#FF6B63" />
                   ) : (
-                    <Heart size={16} color="#efe6d5" strokeWidth={2} />
+                    <Heart size={15} color="#C5BCB0" strokeWidth={2} />
                   )}
                 </button>
-                <span className="atlas-spotlight__visual-caption">
-                  3D Аватар · Биомеханика и эмбусэн
-                </span>
               </div>
 
               <p className="atlas-spotlight__desc">
@@ -694,17 +692,17 @@ export default function KataListPage() {
                   <span className="atlas-spotlight__stat-val">
                     {activeKata.Steps?.length || (activeKata.Difficulty === 'beginner' ? 21 : 34)}
                   </span>
-                  <span className="atlas-spotlight__stat-lbl">Движений</span>
+                  <span className="atlas-spotlight__stat-lbl">Шагов</span>
                 </div>
                 <div className="atlas-spotlight__stat-item">
                   <span className="atlas-spotlight__stat-val">
-                    {activeKata.Style || 'Шотокан'}
+                    {getKataBeltInfo(activeKata).kyu}
                   </span>
-                  <span className="atlas-spotlight__stat-lbl">Традиция</span>
+                  <span className="atlas-spotlight__stat-lbl">Пояс</span>
                 </div>
                 <div className="atlas-spotlight__stat-item">
                   <span className="atlas-spotlight__stat-val">3D</span>
-                  <span className="atlas-spotlight__stat-lbl">Пошагово</span>
+                  <span className="atlas-spotlight__stat-lbl">Симуляция</span>
                 </div>
               </div>
 
@@ -713,28 +711,17 @@ export default function KataListPage() {
                   to={`/kata/${activeKata.Kata_ID}`}
                   className="btn btn-primary atlas-spotlight__launch"
                 >
-                  <span>Запустить 3D-разбор</span>
-                  <span>→</span>
+                  <span>Открыть в 3D Додзё →</span>
                 </Link>
 
                 <div className="atlas-spotlight__secondary">
                   <Link
-                    to={`/bunkai?search=${encodeURIComponent(activeKata.Title?.split(' ')[0] || '')}`}
-                    className="btn btn-secondary btn-sm"
+                    to={`/bunkai?kataId=${activeKata.Kata_ID}`}
+                    className="btn btn-subtle btn-sm"
+                    style={{ flex: 1, justifyContent: 'center' }}
                   >
-                    Бункай ката
+                    Смотреть разборы Бункай
                   </Link>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${isKataFavorite(activeKata.Kata_ID) ? 'btn-primary' : 'btn-subtle'}`}
-                    onClick={() => toggleFavorite('kata', activeKata.Kata_ID)}
-                  >
-                    {isKataFavorite(activeKata.Kata_ID) ? (
-                      <><Heart size={14} fill="#ef4444" color="#ef4444" /> В избранном</>
-                    ) : (
-                      <><Heart size={14} /> В избранное</>
-                    )}
-                  </button>
                   {activeKata.Video_URL && (
                     <button
                       type="button"
@@ -843,6 +830,12 @@ export default function KataListPage() {
                         }
                       }}
                     >
+                      {/* Верхняя полоса пояса Оби (как makeKataCard в Figma) */}
+                      <div
+                        className="atlas-tile__belt-strip"
+                        style={{ backgroundColor: belt.colorHex }}
+                      />
+
                       <div className="atlas-tile__media">
                         <img
                           src={getKataThumbnail(item)}
@@ -852,6 +845,9 @@ export default function KataListPage() {
                           decoding="async"
                         />
                         <div className="atlas-tile__media-overlay" />
+                        <span className="atlas-tile__num-badge">
+                          {String(idx + 1).padStart(2, '0')} · {belt.kyu.toUpperCase()}
+                        </span>
                         <button
                           type="button"
                           className={`atlas-tile__fav-btn ${isKataFavorite(item.Kata_ID) ? 'active' : ''}`}
@@ -863,32 +859,27 @@ export default function KataListPage() {
                           aria-label="Избранное"
                         >
                           {isKataFavorite(item.Kata_ID) ? (
-                            <Heart size={15} fill="#ef4444" color="#ef4444" />
+                            <Heart size={14} fill="#C9332B" color="#FF6B63" />
                           ) : (
-                            <Heart size={15} color="#efe6d5" strokeWidth={2} />
+                            <Heart size={14} color="#C5BCB0" strokeWidth={2} />
                           )}
                         </button>
-                        <div
-                          className="atlas-tile__belt-ribbon"
-                          style={{ backgroundColor: belt.colorHex }}
-                        />
                       </div>
 
                       <div className="atlas-tile__content">
                         <div>
                           <div className="atlas-tile__top">
-                            <span className="atlas-tile__num-kyu">
-                              #{String(idx + 1).padStart(2, '0')} · {belt.kyu}
-                            </span>
+                            <h4 className="atlas-tile__title">{item.Title}</h4>
                             <span className="atlas-tile__kanji">{kanji}</span>
                           </div>
-
-                          <h4 className="atlas-tile__title">{item.Title}</h4>
+                          {item.Description && (
+                            <p className="atlas-tile__desc">{item.Description}</p>
+                          )}
                         </div>
 
                         <div className="atlas-tile__footer">
                           <span className="atlas-tile__meta">
-                            {formatSteps(stepsCount)} · {belt.name}
+                            {belt.name} · {formatSteps(stepsCount)}
                           </span>
                           <Link
                             to={`/kata/${item.Kata_ID}`}

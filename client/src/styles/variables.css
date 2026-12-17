@@ -1,127 +1,143 @@
 /* =========================================================
-   VARIABLES.CSS — Стиль 2 «Будо-дзё» (Хонбу Додзё)
-   Чёрный лак Уруси, кипарис Хиноки, решётка Сёдзи,
-   позолота Кинцуги и киноварные печати Ханко.
+   VARIABLES.CSS — Modern Dark Budo Minimalism v2.0
+   Токены: Суми (#0A0908), Уголь (#12100E), Кинцуги Gold (#D8AE56),
+   Киноварная печать Ханко (#C9332B), Нефрит телеметрии (#3FB884).
    ========================================================= */
 
 :root {
-  /* --- Поверхности: Лак Уруси и тёплое дерево Хиноки --- */
-  --bg-canvas: #0d0b09;           /* Чёрный лак Уруси */
-  --bg-surface: #15110d;          /* Тёмный кипарис Хиноки */
-  --bg-subtle: #1b1610;           /* Приподнятая панель Хиноки */
-  --bg-hover: #241c14;            /* Подсветка деревянной секции */
-  --bg-panel: #15110d;
-  --bg-panel-light: #1d1711;
-  --bg-panel-elevated: #251d15;
-  --bg-surface-translucent: rgba(13, 11, 9, 0.94);
+  /* --- Поверхности: Суми, Уголь и Приподнятые панели --- */
+  --bg-canvas: #0a0908;           /* Холст Суми (bg/sumi) */
+  --bg-surface: #12100e;          /* Карточка / Уголь (bg/charcoal) */
+  --bg-subtle: #1a1714;           /* Поля и панели (bg/elevated) */
+  --bg-hover: #241e17;            /* Активное состояние (bg/active) */
+  --bg-panel: #12100e;
+  --bg-panel-light: #1a1714;
+  --bg-panel-elevated: #1a1714;
+  --bg-surface-translucent: rgba(10, 9, 8, 0.92);
 
   /* --- Архитектурные материалы Додзё --- */
-  --wood-dark: #110d0a;
-  --wood-medium: #1d1711;
-  --wood-border: #3a2c1e;         /* Кедровый стык */
-  --wood-grain: #493827;
-  --wood-highlight: #5a442e;      /* Высветленный кедровый брус */
-  --wood-frame: #2e2318;
-  --wood-lacquer: #14100c;
-  --timber-medium: #3a2c1e;
+  --wood-dark: #0e0c0a;
+  --wood-medium: #1a1714;
+  --wood-border: #2a241d;         /* Тонкий контур 1px (border/hairline) */
+  --wood-grain: #383026;
+  --wood-highlight: #2a241d;
+  --wood-frame: #241e17;
+  --wood-lacquer: #12100e;
+  --timber-medium: #2a241d;
 
-  /* Татами (плетёные соломенные маты и окантовка хэри) */
-  --tatami-base: #191611;
-  --tatami-straw: #362f23;
-  --tatami-border: #4a3d2b;
+  /* Татами (глубокий тёмный татами) */
+  --tatami-base: #12100e;
+  --tatami-straw: #241e17;
+  --tatami-border: #2a241d;
   --tatami-accent: #9b8c6e;
-  --tatami-heriborder: #282219;
+  --tatami-heriborder: #1a1714;
 
-  /* Рисовая бумага Васи (для вкладок Менкё и акцентов) */
-  --paper-washi: #f1e9dc;
+  /* Рисовая бумага Васи */
+  --paper-washi: #f5f0e7;
   --paper-washi-dim: #e3d7c3;
   --paper-parchment: #ece2d0;
   --paper-aged: #dfd4c0;
-  --paper-dark: #201a14;
-  --paper-card-bg: #15110d;
-  --paper-card-border: #3a2c1e;
+  --paper-dark: #1a1714;
+  --paper-card-bg: #12100e;
+  --paper-card-border: #2a241d;
 
   /* Решётка Сёдзи и Кумико */
-  --shoji-frame: #3a2c1e;
-  --shoji-grid: rgba(210, 168, 78, 0.12);
-  --shoji-paper: rgba(245, 236, 218, 0.045);
-  --shoji-paper-glow: rgba(245, 236, 218, 0.08);
+  --shoji-frame: #2a241d;
+  --shoji-grid: rgba(216, 174, 86, 0.08);
+  --shoji-paper: rgba(245, 240, 231, 0.04);
+  --shoji-paper-glow: rgba(245, 240, 231, 0.07);
 
-  /* --- Типографика (Небелёный хлопок доги) --- */
-  --text-primary: #f4efe6;
-  --text-secondary: #c9bfb0;
-  --text-muted: #8b8071;
+  /* --- Типографика --- */
+  --text-primary: #f5f0e7;        /* Основной текст (text/primary) */
+  --text-secondary: #c5bcb0;      /* Вторичный текст (text/secondary) */
+  --text-muted: #82786b;          /* Приглушённый текст (text/muted) */
+  --text-ink: #12100e;            /* Текст на золотом фоне (text/ink) */
   --text-faint: #574e42;
   --text-main: var(--text-primary);
   --paper: var(--bg-canvas);
+  --bg-void: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-subtle);
+  --ink-deep: var(--text-ink);
+  --ink-soft: var(--text-secondary);
   --washi: var(--text-primary);
   --washi-dim: var(--text-secondary);
   --washi-muted: var(--text-muted);
 
-  /* --- Киноварная печать Ханко (Шу-иро / 朱色) --- */
-  --accent-red: #bc2a22;
-  --accent-red-hover: #d4372e;
-  --accent-red-subtle: rgba(188, 42, 34, 0.16);
-  --accent-red-border: rgba(188, 42, 34, 0.45);
+  /* --- Киноварная печать Ханко (accent/hanko) --- */
+  --accent-red: #c9332b;
+  --accent-red-hover: #e24d45;
+  --accent-red-subtle: #261210;   /* bg/hanko-soft */
+  --accent-red-border: #c9332b;
   --crimson: var(--accent-red);
-  --crimson-bright: #d94138;
-  --crimson-glow: rgba(188, 42, 34, 0.3);
+  --crimson-bright: #e24d45;
+  --crimson-glow: rgba(201, 51, 43, 0.3);
   --red: var(--accent-red);
-  --red-light: #d4372e;
-  --red-seal: #bc2a22;
-  --hanko-bg: #bc2a22;
-  --hanko-border: #d94138;
+  --red-light: #ff8b84;
+  --red-seal: #c9332b;
+  --hanko-bg: #c9332b;
+  --hanko-border: #e24d45;
 
-  /* --- Позолота Кинцуги и состаренная латунь (金継ぎ) --- */
-  --vector-line: #3a2c1e;
-  --vector-active: #bc2a22;
-  --gold: #d2a84e;
+  /* --- Позолота Кинцуги (accent/gold) --- */
+  --vector-line: #2a241d;
+  --vector-active: #c9332b;
+  --gold: #d8ae56;
   --gold-soft: #e0be72;
-  --gold-bright: #eccf8c;
+  --gold-bright: #f0d594;
   --gold-dark: #9d7d3a;
-  --gold-border: #5a442e;
-  --gold-glow: rgba(210, 168, 78, 0.25);
-  --gold-subtle: rgba(210, 168, 78, 0.1);
+  --gold-border: #7a5e2e;         /* border/gold */
+  --gold-glow: rgba(216, 174, 86, 0.22);
+  --gold-subtle: rgba(216, 174, 86, 0.1);
 
-  /* --- Архитектурные границы и фокусы --- */
-  --border: #3a2c1e;
-  --border-subtle: #251d14;
-  --border-faint: #19140e;
-  --border-focus: #d2a84e;
-  --border-highlight: #5a442e;
+  /* --- Границы и фокусы --- */
+  --border: #2a241d;              /* border/hairline */
+  --border-subtle: #1f1b17;
+  --border-faint: #171411;
+  --border-focus: #d8ae56;
+  --border-highlight: #7a5e2e;
 
   /* --- Пояса Шотокан (Оби / 帯) --- */
-  --belt-white: #f4efe6;
-  --belt-yellow: #d6a222;
+  --belt-white: #efeae1;
+  --belt-yellow: #d9a426;
   --belt-orange: #dd6e1c;
   --belt-green: #2e7d4b;
-  --belt-blue: #27619a;
-  --belt-brown: #804c24;
-  --belt-black: #14100c;
+  --belt-blue: #2b66a1;
+  --belt-red: #c9332b;
+  --belt-brown: #824d25;
+  --belt-black: #171411;
 
   /* --- Статусы --- */
-  --danger: #d4372e;
-  --success: #4a8f63;
-  --warning: #d2a84e;
+  --danger: #e24d45;
+  --success: #3fb884;             /* accent/jade */
+  --warning: #d8ae56;
 
-  /* --- Шрифты (Cormorant Garamond для кириллицы + Noto Serif JP + Inter) --- */
+  /* --- Шрифты (Cormorant Garamond + Inter + JetBrains Mono + Noto Serif JP) --- */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Cormorant Garamond', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
   --font-display: var(--font-serif);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-kanji: 'Noto Serif JP', 'Shippori Mincho', serif;
+  --font-jp: var(--font-kanji);
   --font-brush: 'Yuji Boku', 'Noto Serif JP', serif;
   --font-body: var(--font-sans);
 
-  /* --- Строгие плотницкие пропорции Додзё --- */
-  --radius-xs: 2px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
+  /* --- Скругления и отступы UI Kit --- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-pill: 9999px;
-  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.55);
-  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.6);
-  --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.72);
-  --shadow-dojo: 0 18px 50px rgba(0, 0, 0, 0.85);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 16px 36px rgba(0, 0, 0, 0.62);
+  --shadow-dojo: 0 20px 52px rgba(0, 0, 0, 0.78);
+  --glow-gold: 0 0 20px rgba(216, 174, 86, 0.22);
+  --glow-hanko: 0 4px 14px rgba(201, 51, 43, 0.30);
 
   /* --- Z-индексы --- */
   --z-header: 1000;

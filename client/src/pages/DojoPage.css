@@ -19,52 +19,144 @@
 .dojo-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius-sm);
-  padding: 1.5rem;
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .dojo-card:hover {
-  border-color: var(--gold);
-  background: var(--bg-subtle);
+  border-color: var(--gold-border);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-lift);
+}
+
+.dojo-card__preview {
+  position: relative;
+  height: 158px;
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.dojo-card__preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dojo-card__preview-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 9, 8, 0.18) 0%, rgba(10, 9, 8, 0.85) 100%);
+  pointer-events: none;
+}
+
+.dojo-card__preview-pill {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: rgba(10, 9, 8, 0.88);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--gold-bright);
+}
+
+.dojo-card__preview .dojo-card__seal {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  background: var(--accent-red);
+  border: 1px solid var(--hanko-border);
+  color: #fffdf9;
+  box-shadow: var(--glow-hanko);
+}
+
+.dojo-card__body {
+  padding: 1.25rem 1.35rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
 }
 
 .dojo-card__header {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  margin-bottom: 1rem;
+  padding: 1.25rem 1.35rem 0;
+  margin-bottom: 0.75rem;
+}
+
+.dojo-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1.35rem 1.35rem;
+  margin-top: 0.5rem;
+}
+
+.dojo-card__actions-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.dojo-card__actions-main .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  font-size: 0.8rem;
+}
+
+.dojo-card__actions-manage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.dojo-card__actions-manage .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  font-size: 0.76rem;
 }
 
 .dojo-card__seal {
-  width: 52px;
-  height: 52px;
-  min-width: 52px;
-  min-height: 52px;
-  background: linear-gradient(135deg, rgba(212, 162, 76, 0.15) 0%, rgba(212, 162, 76, 0.05) 100%);
-  border: 1px solid var(--gold-border);
-  border-radius: var(--radius-sm);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  background: var(--accent-red);
+  border: 1px solid var(--hanko-border);
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-kanji);
-  font-size: 1.05rem;
-  line-height: 1.1;
-  letter-spacing: -0.5px;
-  color: var(--gold);
+  font-size: 0.95rem;
+  line-height: 1;
+  color: #fffdf9;
+  box-shadow: var(--glow-hanko);
   flex-shrink: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 2px 4px;
+  padding: 2px;
   box-sizing: border-box;
 }
 
@@ -74,10 +166,12 @@
 }
 
 .dojo-card__name {
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  line-height: 1.22;
 }
 
 .dojo-card__sensei {
@@ -101,12 +195,6 @@
   border-top: 1px solid var(--border-subtle);
   font-size: 0.8rem;
   color: var(--text-muted);
-}
-
-.dojo-card__actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
 }
 
 /* Модальное окно участников Додзё */

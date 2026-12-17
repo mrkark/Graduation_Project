@@ -10,6 +10,7 @@ import LazySection from '../components/ui/LazySection';
 import { resolveKataSlug } from '../three/kataMotionUtils';
 import { directionToFacingDeg, normalizeDirectionLabel } from '../data/shotokanTechniques';
 import { HankoSeal, ShotokanTiger } from '../components/ui/JapaneseDecor';
+import TatamiRadarWidget from '../components/ui/TatamiRadarWidget';
 import { Heart, Check, Edit3 } from 'lucide-react';
 import './KataDetailPage.css';
 
@@ -369,11 +370,11 @@ export default function KataDetailPage() {
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: '#0d0b09',
-                      color: 'var(--gold, #d2a84e)',
+                      background: '#0a0908',
+                      color: 'var(--gold, #d8ae56)',
                     }}
                   >
-                    <ShotokanTiger size={36} color="var(--gold, #d2a84e)" />
+                    <ShotokanTiger size={36} color="var(--gold, #d8ae56)" />
                     <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
                       Инициализация 3D сцены Додзё и кинематики ката…
                     </p>
@@ -474,6 +475,24 @@ export default function KataDetailPage() {
                 <p className="kata-rail__note">{activeStep.Description}</p>
               )}
             </div>
+
+            <TatamiRadarWidget
+              compact
+              distanceM={1.25}
+              entryAngleDeg={parseInt(String(activeStep?.Direction || '0').match(/-?\d+/)?.[0] || '0', 10)}
+              toriYawDeg={0}
+              ukeYawDeg={180}
+              toriLabel="Каратэка · Вектор"
+              ukeLabel="Направление взгляда"
+              title="ОСЬ ЭМБУСЭНА (ЯКСОКУ)"
+            />
+
+            <Link
+              to={kata?.RelatedBunkai?.[0]?.Bunkai_ID ? `/bunkai/${kata.RelatedBunkai[0].Bunkai_ID}` : `/bunkai/new?kataId=${id}`}
+              className="kata-rail__bunkai-link"
+            >
+              {kata?.RelatedBunkai?.[0]?.Bunkai_ID ? 'Открыть Бункай этого ката →' : 'Разобрать в 3D Студии →'}
+            </Link>
 
             <div className="kata-rail__list" role="listbox" aria-label="Пошаговый реестр ката">
               {effectiveSteps.map((step, idx) => {

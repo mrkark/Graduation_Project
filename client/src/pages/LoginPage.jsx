@@ -38,55 +38,88 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card panel">
-        <div className="auth-card__header">
-          <div className="auth-card__crest">
-            <ShotokanTiger size={40} color="var(--gold)" />
+      {/* Левый пролёт: Dojo Sanctuary Artwork */}
+      <aside className="auth-sanctuary" aria-label="Традиционное Додзё Шотокан">
+        <img
+          src="/assets/budo/dojo_hall.jpg"
+          alt="Зал традиционного японского Додзё"
+          className="auth-sanctuary__img"
+          loading="eager"
+          decoding="sync"
+        />
+        <div className="auth-sanctuary__scrim" />
+
+        <div className="auth-sanctuary__brand">
+          <ShotokanTiger size={34} color="var(--gold)" />
+          <div>
+            <div className="auth-sanctuary__brand-title">BUNKAI EXPLORER</div>
+            <div className="auth-sanctuary__brand-sub">ШОТОКАН КАРАТЭДО · 松濤館流</div>
           </div>
-          <div className="auth-card__title-row">
-            <h1>Вход в Додзё</h1>
-            <HankoSeal text="入門" size="md" variant="vermilion" shape="square" />
-          </div>
-          <p className="auth-sub">
-            Войдите, чтобы продолжить изучение ката, анализировать бункай и тренироваться вместе с додзё.
-          </p>
         </div>
 
-        <form onSubmit={onSubmit} className="auth-form" autoComplete="off">
-          <div className="field">
-            <label htmlFor="username">Имя пользователя / Каратека</label>
-            <input
-              id="username"
-              required
-              value={form.username}
-              onChange={update('username')}
-              autoComplete="off"
-              placeholder="Введите имя пользователя"
-            />
+        <div className="auth-sanctuary__card">
+          <blockquote className="auth-sanctuary__quote">
+            «Каратэ начинается и заканчивается поклоном.»
+          </blockquote>
+          <div className="auth-sanctuary__quote-meta">
+            <span>Гитин Фунакоси · Основатель Шотокан</span>
+            <span className="auth-sanctuary__quote-jp">礼に始まり礼に終る</span>
           </div>
-          <div className="field">
-            <label htmlFor="password">Секретный пароль</label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={form.password}
-              onChange={update('password')}
-              autoComplete="new-password"
-              placeholder="Введите пароль"
-            />
+        </div>
+      </aside>
+
+      {/* Правый пролёт: карточка авторизации */}
+      <div className="auth-stage">
+        <div className="auth-card">
+          <div className="auth-card__top">
+            <div>
+              <span className="auth-card__kicker">ВРАТА ДОДЗЁ · 入門</span>
+              <h1>Вход в систему</h1>
+            </div>
+            <HankoSeal text="入門" size="md" variant="vermilion" shape="square" />
           </div>
 
-          {error && <p className="auth-error">{error}</p>}
+          <p className="auth-sub">
+            Продолжите изучение 26 канонических ката в 3D, конструируйте бункай и тренируйтесь вместе со своей школой.
+          </p>
 
-          <button className="btn btn-primary auth-submit-btn" type="submit" disabled={loading}>
-            {loading ? 'Вход…' : 'Войти в зал →'}
-          </button>
-        </form>
+          <form onSubmit={onSubmit} className="auth-form" autoComplete="off">
+            <div className="field">
+              <label htmlFor="username">Имя пользователя / Каратека</label>
+              <input
+                id="username"
+                required
+                value={form.username}
+                onChange={update('username')}
+                autoComplete="off"
+                placeholder="Введите логин..."
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="password">Пароль</label>
+              <input
+                id="password"
+                type="password"
+                required
+                value={form.password}
+                onChange={update('password')}
+                autoComplete="new-password"
+                placeholder="Минимум 8 символов"
+              />
+            </div>
 
-        <p className="auth-alt">
-          Ещё нет аккаунта ученика? <Link to="/register">Зарегистрироваться</Link>
-        </p>
+            {error && <p className="auth-error">{error}</p>}
+
+            <button className="btn btn-primary auth-submit-btn" type="submit" disabled={loading}>
+              {loading ? 'Вход…' : 'Войти в зал Додзё →'}
+            </button>
+          </form>
+
+          <p className="auth-alt">
+            Нет аккаунта ученика?
+            <Link to="/register">Зарегистрироваться</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -140,6 +140,24 @@ export default defineConfig({
         secure: false,
         configure: handleProxyError,
       },
+      '/karateka_mannequin_rigged.glb': {
+        target: studioTarget,
+        changeOrigin: true,
+        secure: false,
+        configure: handleProxyError,
+      },
+      '/karateka_lowpoly.glb': {
+        target: studioTarget,
+        changeOrigin: true,
+        secure: false,
+        configure: handleProxyError,
+      },
+      '/js': {
+        target: studioTarget,
+        changeOrigin: true,
+        secure: false,
+        configure: handleProxyError,
+      },
       '/viewer': {
         target: studioTarget,
         changeOrigin: true,

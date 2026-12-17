@@ -5,7 +5,8 @@ import { getGeneralRoom, listRooms, listMessages, createPrivateRoom, getOrCreate
 import { listFriends } from '../api/friends';
 import { listMyDojos } from '../api/dojos';
 import { useAuthStore } from '../store/authStore';
-import { Home, User, X, Pin, MessageSquare, Edit3 } from 'lucide-react';
+import { User, X, Pin, MessageSquare, Edit3 } from 'lucide-react';
+import { DojoToriiIcon } from '../components/ui/JapaneseDecor';
 import './ChatPage.css';
 
 export default function ChatPage() {
@@ -244,7 +245,7 @@ export default function ChatPage() {
         <div className="chat-rooms">
           <div className="chat-rooms__heading" style={{ justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Home size={15} />
+              <DojoToriiIcon size={16} color="var(--gold)" />
               <span>Беседы</span>
             </div>
             {/* Задача 43: Быстрое создание чата */}
@@ -280,7 +281,7 @@ export default function ChatPage() {
                   className={`chat-modal-tab ${newChatTab === 'dojo' ? 'active' : ''}`}
                   onClick={() => setNewChatTab('dojo')}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Home size={14} /> Чат Додзё</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><DojoToriiIcon size={14} /> Чат Додзё</span>
                 </button>
                 <button
                   type="button"

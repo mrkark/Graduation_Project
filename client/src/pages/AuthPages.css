@@ -1,112 +1,254 @@
 /* =========================================================
-   AUTHPAGES.CSS — Вход и Регистрация (Традиционные Врата Додзё)
+   AUTHPAGES.CSS — Врата Додзё (Architectural Split-Screen)
+   Modern Dark Budo Minimalism
    ========================================================= */
 
 .auth-page {
-  min-height: calc(100vh - 72px);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, clamp(340px, 45vw, 688px)) minmax(380px, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background-color: var(--bg-canvas);
+  align-items: stretch;
+}
+
+.auth-page--register {
+  grid-template-columns: minmax(300px, clamp(320px, 40vw, 560px)) minmax(400px, 1fr);
+}
+
+@media (max-width: 980px) {
+  .auth-page,
+  .auth-page--register {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+  .auth-sanctuary {
+    display: none;
+  }
+}
+
+/* Левый пролёт: Framed Dojo Sanctuary */
+.auth-sanctuary {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  min-height: calc(100vh - 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+}
+
+.auth-sanctuary__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.auth-sanctuary__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 9, 8, 0.88) 0%,
+    rgba(10, 9, 8, 0.22) 34%,
+    rgba(10, 9, 8, 0.30) 65%,
+    rgba(10, 9, 8, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.auth-sanctuary__brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-sanctuary__brand-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.auth-sanctuary__brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.auth-sanctuary__card {
+  position: relative;
+  z-index: 2;
+  background: rgba(10, 9, 8, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-sanctuary__quote {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.auth-sanctuary__quote-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.auth-sanctuary__quote-jp {
+  font-family: var(--font-kanji);
+  color: var(--gold);
+}
+
+.auth-sanctuary__perks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+/* Правый пролёт: форма входа / регистрации */
+.auth-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
-  background-color: var(--bg-canvas);
-  background-image:
-    linear-gradient(90deg, var(--shoji-grid) 1px, transparent 1px),
-    linear-gradient(0deg, var(--shoji-grid) 1px, transparent 1px);
-  background-size: 116px 116px;
-  position: relative;
+  padding: 1.5rem 1rem;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 480px;
-  background: rgba(13, 11, 9, 0.94);
-  border: 1px solid var(--wood-highlight);
-  border-top: 3px solid var(--gold);
-  border-radius: var(--radius-sm);
-  padding: 2.15rem 2.35rem;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+  max-width: 468px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: clamp(1.5rem, 2.8vw, 2.25rem) clamp(1.4rem, 2.8vw, 2.35rem);
+  box-shadow: var(--shadow-dojo);
   position: relative;
 }
 
-.auth-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+.auth-card--wide {
+  max-width: 528px;
 }
 
-.auth-card__header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.auth-card__crest {
-  margin-bottom: 0.75rem;
-}
-
-.auth-card__title-row {
+.auth-card__top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.85rem;
-  margin-bottom: 0.5rem;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.auth-card__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 0.25rem;
+  display: block;
 }
 
 .auth-card h1 {
   font-size: 2rem;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
-  letter-spacing: 0.03em;
+  line-height: 1.15;
 }
 
 .auth-sub {
   color: var(--text-secondary);
-  font-size: 0.92rem;
-  text-align: center;
-  margin: 0.5rem 0 0;
+  font-size: 0.86rem;
+  margin: 0 0 1.5rem;
   line-height: 1.55;
-  max-width: 360px;
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.auth-form .field {
+  margin-bottom: 0;
+}
+
+.auth-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.auth-form-row > * {
+  min-width: 0;
+}
+
+.auth-form input,
+.auth-form select {
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 520px) {
+  .auth-form-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .auth-submit-btn {
   width: 100%;
-  margin-top: 1.5rem;
-  padding: 0.85rem 1.5rem;
-  font-size: 0.95rem;
+  margin-top: 0.5rem;
+  height: 44px;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
 }
 
 .auth-error {
-  background: rgba(184, 41, 41, 0.15);
+  background: var(--accent-red-subtle);
   border: 1px solid var(--accent-red);
-  color: #ff8585;
-  padding: 0.75rem 1rem;
+  color: #ff9e96;
+  padding: 0.7rem 0.95rem;
   border-radius: var(--radius-xs);
-  font-size: 0.85rem;
-  margin-bottom: 1.25rem;
+  font-size: 0.84rem;
+  margin: 0;
 }
 
 .auth-alt {
   text-align: center;
-  margin-top: 1.8rem;
-  padding-top: 1.25rem;
+  margin: 1.35rem 0 0;
+  padding-top: 1.1rem;
   border-top: 1px solid var(--border-subtle);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
@@ -114,28 +256,19 @@
   color: var(--gold);
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease;
+  margin-left: 0.35rem;
 }
 
 .auth-alt a:hover {
-  color: var(--accent-red);
+  color: var(--gold-bright);
   text-decoration: underline;
 }
 
 @media (max-width: 520px) {
-  .auth-page {
-    padding: 1.5rem 0.85rem;
-  }
   .auth-card {
-    padding: 1.8rem 1.25rem;
-    border-radius: var(--radius-xs);
+    padding: 1.6rem 1.25rem;
   }
   .auth-card h1 {
-    font-size: 1.5rem;
-  }
-  .auth-sub {
-    font-size: 0.85rem;
+    font-size: 1.6rem;
   }
 }
-
-

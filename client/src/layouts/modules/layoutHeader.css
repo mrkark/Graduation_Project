@@ -16,19 +16,19 @@
   padding-bottom: 4rem;
 }
 
-/* --- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (72px · Стиль 2 Будо-дзё) --- */
+/* --- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (70px · Modern Dark Budo Minimalism) --- */
 .navbar {
   position: sticky;
   top: 0;
   z-index: var(--z-header, 1000);
-  height: 72px;
-  background: linear-gradient(180deg, rgba(24, 19, 14, 0.97) 0%, rgba(15, 12, 9, 0.96) 100%);
+  height: 70px;
+  background: rgba(14, 12, 10, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--wood-highlight);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
 }
 
 /* Верхняя тонкая золотая кромка Кинцуги (Камидза) */
@@ -57,6 +57,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.85rem;
 }
 
 /* Логотип Bunkai Explorer: Тигр Шотокан + Название + Печать */
@@ -64,6 +65,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
+  flex-shrink: 0;
   text-decoration: none;
   transition: transform 0.18s ease;
 }
@@ -73,15 +75,15 @@
 }
 
 .navbar__logo-icon-wrap {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1f1a14 0%, #14110d 100%);
+  background: var(--bg-subtle);
   border: 1px solid var(--gold-border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px rgba(194, 159, 85, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   flex-shrink: 0;
 }
 
@@ -136,7 +138,9 @@
 .navbar__menu {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: clamp(0.65rem, 1.3vw, 1.65rem);
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 @media (max-width: 920px) {
@@ -159,6 +163,37 @@
   letter-spacing: 0.015em;
   background: transparent;
   border: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1160px) {
+  .navbar__container {
+    gap: 0.5rem;
+  }
+
+  .navbar__logo-text {
+    font-size: 0.92rem;
+  }
+
+  .navbar__menu {
+    gap: 0.52rem;
+  }
+
+  .navbar__link {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.1rem;
+  }
+
+  .navbar__link-kanji,
+  .navbar__logo-subtext,
+  .navbar__logo-seal,
+  .navbar__staff-kanji {
+    display: none;
+  }
+
+  .navbar__actions {
+    gap: 0.45rem;
+  }
 }
 
 /* Скрытие страницы Мокап 3D на планшетах и сенсорных экранах */
@@ -190,7 +225,7 @@
 }
 
 .navbar__link.active {
-  color: var(--text-primary);
+  color: var(--gold-bright);
   font-weight: 600;
 }
 
@@ -205,7 +240,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold) 100%);
+  background: var(--gold);
   border-radius: 1px;
 }
 
@@ -247,15 +282,15 @@
 .navbar__user-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  background: #191512;
+  gap: 0.55rem;
+  background: var(--bg-subtle);
   border: 1px solid var(--border);
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.8rem;
+  border-radius: 5px;
   cursor: pointer;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 500;
   transition: all 0.16s ease;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -263,7 +298,7 @@
 
 .navbar__user-btn:hover {
   border-color: var(--gold-border);
-  background: #211c17;
+  background: var(--bg-hover);
 }
 
 .navbar__user-avatar-mini {
@@ -308,15 +343,16 @@
 }
 
 .navbar__staff-pill {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-xs);
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
   background: var(--accent-red-subtle);
-  color: #ff8888;
-  border: 1px solid var(--accent-red-border);
+  color: #ff8b84;
+  border: 1px solid var(--accent-red);
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;

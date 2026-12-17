@@ -32,12 +32,13 @@
 
 /* Левая колонка: Свиток Менкё на рисовой бумаге Васи */
 .profile-menkyo-scroll {
-  background: var(--paper-washi);
-  color: #181411;
-  border-top: 10px solid #4a3724;
-  border-bottom: 10px solid #4a3724;
-  border-left: 1px solid #d5c7b2;
-  border-right: 1px solid #d5c7b2;
+  background: var(--bg-surface, #12100e);
+  color: var(--text-primary, #f5f0e7);
+  border-top: 8px solid #1a1714;
+  border-bottom: 8px solid #1a1714;
+  border-left: 1px solid var(--border, #2a241d);
+  border-right: 1px solid var(--border, #2a241d);
+  box-shadow: 0 2px 0 #7a5e2e inset, 0 -2px 0 #7a5e2e inset, var(--shadow-card);
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -50,8 +51,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  border-bottom: 1px solid rgba(24, 20, 17, 0.18);
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border, #2a241d);
   padding-bottom: 1.25rem;
 }
 
@@ -59,22 +60,25 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  flex: 1;
   min-width: 0;
 }
 
 .profile-menkyo-label {
   display: block;
   font-size: 0.78rem;
-  color: #5c5146;
+  color: var(--text-muted, #8e867c);
 }
 
 .profile-menkyo-name {
   margin: 0.2rem 0 0;
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.65rem);
   font-weight: 700;
-  line-height: 1.05;
-  color: #181411;
+  line-height: 1.12;
+  color: var(--text-primary, #f5f0e7);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Аватар на свитке */
@@ -89,13 +93,13 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 2px solid #4a3724;
+  border: 2px solid var(--gold, #d8ae56);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #181411;
-  color: var(--paper-washi);
+  background: var(--bg-subtle, #1a1714);
+  color: var(--gold-soft, #f0d594);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.5rem;
@@ -148,9 +152,10 @@
 /* Визуализация пояса Оби */
 .profile-obi-box {
   margin-top: 1.25rem;
-  background: var(--paper-washi-dim);
+  background: var(--bg-subtle, #1a1714);
   padding: 1rem 1.15rem;
-  border-left: 4px solid #181411;
+  border: 1px solid var(--border, #2a241d);
+  border-left: 4px solid var(--gold, #d8ae56);
 }
 
 .profile-obi-strip {
@@ -179,7 +184,7 @@
 .profile-obi-meta strong {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  color: #181411;
+  color: var(--text-primary, #f5f0e7);
 }
 
 .profile-obi-meta span {
@@ -192,7 +197,7 @@
 /* Журнал данных на свитке */
 .profile-ledger {
   margin-top: 1.25rem;
-  border-top: 1px solid rgba(24, 20, 17, 0.16);
+  border-top: 1px solid var(--border, #2a241d);
 }
 
 .profile-ledger-row {
@@ -200,16 +205,16 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.7rem 0;
-  border-bottom: 1px solid rgba(24, 20, 17, 0.12);
+  border-bottom: 1px solid rgba(216, 174, 86, 0.12);
   font-size: 0.85rem;
 }
 
 .profile-ledger-row span {
-  color: #5c5146;
+  color: var(--text-muted, #8e867c);
 }
 
 .profile-ledger-row strong {
-  color: #181411;
+  color: var(--text-primary, #f5f0e7);
   text-align: right;
 }
 
@@ -217,9 +222,9 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.78rem;
-  color: #5c5146;
+  color: var(--text-muted, #8e867c);
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(24, 20, 17, 0.14);
+  border-top: 1px solid rgba(216, 174, 86, 0.14);
 }
 
 /* Редактор белого свитка Менкё и пояса */
@@ -230,23 +235,25 @@
   padding: 4px 10px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #4a3724;
-  background: rgba(74, 55, 36, 0.08);
-  border: 1px solid rgba(74, 55, 36, 0.28);
-  border-radius: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--gold-soft, #f0d594);
+  background: rgba(216, 174, 86, 0.1);
+  border: 1px solid rgba(216, 174, 86, 0.32);
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .profile-scroll-edit-btn:hover {
-  background: #4a3724;
-  color: #f4efe6;
+  background: var(--gold, #d8ae56);
+  color: var(--text-ink, #12100e);
 }
 
 .profile-scroll-editor {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(24, 20, 17, 0.16);
+  border-top: 1px solid var(--border, #2a241d);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -271,7 +278,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #5c5146;
+  color: var(--text-muted, #8e867c);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -284,32 +291,32 @@
   box-sizing: border-box;
   padding: 0.45rem 0.65rem;
   font-size: 0.85rem;
-  color: #181411;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(74, 55, 36, 0.35);
-  border-radius: 2px;
+  color: var(--text-primary, #f5f0e7);
+  background: var(--bg-canvas, #0a0908);
+  border: 1px solid var(--border, #2a241d);
+  border-radius: 6px;
   box-shadow: none;
   outline: none;
 }
 
 .profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):hover,
 .profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field select:hover {
-  background: #ffffff;
-  border-color: rgba(74, 55, 36, 0.6);
+  background: var(--bg-subtle, #1a1714);
+  border-color: rgba(216, 174, 86, 0.55);
 }
 
 .profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):focus,
 .profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field select:focus {
-  border-color: #bc2a22;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px #bc2a22;
+  border-color: var(--gold, #d8ae56);
+  background: var(--bg-subtle, #1a1714);
+  box-shadow: 0 0 0 1px var(--gold, #d8ae56);
 }
 
 .profile-menkyo-scroll .profile-scroll-editor .profile-scroll-field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  color: #5c5146;
-  background: rgba(74, 55, 36, 0.08);
+  color: var(--text-muted, #8e867c);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .profile-belt-swatches {
@@ -322,8 +329,8 @@
 .profile-belt-swatch {
   width: 24px;
   height: 24px;
-  border-radius: 2px;
-  border: 2px solid rgba(24, 20, 17, 0.25);
+  border-radius: 6px;
+  border: 2px solid var(--border, #2a241d);
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
@@ -334,7 +341,7 @@
 
 .profile-belt-swatch.active {
   border-color: #bc2a22;
-  box-shadow: 0 0 0 2px #f4efe6, 0 0 0 4px #bc2a22;
+  box-shadow: 0 0 0 2px var(--bg-surface, #12100e), 0 0 0 4px var(--gold, #d8ae56);
   transform: scale(1.08);
 }
 
@@ -353,16 +360,16 @@
   padding: 0.55rem 0.9rem;
   font-size: 0.84rem;
   font-weight: 700;
-  background: #181411;
-  color: #f4efe6;
-  border: 1px solid #181411;
-  border-radius: 2px;
+  background: var(--gold, #d8ae56);
+  color: var(--text-ink, #12100e);
+  border: 1px solid var(--gold, #d8ae56);
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .profile-scroll-save-btn:hover:not(:disabled) {
-  background: #bc2a22;
-  border-color: #bc2a22;
+  background: var(--gold-soft, #f0d594);
+  border-color: var(--gold-soft, #f0d594);
 }
 
 .profile-scroll-cancel-btn {
@@ -370,15 +377,15 @@
   font-size: 0.84rem;
   font-weight: 600;
   background: transparent;
-  color: #5c5146;
-  border: 1px solid rgba(24, 20, 17, 0.25);
-  border-radius: 2px;
+  color: var(--text-muted, #8e867c);
+  border: 1px solid var(--border, #2a241d);
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .profile-scroll-cancel-btn:hover:not(:disabled) {
-  background: rgba(24, 20, 17, 0.08);
-  color: #181411;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary, #f5f0e7);
 }
 
 /* Правая колонка: Панель формы Хиноки */

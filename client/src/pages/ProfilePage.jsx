@@ -236,7 +236,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', flexShrink: 0 }}>
                 <HankoSeal text={roleInfo.kanji} size="lg" variant="vermilion" shape="square" />
                 <button
                   type="button"

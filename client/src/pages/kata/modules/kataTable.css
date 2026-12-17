@@ -4,7 +4,7 @@
 .atlas-table-wrap {
   background: var(--bg-surface);
   border: 1px solid var(--wood-highlight);
-  border-radius: 2px;
+  border-radius: 6px;
   overflow-x: auto;
 }
 
@@ -42,7 +42,7 @@
   height: 40px;
   object-fit: cover;
   border: 1px solid var(--wood-highlight);
-  border-radius: 2px;
+  border-radius: 6px;
   display: block;
 }
 

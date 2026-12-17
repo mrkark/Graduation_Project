@@ -23,7 +23,7 @@
 
 /* Формы печати */
 .hanko-seal--square {
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 1px;
 }
 
@@ -68,17 +68,14 @@
 /* Цветовые вариации */
 /* Киноварный резной оттиск (Шу-иро / 朱色) */
 .hanko-seal--vermilion {
-  background: #a81c1c;
-  background-image: 
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 60%),
-    linear-gradient(135deg, #b91c1c 0%, #8b1212 100%);
-  color: #fff9f0;
-  border: 1.5px solid #dc2626;
-  box-shadow: 
-    0 1px 3px rgba(0, 0, 0, 0.4),
-    0 0 8px rgba(185, 28, 28, 0.35),
-    inset 0 0 4px rgba(0, 0, 0, 0.3);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  background: var(--accent-red);
+  background-image:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14) 0%, transparent 60%),
+    linear-gradient(135deg, #c9332b 0%, #9b221b 100%);
+  color: #fffdf9;
+  border: 1px solid rgba(229, 83, 75, 0.55);
+  box-shadow: var(--glow-hanko);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
 .hanko-seal--vermilion:hover {
@@ -180,7 +177,7 @@
   width: 9px;
   height: 12px;
   background: linear-gradient(180deg, #dfc88f 0%, #8f753c 100%);
-  border-radius: 2px;
+  border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 

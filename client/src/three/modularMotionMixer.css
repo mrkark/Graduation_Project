@@ -878,7 +878,7 @@
   letter-spacing: 0.3px;
 }
 
-.preset-badge--block { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+.preset-badge--block { background: rgba(216, 174, 86, 0.16); color: #f0d594; border: 1px solid rgba(216, 174, 86, 0.4); }
 .preset-badge--punch { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 .preset-badge--kick { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
 .preset-badge--stance { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }

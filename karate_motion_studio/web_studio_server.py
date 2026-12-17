@@ -104,6 +104,12 @@ try:
 except Exception:
     pass
 
+@app.get("/karateka_mannequin_rigged.glb")
+async def get_mannequin_model():
+    model_file = ASSETS_DIR / "karateka_mannequin_rigged.glb"
+    return FileResponse(str(model_file), media_type="model/gltf-binary")
+
+
 @app.get("/karateka_lowpoly.glb")
 async def get_root_model():
     model_file = ASSETS_DIR / "karateka_lowpoly.glb"
@@ -888,27 +894,27 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
   <title>Bunkai Explorer — 3D Студия Мокап</title>
   <style>
     :root {{
-      --bg: #0d0b09;
-      --card-bg: #15110d;
-      --panel-border: #3a2c1e;
-      --wood-highlight: #5a442e;
-      --gold: #d2a84e;
-      --gold-bright: #eccf8c;
-      --accent: #bc2a22;
-      --accent-hover: #d4372e;
-      --accent-glow: rgba(188, 42, 34, 0.35);
-      --gold-glow: rgba(210, 168, 78, 0.25);
-      --green: #d2a84e;
-      --green-glow: rgba(210, 168, 78, 0.28);
-      --cyan: #c98e4b;
-      --cyan-glow: rgba(201, 142, 75, 0.28);
-      --purple: #bc2a22;
-      --purple-glow: rgba(188, 42, 34, 0.3);
-      --text: #f4efe6;
-      --text-secondary: #c9bfb0;
-      --text-muted: #8b8071;
-      --danger: #bc2a22;
-      --danger-glow: rgba(188, 42, 34, 0.45);
+      --bg: #0a0908;
+      --card-bg: #12100e;
+      --panel-border: #2a241d;
+      --wood-highlight: #7a5e2e;
+      --gold: #d8ae56;
+      --gold-bright: #f0d594;
+      --accent: #c9332b;
+      --accent-hover: #dc4138;
+      --accent-glow: rgba(201, 51, 43, 0.35);
+      --gold-glow: rgba(216, 174, 86, 0.25);
+      --green: #3fb884;
+      --green-glow: rgba(63, 184, 132, 0.28);
+      --cyan: #d8ae56;
+      --cyan-glow: rgba(216, 174, 86, 0.28);
+      --purple: #c9332b;
+      --purple-glow: rgba(201, 51, 43, 0.3);
+      --text: #f5f0e7;
+      --text-secondary: #c5bcb0;
+      --text-muted: #82786b;
+      --danger: #c9332b;
+      --danger-glow: rgba(201, 51, 43, 0.45);
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
@@ -948,8 +954,8 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       align-items: center;
       gap: 5px;
       padding: 5px 10px;
-      border-radius: 2px;
-      background: #1a140f;
+      border-radius: 6px;
+      background: #1a1714;
       border: 1px solid var(--wood-highlight);
       color: var(--gold);
       font-size: 11.5px;
@@ -1037,15 +1043,15 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     /* Mode Switcher Segment */
     .mode-switch-deck {{
       display: flex;
-      background: #0d0b09;
+      background: #0a0908;
       padding: 3px;
-      border-radius: 2px;
+      border-radius: 6px;
       border: 1px solid var(--panel-border);
       gap: 3px;
     }}
     .mode-btn {{
       padding: 5px 12px;
-      border-radius: 2px;
+      border-radius: 5px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
@@ -1086,7 +1092,7 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
     /* Layer Bar (Visible when in Layered Mode) */
     .layered-bar {{
-      background: #15110d;
+      background: #12100e;
       border-bottom: 1px solid var(--panel-border);
       padding: 6px 18px;
       display: flex;
@@ -1101,11 +1107,11 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       align-items: center;
     }}
     .layer-pill-btn {{
-      background: #0d0b09;
+      background: #0a0908;
       border: 1px solid var(--panel-border);
       color: var(--text-secondary);
       padding: 4px 10px;
-      border-radius: 2px;
+      border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1219,10 +1225,10 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
     }}
     .modal-overlay.open {{ display: flex; }}
     .modal-card {{
-      background: #15110d;
+      background: #12100e;
       border: 1px solid var(--wood-highlight);
       border-top: 3px solid var(--gold);
-      border-radius: 2px;
+      border-radius: 10px;
       padding: 22px;
       max-width: 540px;
       width: 92%;
@@ -1232,9 +1238,9 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
 
     /* Interactive T-Scheme Diagram */
     .t-scheme {{
-      background: #0d0b09;
+      background: #0a0908;
       border: 1px solid var(--panel-border);
-      border-radius: 2px;
+      border-radius: 8px;
       padding: 12px;
       margin: 12px 0;
       display: flex;
@@ -1243,10 +1249,10 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
       gap: 8px;
     }}
     .t-node {{
-      background: #1a140f;
+      background: #1a1714;
       border: 1px solid var(--panel-border);
       padding: 6px 12px;
-      border-radius: 2px;
+      border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-secondary);
@@ -1631,12 +1637,12 @@ def build_studio_html(host_ip: str, embedded: bool = False) -> str:
           c.innerHTML = items.map(function(it) {{
             const durStr = it.duration ? it.duration + ' сек' : '';
             const sizeStr = it.size_kb ? it.size_kb + ' КБ' : '';
-            return '<div style="background:#0d0b09; border:1px solid #3a2c1e; border-radius:2px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">' +
+            return '<div style="background:#0a0908; border:1px solid #2a241d; border-radius:6px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">' +
               '<div>' +
-                '<div style="color:#f4efe6; font-size:12.5px; font-weight:700;">' + it.filename + '</div>' +
-                '<div style="color:#8b8071; font-size:11px;">Кадров: ' + (it.frames || '—') + ' | ' + durStr + ' | ' + sizeStr + '</div>' +
+                '<div style="color:#f5f0e7; font-size:12.5px; font-weight:700;">' + it.filename + '</div>' +
+                '<div style="color:#82786b; font-size:11px;">Кадров: ' + (it.frames || '—') + ' | ' + durStr + ' | ' + sizeStr + '</div>' +
               '</div>' +
-              '<a href="/uploads/recordings/' + it.filename + '" download style="background:#d2a84e; color:#14100b; font-weight:700; font-size:11px; padding:5px 10px; border-radius:2px; text-decoration:none;">Скачать</a>' +
+              '<a href="/uploads/recordings/' + it.filename + '" download style="background:#d8ae56; color:#0a0908; font-weight:700; font-size:11px; padding:5px 10px; border-radius:5px; text-decoration:none;">Скачать</a>' +
             '</div>';
           }}).join('');
         }}

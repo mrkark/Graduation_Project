@@ -1,7 +1,7 @@
 /* 7. ТАБЛИЦЫ АДМИНКИ */
 .admin-table-wrap {
-  background: linear-gradient(180deg, #181512 0%, #120f0d 100%);
-  border: 1px solid rgba(212, 162, 76, 0.28);
+  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
+  border: 1px solid rgba(216, 174, 86, 0.28);
   border-radius: 8px;
   overflow-x: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -424,9 +424,9 @@
 }
 
 .admin-action-badge--info {
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #60a5fa;
+  background: rgba(216, 174, 86, 0.14);
+  border: 1px solid rgba(216, 174, 86, 0.35);
+  color: #f0d594;
 }
 
 .admin-action-badge--success {

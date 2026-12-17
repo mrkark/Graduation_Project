@@ -1,6 +1,6 @@
 /* 3. КАРТОЧКА ПРИВЕТСТВИЯ / ДАШБОРД */
 .admin-welcome-card {
-  background: linear-gradient(180deg, #181512 0%, #120f0d 100%);
+  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
   border: 1px solid rgba(212, 162, 76, 0.28);
   border-radius: 8px;
   padding: 1.5rem 1.75rem;
@@ -35,7 +35,7 @@
   gap: 0.5rem;
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #34d399;
+  color: #3fb884;
   padding: 0.4rem 0.8rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -46,8 +46,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 8px #34d399;
+  background: #3fb884;
+  box-shadow: 0 0 8px #3fb884;
 }
 
 /* 4. СЕТКА МЕТРИК */
@@ -59,7 +59,7 @@
 }
 
 .admin-metric-card {
-  background: linear-gradient(180deg, #181512 0%, #120f0d 100%);
+  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
   border: 1px solid rgba(212, 162, 76, 0.22);
   border-top: 3px solid rgba(212, 162, 76, 0.4);
   border-radius: 8px;
@@ -136,7 +136,7 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  background: linear-gradient(180deg, #181512 0%, #120f0d 100%);
+  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
   border: 1px solid rgba(212, 162, 76, 0.25);
   border-radius: 8px;
   padding: 1.4rem;

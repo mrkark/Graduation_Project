@@ -145,14 +145,14 @@ export default function KaratekaAvatar({
     <div className="avatar-widget" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div className="avatar-canvas" style={{ width: '100%', flex: 1, minHeight: typeof height === 'number' ? `${height}px` : height, position: 'relative' }}>
         <Canvas shadows camera={{ position: [0, 1.15, 2.6], fov: 44 }}>
-          <color attach="background" args={['#17120d']} />
+          <color attach="background" args={['#1c1610']} />
 
           {/* Мягкое атмосферное освещение традиционного зала Додзё */}
-          <ambientLight intensity={0.40} color="#fff1e0" />
-          <hemisphereLight skyColor="#fff6ec" groundColor="#3a281c" intensity={0.50} />
+          <ambientLight intensity={0.85} color="#fff5e6" />
+          <hemisphereLight skyColor="#fff6ec" groundColor="#5c4734" intensity={1.0} />
           <directionalLight
             position={[4, 7, 3.5]}
-            intensity={0.95}
+            intensity={1.65}
             color="#fff8f0"
             castShadow
             shadow-mapSize-width={1024}
@@ -160,8 +160,8 @@ export default function KaratekaAvatar({
             shadow-bias={-0.0003}
             shadow-normalBias={0.03}
           />
-          <pointLight position={[-3.5, 2.2, -2.5]} intensity={0.35} color="#e59e45" distance={10} />
-          <pointLight position={[3.5, 2.2, -2.5]} intensity={0.35} color="#e59e45" distance={10} />
+          <pointLight position={[-3.5, 2.2, -2.5]} intensity={14} color="#ffd59e" distance={14} decay={1.2} />
+          <pointLight position={[3.5, 2.2, -2.5]} intensity={14} color="#ffd59e" distance={14} decay={1.2} />
 
           {/* Полное 3D традиционное Додзё: 18x18м, татами, сёдзи, камидза, свиток и фонари */}
           <TraditionalDojo />

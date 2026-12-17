@@ -132,7 +132,7 @@ export default function Mocap3DSkeleton({
 
   return (
     <group ref={groupRef} position={position} rotation={rotation} scale={scale}>
-      {/* 1. ОБЪЕМНЫЕ КОСТИ СКЕЛЕТА (3D ЦИЛИНДРЫ) */}
+      {/* 1. ОБЪЕМНЫЕ КОСТИ СКЕЛЕТА (3D ЦИЛИНДРЫ КИНЦУГИ GOLD) */}
       {BONE_CONNECTIONS_3D.map((bone) => {
         const p1 = activeJoints[bone.from];
         const p2 = activeJoints[bone.to];
@@ -144,82 +144,68 @@ export default function Mocap3DSkeleton({
             name={bone.id}
             p1={p1}
             p2={p2}
-            radius={bone.radius}
-            color={bone.color}
+            radius={Math.min(0.014, bone.radius || 0.014)}
+            color="#d8ae56"
           />
         );
       })}
 
-      {/* 2. СУСТАВНЫЕ УЗЛЫ (3D СФЕРЫ) */}
-      {/* Голова */}
+      {/* 2. СУСТАВНЫЕ УЗЛЫ (3D СФЕРЫ ХАНКО В СТИЛЕ MOCAP_KIMONO) */}
       {activeJoints.head && (
-        <JointSphere pos={activeJoints.head} radius={0.065} color="#ffd700" name="head" />
+        <JointSphere pos={activeJoints.head} radius={0.048} color="#f0d594" name="head" />
       )}
-      {/* Шея */}
       {activeJoints.neck && (
-        <JointSphere pos={activeJoints.neck} radius={0.038} color="#f59e0b" name="neck" />
+        <JointSphere pos={activeJoints.neck} radius={0.028} color="#c9332b" name="neck" />
       )}
-      {/* Позвоночник */}
       {activeJoints.spineMid && (
-        <JointSphere pos={activeJoints.spineMid} radius={0.036} color="#f59e0b" name="spineMid" />
+        <JointSphere pos={activeJoints.spineMid} radius={0.026} color="#d8ae56" name="spineMid" />
       )}
-      {/* Таз */}
       {activeJoints.hipsMid && (
-        <JointSphere pos={activeJoints.hipsMid} radius={0.042} color="#f59e0b" name="hipsMid" />
+        <JointSphere pos={activeJoints.hipsMid} radius={0.032} color="#c9332b" name="hipsMid" />
       )}
 
-      {/* Плечи */}
       {activeJoints.shoulderL && (
-        <JointSphere pos={activeJoints.shoulderL} radius={0.038} color="#06b6d4" name="shoulderL" />
+        <JointSphere pos={activeJoints.shoulderL} radius={0.028} color="#c9332b" name="shoulderL" />
       )}
       {activeJoints.shoulderR && (
-        <JointSphere pos={activeJoints.shoulderR} radius={0.038} color="#ef4444" name="shoulderR" />
+        <JointSphere pos={activeJoints.shoulderR} radius={0.028} color="#c9332b" name="shoulderR" />
       )}
-
-      {/* Локти */}
       {activeJoints.elbowL && (
-        <JointSphere pos={activeJoints.elbowL} radius={0.034} color="#10b981" name="elbowL" />
+        <JointSphere pos={activeJoints.elbowL} radius={0.025} color="#c9332b" name="elbowL" />
       )}
       {activeJoints.elbowR && (
-        <JointSphere pos={activeJoints.elbowR} radius={0.034} color="#f59e0b" name="elbowR" />
+        <JointSphere pos={activeJoints.elbowR} radius={0.025} color="#c9332b" name="elbowR" />
       )}
-
-      {/* Запястья */}
       {activeJoints.wristL && (
-        <JointSphere pos={activeJoints.wristL} radius={0.030} color="#10b981" name="wristL" />
+        <JointSphere pos={activeJoints.wristL} radius={0.022} color="#ff6b63" name="wristL" />
       )}
       {activeJoints.wristR && (
-        <JointSphere pos={activeJoints.wristR} radius={0.030} color="#ef4444" name="wristR" />
+        <JointSphere pos={activeJoints.wristR} radius={0.022} color="#ff6b63" name="wristR" />
       )}
 
-      {/* Тазобедренные суставы */}
       {activeJoints.hipL && (
-        <JointSphere pos={activeJoints.hipL} radius={0.040} color="#06b6d4" name="hipL" />
+        <JointSphere pos={activeJoints.hipL} radius={0.030} color="#c9332b" name="hipL" />
       )}
       {activeJoints.hipR && (
-        <JointSphere pos={activeJoints.hipR} radius={0.040} color="#f59e0b" name="hipR" />
+        <JointSphere pos={activeJoints.hipR} radius={0.030} color="#c9332b" name="hipR" />
       )}
-
-      {/* Колени */}
       {activeJoints.kneeL && (
-        <JointSphere pos={activeJoints.kneeL} radius={0.036} color="#10b981" name="kneeL" />
+        <JointSphere pos={activeJoints.kneeL} radius={0.027} color="#c9332b" name="kneeL" />
       )}
       {activeJoints.kneeR && (
-        <JointSphere pos={activeJoints.kneeR} radius={0.036} color="#ef4444" name="kneeR" />
+        <JointSphere pos={activeJoints.kneeR} radius={0.027} color="#c9332b" name="kneeR" />
       )}
-
-      {/* Лодыжки и стопы */}
       {activeJoints.ankleL && (
-        <JointSphere pos={activeJoints.ankleL} radius={0.032} color="#10b981" name="ankleL" />
+        <JointSphere pos={activeJoints.ankleL} radius={0.024} color="#c9332b" name="ankleL" />
       )}
       {activeJoints.ankleR && (
-        <JointSphere pos={activeJoints.ankleR} radius={0.032} color="#ef4444" name="ankleR" />
+        <JointSphere pos={activeJoints.ankleR} radius={0.024} color="#c9332b" name="ankleR" />
       )}
       {activeJoints.footL && (
-        <JointSphere pos={activeJoints.footL} radius={0.026} color="#34d399" name="footL" />
+        <JointSphere pos={activeJoints.footL} radius={0.020} color="#ff6b63" name="footL" />
       )}
       {activeJoints.footR && (
-        <JointSphere pos={activeJoints.footR} radius={0.026} color="#f87171" name="footR" />
+        <JointSphere pos={activeJoints.footR} radius={0.020} color="#ff6b63" name="footR" />
       )}
 
       {/* 3. ЦЕНТР ТЯЖЕСТИ (丹田 · ТАНДЭН) И ОТВЕС НА ТАТАМИ */}

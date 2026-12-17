@@ -360,13 +360,13 @@ export default function BunkaiMotionControlPanel({
   return (
     <div
       style={{
-        background: '#0f0f14',
-        border: '1.5px solid #272733',
-        borderRadius: 10,
+        background: '#12100e',
+        border: '1px solid #2a241d',
+        borderRadius: 8,
         padding: '16px 18px',
-        color: '#f8fafc',
+        color: '#f5f0e7',
         marginTop: 12,
-        boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
+        boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
       }}
     >
       {/* ЗАГОЛОВОК ПАНЕЛИ И СЕЛЕКТОР УЧАСТНИКА */}
@@ -378,16 +378,16 @@ export default function BunkaiMotionControlPanel({
           justifyContent: 'space-between',
           gap: 12,
           paddingBottom: 14,
-          borderBottom: '1px solid #272733',
+          borderBottom: '1px solid #2a241d',
           marginBottom: 14,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sliders size={20} color="#f8fafc" />
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#f1f5f9' }}>
+          <Sliders size={18} color="#d8ae56" />
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, fontFamily: 'var(--font-display)', color: '#f5f0e7' }}>
             Универсальная панель управления движениями бункай
           </h3>
-          <span style={{ fontSize: '0.74rem', background: 'rgba(255, 255, 255, 0.10)', color: '#f8fafc', border: '1px solid rgba(255, 255, 255, 0.22)', padding: '2px 8px', borderRadius: 4, fontWeight: 600 }}>
+          <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', background: '#1a1714', color: '#f0d594', border: '1px solid #7a5e2e', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
             Эпизод {currentStepIndex + 1}
           </span>
         </div>
@@ -401,13 +401,13 @@ export default function BunkaiMotionControlPanel({
               title="Мгновенно повторить текущий шаг для быстрой проверки изменений (Горячая клавиша: R)"
               style={{
                 padding: '6px 14px',
-                borderRadius: 6,
-                fontSize: '0.82rem',
+                borderRadius: 5,
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                border: '1.5px solid #f8fafc',
-                background: 'rgba(255, 255, 255, 0.12)',
-                color: '#f8fafc',
+                border: '1px solid #f0d594',
+                background: '#d8ae56',
+                color: '#12100e',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
@@ -417,44 +417,44 @@ export default function BunkaiMotionControlPanel({
               <RotateCcw size={14} /> Повторить шаг (R)
             </button>
           )}
-          <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600, marginLeft: 4 }}>Участник:</span>
+          <span style={{ fontSize: '0.78rem', color: '#82786b', fontWeight: 600, marginLeft: 4 }}>Участник:</span>
           <button
             type="button"
             onClick={() => setSelectedParticipant('tori')}
             style={{
               padding: '6px 12px',
-              borderRadius: 6,
-              fontSize: '0.82rem',
+              borderRadius: 5,
+              fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
-              border: selectedParticipant === 'tori' ? '1.5px solid #f8fafc' : '1px solid #334155',
-              background: selectedParticipant === 'tori' ? 'rgba(255, 255, 255, 0.18)' : '#1e1e28',
-              color: selectedParticipant === 'tori' ? '#ffffff' : '#cbd5e1',
+              border: selectedParticipant === 'tori' ? '1px solid #d8ae56' : '1px solid #2a241d',
+              background: selectedParticipant === 'tori' ? '#241e17' : '#1a1714',
+              color: selectedParticipant === 'tori' ? '#f0d594' : '#c5bcb0',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
             }}
           >
-            <Zap size={14} color={selectedParticipant === 'tori' ? '#ffffff' : '#94a3b8'} /> Тори — Атакующий (Синее доги)
+            <Zap size={14} color={selectedParticipant === 'tori' ? '#d8ae56' : '#82786b'} /> Тори — Атакующий (Угольное доги)
           </button>
           <button
             type="button"
             onClick={() => setSelectedParticipant('uke1')}
             style={{
               padding: '6px 12px',
-              borderRadius: 6,
-              fontSize: '0.82rem',
+              borderRadius: 5,
+              fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
-              border: selectedParticipant === 'uke1' ? '1.5px solid #f8fafc' : '1px solid #334155',
-              background: selectedParticipant === 'uke1' ? 'rgba(248, 250, 252, 0.20)' : '#1e1e28',
-              color: selectedParticipant === 'uke1' ? '#f8fafc' : '#cbd5e1',
+              border: selectedParticipant === 'uke1' ? '1px solid #e24d45' : '1px solid #2a241d',
+              background: selectedParticipant === 'uke1' ? '#261210' : '#1a1714',
+              color: selectedParticipant === 'uke1' ? '#fffdf9' : '#c5bcb0',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
             }}
           >
-            <Shield size={14} color="#f8fafc" /> Укэ 1 — Защищающийся (Белое доги)
+            <Shield size={14} color={selectedParticipant === 'uke1' ? '#ff8b84' : '#c5bcb0'} /> Укэ 1 — Защищающийся (Белое доги)
           </button>
           {showUke2 && (
             <button
@@ -462,19 +462,19 @@ export default function BunkaiMotionControlPanel({
               onClick={() => setSelectedParticipant('uke2')}
               style={{
                 padding: '6px 12px',
-                borderRadius: 6,
-                fontSize: '0.82rem',
+                borderRadius: 5,
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                border: selectedParticipant === 'uke2' ? '1.5px solid #94a3b8' : '1px solid #334155',
-                background: selectedParticipant === 'uke2' ? 'rgba(148, 163, 184, 0.20)' : '#1e1e28',
-                color: selectedParticipant === 'uke2' ? '#cbd5e1' : '#64748b',
+                border: selectedParticipant === 'uke2' ? '1px solid #d8ae56' : '1px solid #2a241d',
+                background: selectedParticipant === 'uke2' ? '#241e17' : '#1a1714',
+                color: selectedParticipant === 'uke2' ? '#f0d594' : '#82786b',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
               }}
             >
-              <User size={14} color="#94a3b8" /> Укэ 2 — Ассистент (Графит)
+              <User size={14} color="#c5bcb0" /> Укэ 2 — Ассистент (Бордо)
             </button>
           )}
         </div>
@@ -606,11 +606,11 @@ export default function BunkaiMotionControlPanel({
                       step="0.05"
                       value={Number(currentPosY).toFixed(2)}
                       readOnly
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '5px 6px', borderRadius: 4, background: '#1a1a24', color: '#86efac', border: '1px solid #22c55e', fontSize: '0.75rem', fontFamily: 'monospace' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '5px 6px', borderRadius: 6, background: '#0a0908', color: '#3fb884', border: '1px solid #3fb884', fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}
                     />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <label style={{ fontSize: '0.70rem', color: '#93c5fd', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <label style={{ fontSize: '0.70rem', color: '#f0d594', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       Ось Z (глубина):
                     </label>
                     <input
@@ -621,7 +621,7 @@ export default function BunkaiMotionControlPanel({
                         const val = parseFloat(e.target.value);
                         if (!isNaN(val)) handlePosZChange(val);
                       }}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '5px 6px', borderRadius: 4, background: '#1a1a24', color: '#f8fafc', border: '1px solid #3b82f6', fontSize: '0.75rem', fontFamily: 'monospace' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '5px 6px', borderRadius: 6, background: '#0a0908', color: '#f5f0e7', border: '1px solid #7a5e2e', fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}
                     />
                   </div>
                 </div>
@@ -631,21 +631,21 @@ export default function BunkaiMotionControlPanel({
                   <button
                     type="button"
                     onClick={() => handlePosXChange((currentPosX || 0) - 0.35)}
-                    style={{ flex: 1, padding: '3px 4px', fontSize: '0.68rem', borderRadius: 4, background: '#1e293b', border: '1px solid #334155', color: '#cbd5e1', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '4px 6px', fontSize: '0.68rem', borderRadius: 5, background: '#1a1714', border: '1px solid #2a241d', color: '#c5bcb0', cursor: 'pointer' }}
                   >
                     ← Уход влево (-0.35м)
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePosXChange(0)}
-                    style={{ flex: 1, padding: '3px 4px', fontSize: '0.68rem', borderRadius: 4, background: '#1e293b', border: '1px solid #334155', color: '#cbd5e1', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '4px 6px', fontSize: '0.68rem', borderRadius: 5, background: '#1a1714', border: '1px solid #2a241d', color: '#c5bcb0', cursor: 'pointer' }}
                   >
                     Центр (X=0)
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePosXChange((currentPosX || 0) + 0.35)}
-                    style={{ flex: 1, padding: '3px 4px', fontSize: '0.68rem', borderRadius: 4, background: '#1e293b', border: '1px solid #334155', color: '#cbd5e1', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '4px 6px', fontSize: '0.68rem', borderRadius: 5, background: '#1a1714', border: '1px solid #2a241d', color: '#c5bcb0', cursor: 'pointer' }}
                   >
                     Уход вправо (+0.35м) →
                   </button>

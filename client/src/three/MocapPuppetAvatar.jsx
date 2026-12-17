@@ -11,6 +11,7 @@ import {
   constrainKneeJoint,
   constrainElbowJoint,
 } from '../utils/mocapBiomechanicalRetargeter';
+import { applyBudoMaterialsToAvatar } from './budoModelMaterials';
 
 /**
  * MocapPuppetAvatar — 3D-аватар мастера каратэ Шотокан (Karateka lowpoly).
@@ -379,8 +380,8 @@ export default function MocapPuppetAvatar({
   role = 'tori', // 'tori' (белое ги) | 'uke' (индиго ги)
 }) {
   const groupRef = useRef();
-  // Загружаем классическую легковесную модель мастера из Karate Motion Studio
-  const { scene } = useGLTF('/models/karateka_lowpoly.glb');
+  // Загружаем скульптурную 3D-модель мастера каратэ
+  const { scene } = useGLTF('/models/karateka_fighter_sculpted.glb');
 
   const { clonedModel, boneMap, modelScale, modelYOffset } = useMemo(() => {
     const clone = SkeletonUtils.clone(scene);
@@ -414,32 +415,11 @@ export default function MocapPuppetAvatar({
         child.restWorldDir = new THREE.Vector3(0, 1, 0).applyQuaternion(child.restWorldQ).normalize();
         child.restPosition = child.position.clone();
       }
-      if (child.isMesh) {
-        child.frustumCulled = false;
-        child.castShadow = !xrayMode;
-        child.receiveShadow = true;
+    });
 
-        if (child.material) {
-          const mat = child.material.clone();
-          mat.side = THREE.DoubleSide;
-          const name = child.name || '';
-          if (name.includes('Belt') || name.includes('Obi')) {
-            mat.color = new THREE.Color(role === 'uke' ? '#2d1808' : '#141414');
-            if (xrayMode) {
-              mat.transparent = true;
-              mat.opacity = 0.7;
-            }
-          } else if (name.includes('Gi') || name.includes('Jacket') || name.includes('Pants') || name.includes('Mesh')) {
-            mat.color = new THREE.Color(role === 'uke' ? '#1b2c45' : '#faf9f6');
-            if (xrayMode) {
-              mat.transparent = true;
-              mat.opacity = 0.45;
-              mat.roughness = 0.5;
-            }
-          }
-          child.material = mat;
-        }
-      }
+    applyBudoMaterialsToAvatar(clone, {
+      styleKey: role === 'uke' ? 'uke' : 'mocap',
+      xrayMode,
     });
 
     return { clonedModel: clone, boneMap: map, modelScale: s, modelYOffset: yOff };
@@ -522,12 +502,16 @@ export default function MocapPuppetAvatar({
       const armR_Upper = mirrorMode ? boneMap.get('UpperArm.L') : boneMap.get('UpperArm.R');
       const armR_Lower = mirrorMode ? boneMap.get('LowerArm.L') : boneMap.get('LowerArm.R');
       const armR_Hand = mirrorMode ? boneMap.get('Hand.L') : boneMap.get('Hand.R');
-      const armR_Shoulder = mirrorMode ? boneMap.get('Shoulder.L') : boneMap.get('Shoulder.R');
+      const armR_Shoulder = mirrorMode
+        ? (boneMap.get('Shoulder.L') || boneMap.get('Clavicle.L'))
+        : (boneMap.get('Shoulder.R') || boneMap.get('Clavicle.R'));
 
       const armL_Upper = mirrorMode ? boneMap.get('UpperArm.R') : boneMap.get('UpperArm.L');
       const armL_Lower = mirrorMode ? boneMap.get('LowerArm.R') : boneMap.get('LowerArm.L');
       const armL_Hand = mirrorMode ? boneMap.get('Hand.R') : boneMap.get('Hand.L');
-      const armL_Shoulder = mirrorMode ? boneMap.get('Shoulder.R') : boneMap.get('Shoulder.L');
+      const armL_Shoulder = mirrorMode
+        ? (boneMap.get('Shoulder.R') || boneMap.get('Clavicle.R'))
+        : (boneMap.get('Shoulder.L') || boneMap.get('Clavicle.L'));
 
       const legR_Upper = mirrorMode ? boneMap.get('UpperLeg.L') : boneMap.get('UpperLeg.R');
       const legR_Lower = mirrorMode ? boneMap.get('LowerLeg.L') : boneMap.get('LowerLeg.R');

@@ -1,7 +1,7 @@
 .dojo-footer {
-  border-top: 1px solid var(--wood-highlight);
-  padding: 5rem 0 2.5rem;
-  background: linear-gradient(180deg, #120e0a 0%, #090806 100%);
+  border-top: 1px solid var(--border);
+  padding: 4.2rem 0 2.2rem;
+  background: #080706;
   margin-top: auto;
   position: relative;
 }
@@ -83,13 +83,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 0.85rem 1.1rem;
-  background: #171411;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--gold);
   border-radius: var(--radius-xs);
   width: fit-content;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .dojo-footer__motto-header {
@@ -112,13 +111,13 @@
 
 /* Колонки навигации футера */
 .dojo-footer__heading {
-  font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-primary);
-  margin-bottom: 1.35rem;
+  color: var(--gold);
+  margin-bottom: 1.15rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;

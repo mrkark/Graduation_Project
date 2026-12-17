@@ -4,8 +4,8 @@ import { useAuthStore } from '../store/authStore';
 import { listFriendRequests } from '../api/friends';
 import { listNotifications, markNotificationRead, deleteNotification, clearAllNotifications } from '../api/notifications';
 import { useChatSocket } from '../hooks/useChatSocket';
-import { HankoSeal, ShotokanTiger } from '../components/ui/JapaneseDecor';
-import { Bell, MessageSquare, ChevronDown, UserPlus, Home, Layers, Inbox, X } from 'lucide-react';
+import { HankoSeal, ShotokanTiger, DojoToriiIcon } from '../components/ui/JapaneseDecor';
+import { Bell, MessageSquare, ChevronDown, UserPlus, Layers, Inbox, X } from 'lucide-react';
 import './MainLayout.css';
 
 
@@ -14,7 +14,7 @@ function getNotifIconNode(type) {
     case 'message':
       return <MessageSquare size={16} />;
     case 'dojo_invite':
-      return <Home size={16} />;
+      return <DojoToriiIcon size={16} />;
     case 'bunkai_new':
       return <Layers size={16} />;
     default:
@@ -249,8 +249,11 @@ export default function MainLayout() {
             </div>
           </Link>
 
-          {/* Основная навигация по залам Додзё (Задача 42: убраны лишние иероглифы) */}
+          {/* Основная навигация по залам Додзё */}
           <nav className="navbar__menu" aria-label="Основное меню">
+            <NavLink to="/" end className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
+              <span className="navbar__link-title">Главная</span>
+            </NavLink>
             <NavLink to="/kata" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Ката</span>
             </NavLink>
@@ -266,7 +269,6 @@ export default function MainLayout() {
             <NavLink to="/bunkai/new" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Студия</span>
             </NavLink>
-            {/* Задача 41: Удобный прямой переход в чаты */}
             <NavLink to="/chat" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Чат</span>
             </NavLink>
@@ -424,6 +426,12 @@ export default function MainLayout() {
                       )}
                     </span>
                     <span className="navbar__user-name">{user.Display_Name || user.Username}</span>
+                    {role === 'admin' && (
+                      <span className="navbar__staff-pill">СЕНСЕЙ</span>
+                    )}
+                    {role === 'moderator' && (
+                      <span className="navbar__staff-pill">СЭМПАЙ</span>
+                    )}
                     <span className="navbar__chevron">{userDropdownOpen ? '▴' : '▾'}</span>
                   </button>
 

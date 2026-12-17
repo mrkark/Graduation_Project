@@ -70,6 +70,10 @@ export const UPPER_BODY_BONES = new Set([
   'RightShoulder',
   'Shoulder.L',
   'Shoulder.R',
+  'Clavicle.L',
+  'Clavicle.R',
+  'ClavicleL',
+  'ClavicleR',
   'LeftArm',
   'RightArm',
   'UpperArm.L',
@@ -157,6 +161,7 @@ export function isUpperBone(trackName) {
       lower.includes('arm') ||
       lower.includes('hand') ||
       lower.includes('shoulder') ||
+      lower.includes('clavicle') ||
       lower.includes('neck') ||
       lower.includes('head') ||
       lower.includes('finger') ||
@@ -1013,5 +1018,218 @@ export function synthesizeReiBowClip({
   const clip = new THREE.AnimationClip(clipName, targetDur, tracks);
   modularCompositeCache.set(clipName, clip);
   return clip;
+}
+
+/**
+ * Создаёт пару анимаций для плавного однократного выхода в боевую стойку кумитэ (Камаэ):
+ * 1) `kumite_kamae_enter` — медленный выход из спокойной стойки (Сидзэнтай) в боевую стойку кумитэ-камаэ
+ *    (отшаг в собранную стойку мото-дати, разворот корпуса ханми, подъём кулаков в двухуровневый гард,
+ *     сжатие кулаков и фокусировка взгляда вперёд).
+ * 2) `kumite_kamae` — удержание стойки кумитэ-камаэ с едва заметным живым дыханием корпуса.
+ */
+export function synthesizeKumiteKamaeClips({
+  idleClip,
+  motoClip,
+  enterDuration = 3.8,
+  holdDuration = 3.4,
+  enterName = 'kumite_kamae_enter',
+  holdName = 'kumite_kamae',
+}) {
+  const startBase = idleClip || motoClip;
+  const endBase = motoClip || idleClip;
+  if (!startBase?.tracks || !endBase?.tracks) {
+    return { enterClip: null, holdClip: null };
+  }
+
+  if (modularCompositeCache.has(enterName) && modularCompositeCache.has(holdName)) {
+    return {
+      enterClip: modularCompositeCache.get(enterName),
+      holdClip: modularCompositeCache.get(holdName),
+    };
+  }
+
+  const startMap = new Map(startBase.tracks.map((t) => [t.name, t]));
+  const endMap = new Map(endBase.tracks.map((t) => [t.name, t]));
+
+  // Целевые повороты корпуса, головы и рук для классического кумитэ-камаэ (левосторонняя стойка, ханми)
+  const qSpineDelta = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05, -0.22, 0, 'YXZ'));
+  const qChestDelta = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, -0.14, 0, 'YXZ'));
+  const qNeckTarget = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.04, 0.16, 0, 'YXZ')).normalize();
+  const qHeadTarget = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.03, 0.18, 0, 'YXZ')).normalize();
+
+  const kamaeQuatOverrides = {
+    'upperarm.l.quaternion': new THREE.Quaternion(-0.309, 0.010, -0.499, 0.810).normalize(),
+    'lowerarm.l.quaternion': new THREE.Quaternion(0.130, -0.527, -0.637, 0.548).normalize(),
+    'upperarm.r.quaternion': new THREE.Quaternion(-0.558, -0.025, 0.495, 0.666).normalize(),
+    'lowerarm.r.quaternion': new THREE.Quaternion(0.140, -0.160, -0.859, -0.465).normalize(),
+    'neck.quaternion': qNeckTarget,
+    'head.quaternion': qHeadTarget,
+  };
+
+  const trackNames = new Set([
+    ...startMap.keys(),
+    ...endMap.keys(),
+    'Neck.quaternion',
+    'Head.quaternion',
+  ]);
+
+  const smootherstep = (x) => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+
+  const getStartAndTarget = (tName) => {
+    const lower = tName.toLowerCase();
+    const isQuat = lower.endsWith('.quaternion');
+    const defaultStart = isQuat ? [0, 0, 0, 1] : [0, 0, 0];
+    const tS = startMap.get(tName);
+    const tE = endMap.get(tName);
+    const vS = tS ? sampleTrackAtTime(tS, 0) : defaultStart;
+    const vEBase = tE ? sampleTrackAtTime(tE, tE.times[tE.times.length - 1] || 0) : vS;
+
+    if (!isQuat) {
+      return { isQuat, vS, vE: Array.from(vEBase) };
+    }
+
+    let qEnd = new THREE.Quaternion(vEBase[0], vEBase[1], vEBase[2], vEBase[3]).normalize();
+    if (lower === 'spine.quaternion') {
+      qEnd = qEnd.clone().multiply(qSpineDelta).normalize();
+    } else if (lower === 'chest.quaternion') {
+      qEnd = qEnd.clone().multiply(qChestDelta).normalize();
+    } else if (kamaeQuatOverrides[lower]) {
+      qEnd = kamaeQuatOverrides[lower].clone();
+    }
+
+    return { isQuat, vS, vE: [qEnd.x, qEnd.y, qEnd.z, qEnd.w] };
+  };
+
+  // 1. Однократный медленный выход в стойку кумитэ-камаэ
+  const enterDur = Math.max(2.0, Number(enterDuration) || 3.8);
+  const enterSamples = 64;
+  const enterTimes = new Float32Array(enterSamples + 1);
+  for (let i = 0; i <= enterSamples; i++) {
+    enterTimes[i] = (i / enterSamples) * enterDur;
+  }
+
+  const enterTracks = [];
+  const holdTracks = [];
+  const holdDur = Math.max(2.0, Number(holdDuration) || 3.4);
+  const holdSamples = 32;
+  const holdTimes = new Float32Array(holdSamples + 1);
+  for (let i = 0; i <= holdSamples; i++) {
+    holdTimes[i] = (i / holdSamples) * holdDur;
+  }
+
+  const chestBreathAxis = new THREE.Vector3(1, 0, 0);
+
+  for (const tName of trackNames) {
+    const lower = tName.toLowerCase();
+    const { isQuat, vS, vE } = getStartAndTarget(tName);
+    const stride = isQuat ? 4 : 3;
+    const isHipsPos = lower.includes('hips.position');
+    const isLeadArm = lower.startsWith('upperarm.l.') || lower.startsWith('lowerarm.l.') || lower.startsWith('hand.l.');
+    const isRearArm = lower.startsWith('upperarm.r.') || lower.startsWith('lowerarm.r.') || lower.startsWith('hand.r.');
+    const isFinger =
+      lower.includes('index') ||
+      lower.includes('middle') ||
+      lower.includes('ring') ||
+      lower.includes('pinky') ||
+      lower.includes('thumb');
+    const isTorsoOrHead =
+      lower.startsWith('spine') ||
+      lower.startsWith('chest') ||
+      lower.startsWith('neck') ||
+      lower.startsWith('head');
+
+    // Весовые кривые фаз для органичного пошагового движения
+    const getWeight = (f) => {
+      if (isFinger) return smootherstep((f - 0.08) / 0.40);
+      if (isLeadArm) return smootherstep((f - 0.16) / 0.72);
+      if (isRearArm) return smootherstep((f - 0.24) / 0.68);
+      if (isTorsoOrHead) return smootherstep((f - 0.14) / 0.68);
+      return smootherstep((f - 0.12) / 0.66);
+    };
+
+    const enterVals = new Float32Array((enterSamples + 1) * stride);
+    const qStart = isQuat ? new THREE.Quaternion(vS[0], vS[1], vS[2], vS[3]).normalize() : null;
+    const qTarget = isQuat ? new THREE.Quaternion(vE[0], vE[1], vE[2], vE[3]).normalize() : null;
+
+    for (let i = 0; i <= enterSamples; i++) {
+      const f = i / enterSamples;
+      const w = getWeight(f);
+
+      if (isQuat) {
+        const q = qStart.clone().slerp(qTarget, w);
+        enterVals[i * 4] = q.x;
+        enterVals[i * 4 + 1] = q.y;
+        enterVals[i * 4 + 2] = q.z;
+        enterVals[i * 4 + 3] = q.w;
+      } else {
+        for (let k = 0; k < stride; k++) {
+          let val = vS[k] + (vE[k] - vS[k]) * w;
+          if (isHipsPos) {
+            if (k === 0 || k === 2) {
+              val = 0;
+            } else if (k === 1 && f > 0.16 && f < 0.78) {
+              // Компенсация дуги шага, чтобы стопы не проваливались под татами при выходе в стойку
+              const stepArc = Math.sin(Math.PI * ((f - 0.16) / 0.62));
+              val += 0.024 * stepArc;
+            }
+          }
+          enterVals[i * stride + k] = val;
+        }
+      }
+    }
+
+    enterTracks.push(
+      isQuat
+        ? new THREE.QuaternionKeyframeTrack(tName, enterTimes, enterVals)
+        : new THREE.VectorKeyframeTrack(tName, enterTimes, enterVals)
+    );
+
+    // 2. Удержание финальной стойки кумитэ-камаэ с лёгким живым дыханием
+    const holdVals = new Float32Array((holdSamples + 1) * stride);
+    const isBreathChest = isQuat && lower === 'chest.quaternion';
+    const isBreathArm = isQuat && (lower === 'upperarm.l.quaternion' || lower === 'upperarm.r.quaternion');
+
+    for (let i = 0; i <= holdSamples; i++) {
+      const f = i / holdSamples;
+      const breath = 0.5 - 0.5 * Math.cos(f * Math.PI * 2);
+
+      if (isQuat) {
+        const q = qTarget.clone();
+        if (isBreathChest) {
+          q.multiply(new THREE.Quaternion().setFromAxisAngle(chestBreathAxis, -0.016 * breath));
+        } else if (isBreathArm) {
+          q.multiply(new THREE.Quaternion().setFromAxisAngle(chestBreathAxis, 0.014 * breath));
+        }
+        holdVals[i * 4] = q.x;
+        holdVals[i * 4 + 1] = q.y;
+        holdVals[i * 4 + 2] = q.z;
+        holdVals[i * 4 + 3] = q.w;
+      } else {
+        for (let k = 0; k < stride; k++) {
+          let val = vE[k];
+          if (isHipsPos) {
+            if (k === 0 || k === 2) val = 0;
+            else if (k === 1) val += 0.004 * breath;
+          }
+          holdVals[i * stride + k] = val;
+        }
+      }
+    }
+
+    holdTracks.push(
+      isQuat
+        ? new THREE.QuaternionKeyframeTrack(tName, holdTimes, holdVals)
+        : new THREE.VectorKeyframeTrack(tName, holdTimes, holdVals)
+    );
+  }
+
+  const enterClip = new THREE.AnimationClip(enterName, enterDur, enterTracks);
+  const holdClip = new THREE.AnimationClip(holdName, holdDur, holdTracks);
+  modularCompositeCache.set(enterName, enterClip);
+  modularCompositeCache.set(holdName, holdClip);
+  return { enterClip, holdClip };
 }
 

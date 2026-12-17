@@ -206,7 +206,7 @@ export default function BunkaiListPage() {
             </span>
           </div>
           <div className="bunkai-header__title-row">
-            <h1 className="bunkai-header__title">Каталог боевых сценариев</h1>
+            <h1 className="bunkai-header__title">Библиотека Бункай 3D</h1>
             <HankoSeal text="分解" size="md" variant="vermilion" shape="square" />
           </div>
           <p className="bunkai-header__subtitle">
@@ -424,7 +424,7 @@ export default function BunkaiListPage() {
               <div className="bunkai-featured__duel-box">
                 <div className="bunkai-featured__role-col">
                   <span className="bunkai-featured__role-label bunkai-featured__role-label--tori">
-                    Тори · Атака (Синее доги)
+                    Тори · Атака (Угольное доги)
                   </span>
                   <span className="bunkai-featured__role-tech">{activeBunkaiSummary.tori}</span>
                 </div>
@@ -518,6 +518,15 @@ export default function BunkaiListPage() {
                   }}
                 >
                   <div>
+                    <div className="bunkai-tile__preview">
+                      <img
+                        src={b.Thumbnail_URL || ['/assets/budo/bunkai_combat.jpg', '/assets/budo/kata_gedan.jpg', '/assets/budo/hero_motion.jpg'][(Number(b.Bunkai_ID) || 0) % 3]}
+                        alt={b.Title}
+                        loading="lazy"
+                      />
+                      <div className="bunkai-tile__preview-scrim" />
+                      <span className="bunkai-tile__preview-pill">3D БУНКАЙ</span>
+                    </div>
                     <div className="bunkai-tile__top">
                       <span className="bunkai-tile__kicker">{kataName}</span>
                       <div className="bunkai-tile__top-actions">

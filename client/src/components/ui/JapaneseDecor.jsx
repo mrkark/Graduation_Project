@@ -33,31 +33,81 @@ export function HankoSeal({
 }
 
 /**
- * ShotokanTiger — Традиционный круглый герб-камон школы Шотокан (虎)
+ * ShotokanTiger — Канонический векторный герб школы Шотокан из дизайн-системы Figma
  */
-export function ShotokanTiger({ size = 32, color = 'currentColor', className = '' }) {
+export function ShotokanTiger({ size = 32, color = '#D8AE56', className = '' }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 32 32"
       fill="none"
       className={`shotokan-tiger-svg ${className}`}
       aria-hidden="true"
     >
-      <circle cx="20" cy="20" r="18" stroke={color} strokeWidth="1.6" />
-      <circle cx="20" cy="20" r="14.5" stroke={color} strokeWidth="0.7" strokeOpacity="0.45" />
-      <text
-        x="20"
-        y="26"
-        textAnchor="middle"
-        fill={color}
-        fontSize="17"
-        fontWeight="700"
-        fontFamily="var(--font-kanji, serif)"
-      >
-        虎
-      </text>
+      <circle cx="16" cy="16" r="14" stroke={color} strokeWidth="1.5" />
+      <circle cx="16" cy="16" r="11.2" stroke={color} strokeOpacity="0.32" strokeWidth="0.8" strokeDasharray="2 2" />
+      <path
+        d="M10.5 13C12 10.2 14 9.2 16 9.2C18 9.2 20 10.2 21.5 13L20.2 19.2C19.2 21.8 18 22.8 16 22.8C14 22.8 12.8 21.8 11.8 19.2L10.5 13Z"
+        stroke="#F0D594"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.5 14.5H14.5M17.5 14.5H19.5M14.5 18.5L16 19.5L17.5 18.5"
+        stroke="#C9332B"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * DojoToriiIcon — Традиционная иконка зала Додзё (врата Тории / Синдэн-дзукури)
+ * вместо стандартного домика Home.
+ */
+export function DojoToriiIcon({ size = 18, color = 'currentColor', accent = '#C9332B', className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={`dojo-torii-svg ${className}`}
+      aria-hidden="true"
+    >
+      {/* Верхняя изогнутая перекладина Касаги */}
+      <path
+        d="M2.5 6.2C6.8 7.5 17.2 7.5 21.5 6.2"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* Нижняя поперечная балка Нуки */}
+      <path
+        d="M4.5 10.5H19.5"
+        stroke={color}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      {/* Центральная табличка Гакудзука (акцент Ханко) */}
+      <rect x="10.7" y="7.2" width="2.6" height="3.1" rx="0.6" fill={accent} />
+      {/* Опорные колонны Хасира */}
+      <path
+        d="M7 7.2V20.5M17 7.2V20.5"
+        stroke={color}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      {/* Каменные основания Камэбара */}
+      <path
+        d="M5.2 20.5H8.8M15.2 20.5H18.8"
+        stroke={color}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

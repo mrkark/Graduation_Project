@@ -143,7 +143,7 @@ function BunkaiPlaybackClock({
   return null;
 }
 
-const INITIAL_CAMERA_CONFIG = { position: [2.6, 1.8, 3.0], fov: 42 };
+const INITIAL_CAMERA_CONFIG = { position: [2.15, 1.52, 2.65], fov: 38 };
 
 function BunkaiCameraRig({ controlsRef, rootsRef }) {
   const isUserDraggingRef = useRef(false);
@@ -245,6 +245,11 @@ export default function BunkaiMultiAvatarPlayer({
   onStepParamChange = null,
   canEdit = true,
   hideEditorPanel = false,
+  dojoVariant = 'studio',
+  studioMode = false,
+  hidePlaybackBar = false,
+  playerApiRef = null,
+  onPlaybackTelemetry = null,
 }) {
   const [currentStepIdx, setCurrentStepIdx] = useState(activeStepIndex || 0);
   const [showUke2, setShowUke2] = useState(defaultParticipantMode === '3-person');
@@ -352,6 +357,8 @@ export default function BunkaiMultiAvatarPlayer({
     showSafeBoundaries: false,
   });
 
+  const [showGridOverlay, setShowGridOverlay] = useState(false);
+  const [activeCamPreset, setActiveCamPreset] = useState('3/4');
   const [replayNonce, setReplayNonce] = useState(0);
 
   const handleVisualAidToggle = useCallback((key, value) => {
@@ -717,6 +724,8 @@ export default function BunkaiMultiAvatarPlayer({
     const isActivelyPlaying = isPlaying && (!stepCompleted || autoAdvance || isLoopingStep);
     if (isActivelyPlaying) {
       setIsPlaying(false);
+    } else if (autoAdvance && currentStepIdx >= chainedEpisodes.length - 1 && (phraseRef.current >= 0.99 || stepCompleted)) {
+      handlePlayEntireBunkai();
     } else if (phraseRef.current >= 0.99 || stepCompleted) {
       setStepCompleted(false);
       zanshinTimerRef.current = 0;
@@ -726,7 +735,7 @@ export default function BunkaiMultiAvatarPlayer({
     } else {
       setIsPlaying(true);
     }
-  }, [isPlaying, stepCompleted, autoAdvance, isLoopingStep]);
+  }, [isPlaying, stepCompleted, autoAdvance, isLoopingStep, currentStepIdx, chainedEpisodes.length, handlePlayEntireBunkai]);
 
   // Быстрые горячие клавиши для тестирования: R — повторить шаг, Space — пауза/воспроизведение
   useEffect(() => {
@@ -748,12 +757,38 @@ export default function BunkaiMultiAvatarPlayer({
   }, [handleReplayStep, handleTogglePlay]);
 
   function resetCamera() {
+    setActiveCamPreset('3/4');
     if (controlsRef.current) {
       controlsRef.current.reset();
       const targetPos = placement.posTori;
       controlsRef.current.target.set(targetPos[0], 0.95, targetPos[2]);
     }
   }
+
+  const applyCameraPreset = useCallback((presetKey) => {
+    setActiveCamPreset(presetKey);
+    const controls = controlsRef.current;
+    if (!controls || !controls.object) return;
+    const tPos = placement.posTori || [0, 0, 0];
+    const uPos = placement.posUke1 || [0, 0, 1.15];
+    const midX = (tPos[0] + uPos[0]) * 0.5;
+    const midZ = (tPos[2] + uPos[2]) * 0.5;
+
+    if (presetKey === 'top') {
+      controls.target.set(midX, 0.25, midZ);
+      controls.object.position.set(midX + 0.04, 4.75, midZ + 0.35);
+    } else if (presetKey === 'side') {
+      controls.target.set(midX, 0.92, midZ);
+      controls.object.position.set(midX + 3.45, 1.38, midZ + 0.15);
+    } else if (presetKey === 'uke') {
+      controls.target.set(tPos[0], 1.0, tPos[2]);
+      controls.object.position.set(uPos[0] - 0.55, 1.56, uPos[2] + 2.35);
+    } else {
+      controls.target.set(midX, 0.95, midZ);
+      controls.object.position.set(midX + 2.4, 1.72, midZ + 2.75);
+    }
+    controls.update();
+  }, [placement.posTori, placement.posUke1]);
 
   const toriPart = currentEpisode.participants.find((p) => p.role === 'tori') || {};
   const sharedCombatOptions = useMemo(() => ({
@@ -870,6 +905,42 @@ export default function BunkaiMultiAvatarPlayer({
   const stageRootRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // Экспонируем управляющее API наружу (для Bunkai Studio 3-column IDE и bottom timeline)
+  useEffect(() => {
+    if (!playerApiRef) return;
+    playerApiRef.current = {
+      togglePlay: handleTogglePlay,
+      replay: handleReplayStep,
+      setScrubProgress: handleScrubStep,
+      setStepIndex: handleStepSelect,
+      setCameraPreset: applyCameraPreset,
+      resetCamera,
+      setSpeed,
+      toggleLoop: () => setIsLoopingStep((v) => !v),
+      toggleAutoAdvance: () => setAutoAdvance((v) => !v),
+    };
+  }, [playerApiRef, handleTogglePlay, handleReplayStep, handleScrubStep, handleStepSelect, applyCameraPreset]);
+
+  useEffect(() => {
+    if (typeof onPlaybackTelemetry !== 'function') return undefined;
+    const emit = () => {
+      onPlaybackTelemetry({
+        isPlaying,
+        stepIdx: currentStepIdx,
+        totalSteps: chainedEpisodes.length,
+        progress: scrubProgress !== null ? scrubProgress : (phraseRef.current || 0),
+        duration: currentEpisode?.duration || 2.4,
+        speed,
+        placement,
+      });
+    };
+    emit();
+    const timer = isPlaying ? setInterval(emit, 90) : null;
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [onPlaybackTelemetry, isPlaying, currentStepIdx, chainedEpisodes.length, scrubProgress, currentEpisode?.duration, speed, placement]);
+
   const toggleFullscreen = useCallback(() => {
     const next = !isFullscreen;
     setIsFullscreen(next);
@@ -932,24 +1003,34 @@ export default function BunkaiMultiAvatarPlayer({
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0d0b09',
+        background: '#0a0908',
         borderRadius: 0,
         overflow: 'hidden',
-        border: '1px solid #3a2c1e',
+        border: '1px solid #2a241d',
       } : {
         position: 'relative',
         width: '100%',
-        background: '#0d0b09',
-        borderRadius: 2,
+        height: studioMode ? '100%' : undefined,
+        display: studioMode ? 'flex' : undefined,
+        flexDirection: studioMode ? 'column' : undefined,
+        background: '#0a0908',
+        borderRadius: studioMode ? 0 : 8,
         overflow: 'hidden',
-        border: '1px solid #3a2c1e',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.65)',
+        border: studioMode ? 'none' : '1px solid #2a241d',
+        boxShadow: studioMode ? 'none' : '0 8px 32px rgba(0,0,0,0.65)',
       }}
     >
       {/* 3D Canvas арены Бункая */}
-      <div style={isFullscreen ? { width: '100%', flex: 1, minHeight: 0, position: 'relative' } : { width: '100%', height, position: 'relative' }}>
+      <div
+        style={
+          isFullscreen || studioMode
+            ? { width: '100%', flex: 1, minHeight: studioMode ? 420 : 0, position: 'relative' }
+            : { width: '100%', height, position: 'relative' }
+        }
+      >
         <Canvas
           shadows
+          dpr={[1, 1.5]}
           camera={INITIAL_CAMERA_CONFIG}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
@@ -962,11 +1043,12 @@ export default function BunkaiMultiAvatarPlayer({
             }, false);
           }}
         >
-          <color attach="background" args={['#0e0d0b']} />
-          <ambientLight intensity={0.7} />
+          <color attach="background" args={[dojoVariant === 'hall' ? '#1c1610' : '#141210']} />
+          <ambientLight intensity={0.9} color="#fff5e6" />
           <directionalLight
             position={[4, 6, 4]}
-            intensity={1.4}
+            intensity={1.85}
+            color="#fff6e5"
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-camera-near={0.5}
@@ -976,10 +1058,13 @@ export default function BunkaiMultiAvatarPlayer({
             shadow-camera-top={6}
             shadow-camera-bottom={-6}
           />
-          <directionalLight position={[-4, 3, -3]} intensity={0.4} color="#f1f5f9" />
+          <directionalLight position={[-4, 3.5, -3]} intensity={0.95} color="#f0d594" />
 
-          {/* Традиционное японское додзё с разметкой татами */}
-          <TraditionalDojo />
+          {/* Традиционное японское додзё или студия с разметкой татами */}
+          <TraditionalDojo
+            variant={dojoVariant}
+            showGrid={showGridOverlay || Boolean(visualAidSettings.showSafeBoundaries)}
+          />
 
           {/* Внутрисценовые часы шага: запускаются только после загрузки GLB-моделей */}
           <BunkaiPlaybackClock
@@ -1092,7 +1177,7 @@ export default function BunkaiMultiAvatarPlayer({
             />
           )}
 
-          <ContactShadows position={[0, 0, 0]} opacity={0.65} scale={10} blur={1.5} far={4} />
+          <ContactShadows position={[0, 0, 0]} opacity={0.65} scale={10} blur={1.5} far={4} resolution={256} />
 
           {/* Визуальные 3D индикаторы и манипуляторы в Додзё (направление корпуса, стопы, линия атаки, дистанция) */}
           <BunkaiVisualAids
@@ -1123,7 +1208,203 @@ export default function BunkaiMultiAvatarPlayer({
           />
         </Canvas>
 
-        {/* Верхняя планка сцены: шаг слева + камера и полноэкранный режим справа */}
+        {/* Верхняя планка сцены: в studioMode — пресеты камер и гизмо из макета, иначе шаг + сброс/fullscreen */}
+        {studioMode ? (
+          <>
+            <div
+              style={{
+                position: 'absolute',
+                top: 14,
+                left: 14,
+                right: 14,
+                zIndex: 10,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 8,
+                pointerEvents: 'none',
+                flexWrap: 'wrap',
+              }}
+            >
+              {/* Пресеты камеры (Поединок 3/4, Сверху, Сбоку, От Укэ) */}
+              <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto', flexWrap: 'wrap' }}>
+                {[
+                  { key: '3/4', label: 'Поединок 3/4' },
+                  { key: 'top', label: 'Сверху' },
+                  { key: 'side', label: 'Сбоку' },
+                  { key: 'uke', label: 'От Укэ' },
+                ].map((camBtn) => {
+                  const active = activeCamPreset === camBtn.key;
+                  return (
+                    <button
+                      key={camBtn.key}
+                      type="button"
+                      onClick={() => applyCameraPreset(camBtn.key)}
+                      style={{
+                        background: active ? '#D8AE56' : 'rgba(18, 16, 14, 0.88)',
+                        backdropFilter: 'blur(8px)',
+                        border: active ? '1px solid #D8AE56' : '1px solid #2A241D',
+                        borderRadius: 6,
+                        padding: '5px 11px',
+                        color: active ? '#0A0908' : '#E8E3DC',
+                        fontSize: '0.73rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {camBtn.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Гизмо и сетка (Поворот R, Вектор G, Сетка 1×1м) */}
+              <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !visualAidSettings.showCoordinateSystem;
+                    setVisualAidSettings((prev) => ({
+                      ...prev,
+                      showCoordinateSystem: next,
+                      showTorsoVector: next,
+                    }));
+                  }}
+                  style={{
+                    background: visualAidSettings.showCoordinateSystem ? 'rgba(216, 174, 86, 0.16)' : 'rgba(18, 16, 14, 0.88)',
+                    backdropFilter: 'blur(8px)',
+                    border: visualAidSettings.showCoordinateSystem ? '1px solid #D8AE56' : '1px solid #2A241D',
+                    borderRadius: 6,
+                    padding: '5px 10px',
+                    color: visualAidSettings.showCoordinateSystem ? '#D8AE56' : '#E8E3DC',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Поворот (R)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !visualAidSettings.showAttackLine;
+                    setVisualAidSettings((prev) => ({
+                      ...prev,
+                      showAttackLine: next,
+                      showDistanceLine: next,
+                      showFootVectors: next,
+                    }));
+                  }}
+                  style={{
+                    background: visualAidSettings.showAttackLine ? 'rgba(216, 174, 86, 0.16)' : 'rgba(18, 16, 14, 0.88)',
+                    backdropFilter: 'blur(8px)',
+                    border: visualAidSettings.showAttackLine ? '1px solid #D8AE56' : '1px solid #2A241D',
+                    borderRadius: 6,
+                    padding: '5px 10px',
+                    color: visualAidSettings.showAttackLine ? '#D8AE56' : '#E8E3DC',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Вектор (G)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowGridOverlay((v) => !v)}
+                  style={{
+                    background: showGridOverlay ? 'rgba(216, 174, 86, 0.16)' : 'rgba(18, 16, 14, 0.88)',
+                    backdropFilter: 'blur(8px)',
+                    border: showGridOverlay ? '1px solid #D8AE56' : '1px solid #2A241D',
+                    borderRadius: 6,
+                    padding: '5px 10px',
+                    color: showGridOverlay ? '#D8AE56' : '#E8E3DC',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Сетка 1×1м
+                </button>
+              </div>
+            </div>
+
+            {/* Нижние плашки телеметрии внутри 3D сцены */}
+            <div
+              style={{
+                position: 'absolute',
+                left: 16,
+                right: 16,
+                bottom: 14,
+                zIndex: 10,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                pointerEvents: 'none',
+              }}
+            >
+              {(() => {
+                const toriDeg = Math.round(placement.coordinates?.tori?.yawDeg ?? ((placement.angles?.toriYaw ?? placement.rotTori?.[1] ?? 0) * 180) / Math.PI);
+                const ukeDeg = Math.round(currentEpisode?.ukeSideAngleDeg ?? placement.evasionDeg ?? -45);
+                const toriFmt = toriDeg > 0 ? `+${toriDeg}° CW` : toriDeg < 0 ? `${toriDeg}° CCW` : '0°';
+                const ukeFmt = ukeDeg > 0 ? `+${ukeDeg}° CW` : ukeDeg < 0 ? `${ukeDeg}° CCW` : '0°';
+                return (
+                  <>
+                    <div style={{
+                      background: 'rgba(10, 9, 8, 0.90)',
+                      border: '1px solid #2A241D',
+                      borderRadius: 6,
+                      padding: '4px 10px',
+                      fontFamily: 'var(--font-mono, monospace)',
+                      fontSize: '0.70rem',
+                      fontWeight: 700,
+                      color: '#E8E3DC',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}>
+                      <span style={{ width: 6, height: 6, borderRadius: 99, background: '#D8AE56' }} />
+                      ТОРИ · {toriFmt}
+                    </div>
+                    <div style={{
+                      background: 'rgba(10, 9, 8, 0.90)',
+                      border: '1px solid #2A241D',
+                      borderRadius: 6,
+                      padding: '4px 12px',
+                      fontFamily: 'var(--font-mono, monospace)',
+                      fontSize: '0.70rem',
+                      fontWeight: 700,
+                      color: '#F4EFE6',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}>
+                      <span style={{ width: 6, height: 6, borderRadius: 99, background: '#D8AE56' }} />
+                      МА-АЙ · {placement.finalDist.toFixed(2)} М
+                    </div>
+                    <div style={{
+                      background: 'rgba(10, 9, 8, 0.90)',
+                      border: '1px solid #2A241D',
+                      borderRadius: 6,
+                      padding: '4px 10px',
+                      fontFamily: 'var(--font-mono, monospace)',
+                      fontSize: '0.70rem',
+                      fontWeight: 700,
+                      color: '#E8E3DC',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}>
+                      <span style={{ width: 6, height: 6, borderRadius: 99, background: '#C9332B' }} />
+                      УКЭ · {ukeFmt}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </>
+        ) : (
         <div
           style={{
             position: 'absolute',
@@ -1140,20 +1421,20 @@ export default function BunkaiMultiAvatarPlayer({
         >
           <div
             style={{
-              background: 'rgba(13, 11, 9, 0.88)',
-              backdropFilter: 'blur(6px)',
-              border: '1px solid #3a2c1e',
-              borderRadius: 2,
+              background: 'rgba(10, 9, 8, 0.90)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid #2a241d',
+              borderRadius: 6,
               padding: '6px 12px',
-              color: '#efe6d5',
+              color: '#f5f0e7',
               fontSize: '0.78rem',
               fontWeight: 600,
               pointerEvents: 'auto',
               maxWidth: '68%',
             }}
           >
-            <span style={{ color: '#d2a84e', marginRight: 6 }}>
-              Шаг {currentStepIdx + 1}/{chainedEpisodes.length}
+            <span style={{ color: '#d8ae56', fontFamily: 'var(--font-mono, monospace)', marginRight: 8 }}>
+              ШАГ {currentStepIdx + 1}/{chainedEpisodes.length}
             </span>
             <span>{currentEpisode.title?.replace(/^Шаг\s*\d+:\s*/i, '') || ''}</span>
           </div>
@@ -1163,12 +1444,12 @@ export default function BunkaiMultiAvatarPlayer({
               type="button"
               onClick={resetCamera}
               style={{
-                background: 'rgba(13, 11, 9, 0.9)',
+                background: 'rgba(10, 9, 8, 0.9)',
                 backdropFilter: 'blur(8px)',
-                border: '1px solid #3a2c1e',
-                borderRadius: 2,
+                border: '1px solid #2a241d',
+                borderRadius: 6,
                 padding: '6px 10px',
-                color: '#efe6d5',
+                color: '#f5f0e7',
                 fontSize: '0.74rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1182,12 +1463,12 @@ export default function BunkaiMultiAvatarPlayer({
               data-testid="bunkai-fullscreen-toggle"
               onClick={toggleFullscreen}
               style={{
-                background: isFullscreen ? '#bc2a22' : 'rgba(21, 17, 13, 0.94)',
+                background: isFullscreen ? '#c9332b' : 'rgba(18, 16, 14, 0.94)',
                 backdropFilter: 'blur(8px)',
-                border: isFullscreen ? '1px solid #e03e36' : '1px solid #d2a84e',
-                borderRadius: 2,
+                border: isFullscreen ? '1px solid #e0473f' : '1px solid #d8ae56',
+                borderRadius: 6,
                 padding: '6px 11px',
-                color: isFullscreen ? '#ffffff' : '#d2a84e',
+                color: isFullscreen ? '#ffffff' : '#d8ae56',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1201,6 +1482,7 @@ export default function BunkaiMultiAvatarPlayer({
             </button>
           </div>
         </div>
+        )}
 
         {/* Баннер обнаруженных отсутствующих клипов */}
         {missingClips.length > 0 && (
@@ -1227,12 +1509,14 @@ export default function BunkaiMultiAvatarPlayer({
       </div>
 
       {/* Панель управления воспроизведением */}
+      {!(hidePlaybackBar || studioMode) && (
       <div
         style={{
-          background: '#15110d',
+          background: '#12100e',
           padding: '10px 14px',
-          borderTop: '1px solid #3a2c1e',
+          borderTop: '1px solid #2a241d',
           overflowX: 'hidden',
+          flexShrink: 0,
           ...(isFullscreen ? { maxHeight: '38vh', overflowY: 'auto' } : {}),
         }}
       >
@@ -1250,9 +1534,9 @@ export default function BunkaiMultiAvatarPlayer({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
-                background: '#0d0b09',
-                border: '1px solid #3a2c1e',
-                color: '#efe6d5',
+                background: '#0a0908',
+                border: '1px solid #2a241d',
+                color: '#f5f0e7',
                 opacity: currentStepIdx === 0 ? 0.45 : 1,
               }}
             >
@@ -1263,10 +1547,10 @@ export default function BunkaiMultiAvatarPlayer({
                 value={currentStepIdx}
                 onChange={(e) => handleStepSelect(Number(e.target.value))}
                 style={{
-                  background: '#0d0b09',
-                  border: '1px solid #d2a84e',
-                  borderRadius: 2,
-                  color: '#d2a84e',
+                  background: '#0a0908',
+                  border: '1px solid #d8ae56',
+                  borderRadius: 6,
+                  color: '#d8ae56',
                   fontSize: '0.8rem',
                   fontWeight: 700,
                   padding: '5px 8px',
@@ -1282,7 +1566,7 @@ export default function BunkaiMultiAvatarPlayer({
                 ))}
               </select>
             ) : (
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#d2a84e', minWidth: 56, textAlign: 'center' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#d8ae56', minWidth: 56, textAlign: 'center' }}>
                 {currentStepIdx + 1} / {chainedEpisodes.length}
               </span>
             )}
@@ -1297,9 +1581,9 @@ export default function BunkaiMultiAvatarPlayer({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
-                background: '#0d0b09',
-                border: '1px solid #3a2c1e',
-                color: '#efe6d5',
+                background: '#0a0908',
+                border: '1px solid #2a241d',
+                color: '#f5f0e7',
                 opacity: currentStepIdx === chainedEpisodes.length - 1 ? 0.45 : 1,
               }}
             >
@@ -1331,7 +1615,7 @@ export default function BunkaiMultiAvatarPlayer({
               )}
             </button>
             {/* Режимы демонстрации: Пошагово / Цельно (Весь бункай) */}
-            <div style={{ display: 'flex', gap: 4, background: '#0d0b09', border: '1px solid #3a2c1e', padding: 3, borderRadius: 2 }}>
+            <div style={{ display: 'flex', gap: 4, background: '#0a0908', border: '1px solid #2a241d', padding: 3, borderRadius: 6 }}>
               <button
                 type="button"
                 className="btn"
@@ -1346,10 +1630,10 @@ export default function BunkaiMultiAvatarPlayer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  borderRadius: 2,
-                  border: !autoAdvance ? '1px solid #d2a84e' : '1px solid transparent',
-                  background: !autoAdvance ? 'rgba(210, 168, 78, 0.18)' : 'transparent',
-                  color: !autoAdvance ? '#d2a84e' : '#a8a29e',
+                  borderRadius: 5,
+                  border: !autoAdvance ? '1px solid #d8ae56' : '1px solid transparent',
+                  background: !autoAdvance ? 'rgba(216, 174, 86, 0.16)' : 'transparent',
+                  color: !autoAdvance ? '#d8ae56' : '#82786b',
                   fontWeight: !autoAdvance ? 700 : 500,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1367,10 +1651,10 @@ export default function BunkaiMultiAvatarPlayer({
                 style={{
                   padding: '5px 12px',
                   fontSize: '0.8rem',
-                  borderRadius: 2,
-                  border: autoAdvance ? '1px solid #bc2a22' : '1px solid transparent',
-                  background: autoAdvance ? 'rgba(188, 42, 34, 0.22)' : 'transparent',
-                  color: autoAdvance ? '#fca5a5' : '#a8a29e',
+                  borderRadius: 5,
+                  border: autoAdvance ? '1px solid #c9332b' : '1px solid transparent',
+                  background: autoAdvance ? 'rgba(201, 51, 43, 0.2)' : 'transparent',
+                  color: autoAdvance ? '#ff9e96' : '#82786b',
                   fontWeight: autoAdvance ? 700 : 500,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1391,77 +1675,119 @@ export default function BunkaiMultiAvatarPlayer({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
-                background: '#0d0b09',
-                border: '1px solid #3a2c1e',
-                color: '#efe6d5',
+                background: '#0a0908',
+                border: '1px solid #2a241d',
+                color: '#f5f0e7',
               }}
             >
               <RotateCcw size={13} /> Повтор
             </button>
+            <button
+              type="button"
+              className="btn"
+              data-testid="bunkai-loop-toggle"
+              style={{
+                borderColor: isLoopingStep ? '#10b981' : undefined,
+                background: isLoopingStep ? 'rgba(16, 185, 129, 0.22)' : undefined,
+                color: isLoopingStep ? '#6ee7b7' : undefined,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+              onClick={() => {
+                const next = !isLoopingStep;
+                setIsLoopingStep(next);
+                if (next) {
+                  setAutoAdvance(false);
+                  if (stepCompleted || !isPlaying || phraseRef.current >= 0.99) {
+                    setScrubProgress(null);
+                    setStepCompleted(false);
+                    zanshinTimerRef.current = 0;
+                    phraseRef.current = 0;
+                    setIsPlaying(true);
+                    setReplayNonce((n) => n + 1);
+                  }
+                }
+              }}
+              title={isLoopingStep ? 'Зацикливание текущего шага включено' : 'Включить зацикливание текущего шага'}
+            >
+              <RotateCcw size={13} color={isLoopingStep ? '#34d399' : undefined} />
+              {isLoopingStep ? 'Цикл: ВКЛ' : 'Цикл: ВЫКЛ'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              data-testid="bunkai-auto-toggle"
+              style={{
+                borderColor: autoAdvance ? '#10b981' : undefined,
+                background: autoAdvance ? 'rgba(16, 185, 129, 0.20)' : undefined,
+                color: autoAdvance ? '#6ee7b7' : undefined,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+              onClick={() => {
+                const next = !autoAdvance;
+                setAutoAdvance(next);
+                if (next) {
+                  setIsLoopingStep(false);
+                  if (stepCompleted || !isPlaying || phraseRef.current >= 0.99) {
+                    setScrubProgress(null);
+                    setStepCompleted(false);
+                    zanshinTimerRef.current = 0;
+                    phraseRef.current = 0;
+                    setIsPlaying(true);
+                    setReplayNonce((n) => n + 1);
+                  }
+                }
+              }}
+              title={autoAdvance ? 'Автопереход к следующим шагам включен' : 'Включить автопереход по всем шагам'}
+            >
+              <Swords size={13} color={autoAdvance ? '#34d399' : undefined} />
+              {autoAdvance ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              data-testid="bunkai-continuous-toggle"
+              style={{
+                borderColor: stateMode === 'continuous' ? '#d8ae56' : 'rgba(245, 240, 231, 0.18)',
+                background: stateMode === 'continuous' ? 'rgba(216, 174, 86, 0.16)' : 'rgba(255, 255, 255, 0.04)',
+                color: stateMode === 'continuous' ? '#f0d594' : '#c5bcb0',
+                fontWeight: stateMode === 'continuous' ? 700 : 500,
+              }}
+              onClick={() => {
+                const nextMode = stateMode === 'continuous' ? 'standalone' : 'continuous';
+                setStateMode(nextMode);
+                setScrubProgress(null);
+                setStepCompleted(false);
+                zanshinTimerRef.current = 0;
+                phraseRef.current = 0;
+                setIsPlaying(true);
+                setReplayNonce((n) => n + 1);
+              }}
+              title={
+                stateMode === 'continuous'
+                  ? 'Непрерывный поток боя: каждый шаг начинается из конечной позиции и стойки предыдущего'
+                  : 'Изолированный режим: текущий шаг выполняется отдельно по центру татами'
+              }
+            >
+              {stateMode === 'continuous' ? 'Непрерывно' : 'Изолированно'}
+            </button>
             {canEdit && (
-              <>
-                <button
-                  className="btn"
-                  style={{
-                    borderColor: isLoopingStep ? '#10b981' : undefined,
-                    background: isLoopingStep ? 'rgba(16, 185, 129, 0.22)' : undefined,
-                    color: isLoopingStep ? '#6ee7b7' : undefined,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                  }}
-                  onClick={() => {
-                    const next = !isLoopingStep;
-                    setIsLoopingStep(next);
-                    if (next) setAutoAdvance(false);
-                  }}
-                >
-                  <RotateCcw size={13} color={isLoopingStep ? '#34d399' : undefined} />
-                  {isLoopingStep ? 'Цикл: ВКЛ' : 'Цикл: ВЫКЛ'}
-                </button>
-                <button
-                  className="btn"
-                  style={{
-                    borderColor: autoAdvance ? '#10b981' : undefined,
-                    background: autoAdvance ? 'rgba(16, 185, 129, 0.20)' : undefined,
-                    color: autoAdvance ? '#6ee7b7' : undefined,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                  }}
-                  onClick={() => {
-                    const next = !autoAdvance;
-                    setAutoAdvance(next);
-                    if (next) setIsLoopingStep(false);
-                  }}
-                >
-                  <Swords size={13} color={autoAdvance ? '#34d399' : undefined} />
-                  {autoAdvance ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ'}
-                </button>
-                <button
-                  className="btn"
-                  onClick={() => setShowUke2(!showUke2)}
-                >
-                  {showUke2 ? '2 Участника' : '+ Укэ 2'}
-                </button>
-                <button
-                  className="btn"
-                  style={{
-                    borderColor: stateMode === 'continuous' ? '#e2e8f0' : undefined,
-                    background: stateMode === 'continuous' ? 'rgba(255, 255, 255, 0.12)' : undefined,
-                    color: stateMode === 'continuous' ? '#ffffff' : undefined,
-                  }}
-                  onClick={() => setStateMode(stateMode === 'continuous' ? 'standalone' : 'continuous')}
-                >
-                  {stateMode === 'continuous' ? 'Непрерывно' : 'Изолированно'}
-                </button>
-              </>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShowUke2(!showUke2)}
+              >
+                {showUke2 ? '2 Участника' : '+ Укэ 2'}
+              </button>
             )}
             <button
               type="button"
               className="btn btn-subtle"
               onClick={resetCamera}
-              style={{ background: '#0d0b09', border: '1px solid #3a2c1e', color: '#efe6d5' }}
+              style={{ background: '#0a0908', border: '1px solid #2a241d', color: '#f5f0e7' }}
             >
               Сброс камеры
             </button>
@@ -1479,12 +1805,12 @@ export default function BunkaiMultiAvatarPlayer({
                     padding: '5px 9px',
                     fontSize: '0.78rem',
                     fontWeight: 700,
-                    borderRadius: 2,
+                    borderRadius: 5,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
-                    border: isActive ? '1px solid #d2a84e' : '1px solid #3a2c1e',
-                    background: isActive ? '#d2a84e' : '#0d0b09',
-                    color: isActive ? '#0d0b09' : '#efe6d5',
+                    border: isActive ? '1px solid #d8ae56' : '1px solid #2a241d',
+                    background: isActive ? '#d8ae56' : '#0a0908',
+                    color: isActive ? '#0a0908' : '#f5f0e7',
                   }}
                   onClick={() => setSpeed(s)}
                 >
@@ -1632,14 +1958,14 @@ export default function BunkaiMultiAvatarPlayer({
               </div>
             </div>
 
-            {/* 1.2 Направление атаки Тори (Синий) - сохраняет вектор, не доворачивается к защитнику */}
+            {/* 1.2 Направление атаки Тори (Угольное доги) - сохраняет вектор, не доворачивается к защитнику */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', marginBottom: 4 }}>
-                <span style={{ color: '#60a5fa', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <Compass size={14} color="#3b82f6" /> Направление атаки Тори (Синий):
+                <span style={{ color: '#f0d594', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <Compass size={14} color="#d8ae56" /> Направление атаки Тори:
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: '#93c5fd', fontWeight: 700, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#f0d594', fontWeight: 700, fontFamily: 'var(--font-mono, monospace)' }}>
                     {toriAngleOffsetDeg > 0 ? `+${toriAngleOffsetDeg}` : toriAngleOffsetDeg}°
                     {toriAngleOffsetDeg === 0 ? ' (Прямо)' : toriAngleOffsetDeg < 0 ? ' (Слева)' : ' (Справа)'}
                   </span>
@@ -1673,7 +1999,7 @@ export default function BunkaiMultiAvatarPlayer({
                   setToriAngleOffsetDeg(val);
                   notifyParamChange('toriAngleOffsetDeg', val);
                 }}
-                style={{ width: '100%', accentColor: '#3b82f6', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#d8ae56', cursor: 'pointer' }}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: '#94a3b8', marginTop: 2 }}>
                 <span>-90° (Слева)</span>
@@ -1768,21 +2094,21 @@ export default function BunkaiMultiAvatarPlayer({
             </div>
           </div>
 
-          {/* КАРТОЧКА 2: АТАКУЮЩИЙ (ТОРИ — СИНЕЕ ДОГИ) */}
+          {/* КАРТОЧКА 2: АТАКУЮЩИЙ (ТОРИ — УГОЛЬНОЕ ДОГИ) */}
           <div
             style={{
-              background: 'rgba(59, 130, 246, 0.05)',
+              background: 'rgba(216, 174, 86, 0.05)',
               padding: '12px 14px',
               borderRadius: 8,
-              border: '1px solid rgba(59, 130, 246, 0.25)',
+              border: '1px solid #7a5e2e',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: '#60a5fa', fontWeight: 700, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <Zap size={15} color="#3b82f6" /> Тори — Атакующий (Синее доги / 攻撃)
+              <span style={{ color: '#f0d594', fontWeight: 700, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <Zap size={15} color="#d8ae56" /> Тори — Атакующий (Угольное доги / 攻撃)
               </span>
               {customToriClip && (
                 <button
@@ -1922,8 +2248,8 @@ export default function BunkaiMultiAvatarPlayer({
 
             {/* Контекстная постановка ноги при ударе ногой Тори */}
             {isToriKick && (
-              <div style={{ padding: '8px 10px', background: 'rgba(59, 130, 246, 0.08)', borderRadius: 6, border: '1px solid rgba(59, 130, 246, 0.28)' }}>
-                <div style={{ fontSize: '0.73rem', color: '#60a5fa', fontWeight: 600, marginBottom: 5 }}>
+              <div style={{ padding: '8px 10px', background: 'rgba(216, 174, 86, 0.08)', borderRadius: 6, border: '1px solid rgba(216, 174, 86, 0.28)' }}>
+                <div style={{ fontSize: '0.73rem', color: '#f0d594', fontWeight: 600, marginBottom: 5 }}>
                   Постановка ноги при ударе ногой Тори:
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -1931,13 +2257,13 @@ export default function BunkaiMultiAvatarPlayer({
                     type="button"
                     style={{
                       padding: '5px 8px',
-                      borderRadius: 4,
+                      borderRadius: 5,
                       fontSize: '0.72rem',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      background: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '#f8fafc' : '#1e293b',
-                      color: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '#0f172a' : '#f8fafc',
-                      border: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '1px solid #ffffff' : '1px solid #334155',
+                      background: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '#d8ae56' : '#1a1714',
+                      color: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '#0a0908' : '#f5f0e7',
+                      border: (toriLandingMode === 'back' || (toriLandingMode === 'auto' && toriPart.landingMode === 'back')) ? '1px solid #f0d594' : '1px solid #2a241d',
                     }}
                     onClick={() => {
                       setToriLandingMode('back');
@@ -1953,13 +2279,13 @@ export default function BunkaiMultiAvatarPlayer({
                     type="button"
                     style={{
                       padding: '5px 8px',
-                      borderRadius: 4,
+                      borderRadius: 5,
                       fontSize: '0.72rem',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      background: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '#f8fafc' : '#1e293b',
-                      color: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '#0f172a' : '#f8fafc',
-                      border: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '1px solid #ffffff' : '1px solid #334155',
+                      background: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '#d8ae56' : '#1a1714',
+                      color: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '#0a0908' : '#f5f0e7',
+                      border: (toriLandingMode === 'forward' || (toriLandingMode === 'auto' && toriPart.landingMode === 'forward')) ? '1px solid #f0d594' : '1px solid #2a241d',
                     }}
                     onClick={() => {
                       setToriLandingMode('forward');
@@ -2002,7 +2328,7 @@ export default function BunkaiMultiAvatarPlayer({
                   notifyParamChange('toriEndAngleDeg', val);
                   notifyParamChange('customToriYawDeg', val);
                 }}
-                style={{ width: '100%', accentColor: '#60a5fa', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#d8ae56', cursor: 'pointer' }}
               />
               <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                 {[0, 45, 90, 180, -90, -45].map((ang) => {
@@ -2329,6 +2655,7 @@ export default function BunkaiMultiAvatarPlayer({
           )
         )}
       </div>
+      )}
     </div>
   );
 }

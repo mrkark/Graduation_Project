@@ -88,8 +88,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  background: linear-gradient(180deg, #181512 0%, #120f0d 100%);
-  border: 1px solid rgba(212, 162, 76, 0.28);
+  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
+  border: 1px solid rgba(216, 174, 86, 0.28);
   border-radius: 8px;
   padding: 0.85rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);

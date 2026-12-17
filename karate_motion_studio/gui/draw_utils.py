@@ -2,40 +2,53 @@
 High-performance text and HUD drawing utilities with complete UTF-8 (Cyrillic) font support.
 Bypasses OpenCV's ASCII-only cv2.putText limitation using PIL TrueType rendering.
 """
+import threading
 from typing import Tuple, Optional, Dict
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 _FONT_CACHE: Dict[Tuple[int, bool], ImageFont.FreeTypeFont] = {}
+_FONT_LOCK = threading.Lock()
 
 
 def get_font(size: int = 16, bold: bool = True) -> ImageFont.FreeTypeFont:
     """Returns cached TrueType font with Cyrillic support (DejaVu Sans / Segoe UI / Arial)."""
     key = (size, bold)
-    if key in _FONT_CACHE:
-        return _FONT_CACHE[key]
+    with _FONT_LOCK:
+        if key in _FONT_CACHE:
+            return _FONT_CACHE[key]
 
-    font_candidates = [
-        "/usr/local/lib/python3.11/site-packages/cv2/qt/fonts/DejaVuSans-Bold.ttf" if bold else "/usr/local/lib/python3.11/site-packages/cv2/qt/fonts/DejaVuSans.ttf",
-        "/usr/local/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf" if bold else "/usr/local/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "segoeuib.ttf" if bold else "segoeui.ttf",
-        "arialbd.ttf" if bold else "arial.ttf",
-        "calibrib.ttf" if bold else "calibri.ttf",
-        "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
-    ]
-    for name in font_candidates:
-        try:
-            f = ImageFont.truetype(name, size)
-            _FONT_CACHE[key] = f
-            return f
-        except Exception:
-            continue
+        font_candidates = [
+            "/usr/local/lib/python3.11/site-packages/cv2/qt/fonts/DejaVuSans-Bold.ttf" if bold else "/usr/local/lib/python3.11/site-packages/cv2/qt/fonts/DejaVuSans.ttf",
+            "/usr/local/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf" if bold else "/usr/local/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "segoeuib.ttf" if bold else "segoeui.ttf",
+            "arialbd.ttf" if bold else "arial.ttf",
+            "calibrib.ttf" if bold else "calibri.ttf",
+            "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
+        ]
+        for name in font_candidates:
+            try:
+                f = ImageFont.truetype(name, size)
+                _FONT_CACHE[key] = f
+                return f
+            except Exception:
+                continue
 
-    f = ImageFont.load_default()
-    _FONT_CACHE[key] = f
-    return f
+        f = ImageFont.load_default()
+        _FONT_CACHE[key] = f
+        return f
+
+
+def measure_text_utf8(text: str, font_size: int = 16, bold: bool = True) -> Tuple[int, int]:
+    """Returns (width, height) in pixels for UTF-8 text."""
+    if not text:
+        return (0, 0)
+    font = get_font(font_size, bold)
+    with _FONT_LOCK:
+        bbox = font.getbbox(text)
+    return max(0, bbox[2] - bbox[0]), max(0, bbox[3] - bbox[1])
 
 
 def draw_text_utf8(
@@ -61,10 +74,11 @@ def draw_text_utf8(
     x, y = pos
     font = get_font(font_size, bold)
 
-    # Calculate exact text bounding box
-    bbox = font.getbbox(text)
-    tw = bbox[2] - bbox[0] + 10
-    th = bbox[3] - bbox[1] + 8
+    # Calculate text bounding box relative to (0, 0) origin used by draw.text
+    with _FONT_LOCK:
+        bbox = font.getbbox(text)
+    tw = max(1, bbox[2] + 6)
+    th = max(1, bbox[3] + 6)
 
     rx1 = max(0, min(w - 1, x))
     ry1 = max(0, min(h - 1, y))
@@ -79,7 +93,8 @@ def draw_text_utf8(
     pil_img = Image.fromarray(cv2.cvtColor(roi, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(pil_img)
     color_rgb = (color_bgr[2], color_bgr[1], color_bgr[0])
-    draw.text((x - rx1, y - ry1), text, font=font, fill=color_rgb)
+    with _FONT_LOCK:
+        draw.text((x - rx1, y - ry1), text, font=font, fill=color_rgb)
     img[ry1:ry2, rx1:rx2] = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
     return img
 

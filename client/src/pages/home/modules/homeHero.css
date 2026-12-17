@@ -165,7 +165,7 @@
   white-space: nowrap;
 }
 
-/* Правый пролёт: фотография мастера в зале + настенная табличка + Кинцуги HUD */
+/* Правый пролёт: видео мастера в зале + настенная табличка + Кинцуги HUD */
 .hero-dojo__right {
   position: relative;
   overflow: hidden;
@@ -178,6 +178,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
   object-position: center 20%;
   pointer-events: none;

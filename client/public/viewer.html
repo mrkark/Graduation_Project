@@ -6,7 +6,7 @@
   <title>Karate Motion Studio 3D Viewport</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #16171a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0a0908; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
     
 
@@ -15,17 +15,17 @@
       position: absolute;
       bottom: 12px;
       left: 12px;
-      background: rgba(20, 21, 24, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #8c939e;
+      background: rgba(10, 9, 8, 0.9);
+      border: 1px solid #2a241d;
+      color: #c5bcb0;
       padding: 6px 10px;
-      border-radius: 4px;
+      border-radius: 6px;
       font-size: 11px;
-      font-family: monospace;
+      font-family: 'JetBrains Mono', monospace;
       pointer-events: none;
       z-index: 100;
     }
-    .telemetry span { color: #38ef7d; }
+    .telemetry span { color: #3fb884; }
   </style>
   <script src="/js/three.min.js"></script>
   <script>
@@ -52,66 +52,78 @@
 
 
   <div class="telemetry">
-    Режим: <span id="telem-mode">Аватар + Скелет</span> | FPS: <span id="telem-fps">60</span> | Пальцы: <span id="telem-fingers" style="color:#10b981;font-weight:bold;">● AI готов</span>
+    Режим: <span id="telem-mode">Аватар Karateka</span> | FPS: <span id="telem-fps">60</span> | Пальцы: <span id="telem-fingers" style="color:#10b981;font-weight:bold;">● AI готов</span>
   </div>
 
   <script>
-    // --- THREE.JS SCENE SETUP ---
+    // --- THREE.JS SCENE SETUP (Warm Budo Dojo) ---
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x16171a);
+    scene.background = new THREE.Color(0x1c1610);
+    scene.fog = new THREE.Fog(0x1c1610, 9.0, 22);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(2.0, 1.4, 2.8);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(2.0, 1.4, 2.9);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    controls.dampingFactor = 0.06;
     controls.target.set(0, 0.95, 0);
 
-    // Dojo Tatami Floor & Lights
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x2b2f3a, 0.9);
+    // Budo Tatami Floor & Bright Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff5e6, 0x3b3124, 1.05);
     hemiLight.position.set(0, 20, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
+    const dirLight = new THREE.DirectionalLight(0xfff6e5, 1.55);
     dirLight.position.set(3, 7, 4);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.bias = -0.0004;
+    dirLight.shadow.normalBias = 0.03;
     scene.add(dirLight);
 
-    const rimLight = new THREE.DirectionalLight(0x70a1ff, 0.45);
-    rimLight.position.set(-3, 4, -2.5);
+    const rimLight = new THREE.DirectionalLight(0xf0d594, 0.8);
+    rimLight.position.set(-3.5, 4, -2.5);
     scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(6, 24, 0xe05260, 0x282b33);
-    grid.position.y = 0;
+    const floorGeo = new THREE.PlaneGeometry(24, 24);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x26211a, roughness: 0.88, metalness: 0.02 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const grid = new THREE.GridHelper(10, 10, 0x7a5e2e, 0x241e17);
+    grid.position.y = 0.004;
+    grid.visible = false;
     scene.add(grid);
 
-    // --- SKELETON 3D LAYER (NEUTRAL TEST AVATAR) ---
+    // --- SKELETON 3D LAYER (hidden by default so no bones float unless explicitly requested) ---
     const skeletonGroup = new THREE.Group();
-    skeletonGroup.position.set(0, 0.9, 0); // Position at avatar hip height
+    skeletonGroup.position.set(0, 0.9, 0);
+    skeletonGroup.visible = false;
     scene.add(skeletonGroup);
 
     const jointSpheres = {};
     const boneCylinders = [];
 
-    const sphereGeom = new THREE.SphereGeometry(0.024, 12, 12);
-    const jointMatTorso = new THREE.MeshStandardMaterial({ color: 0xff3b57, roughness: 0.3 });
-    const jointMatLeft  = new THREE.MeshStandardMaterial({ color: 0x00d2d3, roughness: 0.3 });
-    const jointMatRight = new THREE.MeshStandardMaterial({ color: 0xff9f43, roughness: 0.3 });
-    const jointMatHead  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
-    const boneMat       = new THREE.MeshStandardMaterial({ color: 0x57606f, roughness: 0.5 });
+    const sphereGeom = new THREE.SphereGeometry(0.022, 14, 14);
+    const jointMatTorso = new THREE.MeshStandardMaterial({ color: 0xc9332b, emissive: 0xc9332b, emissiveIntensity: 0.5, roughness: 0.3 });
+    const jointMatLeft  = new THREE.MeshStandardMaterial({ color: 0xf0d594, emissive: 0xd8ae56, emissiveIntensity: 0.45, roughness: 0.3 });
+    const jointMatRight = new THREE.MeshStandardMaterial({ color: 0xff6b63, emissive: 0xc9332b, emissiveIntensity: 0.45, roughness: 0.3 });
+    const jointMatHead  = new THREE.MeshStandardMaterial({ color: 0xf5f0e7, roughness: 0.35 });
+    const boneMat       = new THREE.MeshStandardMaterial({ color: 0xd8ae56, emissive: 0x7a5e2e, emissiveIntensity: 0.25, roughness: 0.45 });
 
     const SKELETON_BONES = [
       ["left_shoulder", "right_shoulder"],
@@ -190,6 +202,32 @@
 
     const gltfLoader = new THREE.GLTFLoader();
 
+    function createBudoSkinTex() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#dfb192';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = '#181614';
+      ctx.fillRect(0, 0, 512, 180);
+      ctx.fillStyle = '#c89a7b';
+      ctx.beginPath();
+      ctx.moveTo(128, 180); ctx.lineTo(184, 122); ctx.lineTo(328, 122); ctx.lineTo(384, 180);
+      ctx.closePath(); ctx.fill();
+      const g = ctx.createRadialGradient(256, 115, 16, 256, 118, 74);
+      g.addColorStop(0, '#dfb192'); g.addColorStop(0.75, '#dfb192'); g.addColorStop(1, '#c89a7b');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(256, 125, 59, 64, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#181614';
+      ctx.beginPath(); ctx.ellipse(256, 44, 66, 33, 0, 0, Math.PI * 2); ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding || THREE.SRGBColorSpace;
+      tex.flipY = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const budoSkinTex = createBudoSkinTex();
+
     function loadModel(url) {
       gltfLoader.load(url, (gltf) => {
         if (avatarModel) scene.remove(avatarModel);
@@ -220,27 +258,55 @@
           if (node.isMesh) {
             node.castShadow = true;
             node.receiveShadow = true;
+            if (node.geometry) node.geometry.computeVertexNormals();
 
-            // ANATOMICAL KIMONO LAYER PRIORITY & CLOTH PENETRATION PREVENTION:
-            // Kimono (jacket, pants, obi belt) is physical cloth worn OVER the body skin.
-            if (node.name.includes("Gi") || node.name.includes("Belt") || node.name.includes("Obi")) {
+            // ANATOMICAL KIMONO LAYER PRIORITY & BUDO MINIMALISM MATERIALS
+            if (node.name.includes("Belt") || node.name.includes("Obi")) {
               node.renderOrder = 2;
-              if (node.material) {
-                node.material.polygonOffset = true;
-                node.material.polygonOffsetFactor = -2.5; // pull kimono forward towards camera in depth buffer
-                node.material.polygonOffsetUnits = -5.0;
-                node.material.depthTest = true;
-                node.material.depthWrite = true;
-              }
+              node.material = new THREE.MeshStandardMaterial({
+                color: 0x141210,
+                roughness: 0.90,
+                metalness: 0.0,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: -2.5,
+                polygonOffsetUnits: -5.0,
+              });
+            } else if (node.name.includes("Gi")) {
+              node.renderOrder = 2;
+              node.material = new THREE.MeshStandardMaterial({
+                color: 0xede5d5,
+                roughness: 0.94,
+                metalness: 0.0,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: -2.5,
+                polygonOffsetUnits: -5.0,
+              });
+            } else if (node.name.includes("Mannequin")) {
+              node.renderOrder = 1;
+              node.material = new THREE.MeshStandardMaterial({
+                color: 0x363330,
+                roughness: 0.86,
+                metalness: 0.0,
+                side: THREE.FrontSide,
+                polygonOffset: true,
+                polygonOffsetFactor: 3.0,
+                polygonOffsetUnits: 6.0,
+              });
             } else if (node.name.includes("Mesh") || node.name.includes("Skin") || node.name === "Karateka_Mesh") {
               node.renderOrder = 1;
-              if (node.material) {
-                node.material.polygonOffset = true;
-                node.material.polygonOffsetFactor = 3.0; // push body skin inward in depth buffer
-                node.material.polygonOffsetUnits = 6.0;
-              }
-              // Deflate covered skin vertices in torso and upper thighs (y in [0.15, 1.45], |x| < 0.38)
-              // so skin sits safely inside the loose kimono and never pokes out through cloth folds!
+              node.material = new THREE.MeshStandardMaterial({
+                map: budoSkinTex,
+                color: 0xffffff,
+                roughness: 0.58,
+                metalness: 0.03,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: 3.0,
+                polygonOffsetUnits: 6.0,
+              });
+              // Deflate covered skin vertices in torso and upper thighs
               if (node.geometry && node.geometry.attributes.position && node.geometry.attributes.normal) {
                 const pos = node.geometry.attributes.position;
                 const norm = node.geometry.attributes.normal;
@@ -273,8 +339,8 @@
       });
     }
 
-    // Attempt default model load
-    loadModel("/karateka_lowpoly.glb");
+    // Attempt default model load (sculpted fighter model)
+    loadModel("/models/karateka_fighter_sculpted.glb");
 
     
         // --- HIGH-PRECISION KINEMATICS & CONTINUOUS AZIMUTH TRACKER ---

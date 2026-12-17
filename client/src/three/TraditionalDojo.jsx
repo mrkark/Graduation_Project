@@ -2,25 +2,143 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 
+let cachedStudioTatamiTex = null;
+let cachedHallTatamiTex = null;
+let cachedHinokiTex = null;
+
 /**
- * Просторное традиционное японское Додзё (Honbu Dojo)
- * Высокодетализированная PBR 3D модель dojo.glb:
- * - 18x18 метров полированный пол из кипариса Хиноки
- * - 10x10 метров боевой настил татами с традиционной окантовкой Хэри и кругом Эмбусэн
- * - Почётная ниша Камидза (Токонома) со свитком «空手道» / «松濤館», мечами боккэн и катана
- * - Раздвижные стены Сёдзи с решеткой Кумико и рисовой бумагой васи
- * - Тренировочные столбы Макивара с обмоткой канатом
- * - Потолочные массивные кедровые балки
- * - Японские напольные фонари Андон с тёплым светом
+ * Процедурная текстура тёмного 1×1 м татами в стиле Budo Studio (bunkai_combat.jpg / uploaded screenshot).
  */
-export default function TraditionalDojo(props) {
+function getStudioTatamiTexture() {
+  if (cachedStudioTatamiTex) return cachedStudioTatamiTex;
+  if (typeof document === 'undefined') return null;
+
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  // Умеренно тёплый графитовый оттенок Суми-татами (хорошо читается тёмное и светлое доги)
+  ctx.fillStyle = '#26231f';
+  ctx.fillRect(0, 0, size, size);
+
+  // Мелкое продольное плетение татами (игуса)
+  for (let y = 0; y < size; y += 3) {
+    ctx.fillStyle = (y / 3) % 2 === 0 ? 'rgba(255,245,225,0.038)' : 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, y, size, 1.5);
+  }
+
+  // Тонкий шов мата 1×1 м
+  ctx.strokeStyle = '#141210';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
+
+  ctx.strokeStyle = 'rgba(216, 174, 86, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(6, 6, size - 12, size - 12);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  cachedStudioTatamiTex = tex;
+  return tex;
+}
+
+/**
+ * Процедурная текстура татами традиционного зала (тёплый тёмно-оливковый/графитовый игуса).
+ */
+function getHallTatamiTexture() {
+  if (cachedHallTatamiTex) return cachedHallTatamiTex;
+  if (typeof document === 'undefined') return null;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#4c4534';
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += 3) {
+    ctx.fillStyle = (y / 3) % 2 === 0 ? 'rgba(248, 232, 195, 0.065)' : 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, y, size, 1.5);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(10, 10);
+  tex.needsUpdate = true;
+  cachedHallTatamiTex = tex;
+  return tex;
+}
+
+/**
+ * Тёмный полированный кипарис Хиноки (dojo_hall.jpg).
+ */
+function getDarkHinokiTexture() {
+  if (cachedHinokiTex) return cachedHinokiTex;
+  if (typeof document === 'undefined') return null;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#6e4e32';
+  ctx.fillRect(0, 0, size, size);
+  for (let x = 0; x < size; x += 32) {
+    ctx.fillStyle = x % 64 === 0 ? 'rgba(255, 224, 178, 0.075)' : 'rgba(0,0,0,0.10)';
+    ctx.fillRect(x, 0, 30, size);
+    ctx.fillStyle = '#3d2a19';
+    ctx.fillRect(x + 30, 0, 2, size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  tex.needsUpdate = true;
+  cachedHinokiTex = tex;
+  return tex;
+}
+
+/**
+ * Budo Minimalism 3D Додзё (dojo_hall.jpg & bunkai_combat.jpg референсы из Figma).
+ *
+ * Режимы (`variant`):
+ * - `'studio'` (по умолчанию для Бункая / Мокапа):
+ *   Глубокий тёмный татами-настил 14×14 м без отвлекающих стен, мягкий прожектор над бойцами,
+ *   опциональная метрическая сетка 1×1 м (`showGrid`) и плавное растворение в сумрак Суми (`#0A0908`).
+ * - `'hall'` (традиционный зал Додзё с архитектурой):
+ *   Модель dojo.glb в тёмной палитре Хиноки + тёплое янтарное свечение экранов Сёдзи (#FFE2B0),
+ *   тёмный сиккуй без белых пятен и полосатых теней, ниша Камидза и фонари Андон.
+ */
+export default function TraditionalDojo({
+  variant = 'hall',
+  showGrid = false,
+  ...props
+}) {
   const { scene } = useGLTF('/models/dojo.glb');
 
-  // Клонируем сцену для независимого рендеринга и настройки материалов/теней
-  const clonedScene = useMemo(() => {
+  const studioTatamiTex = useMemo(() => getStudioTatamiTexture(), []);
+  const hallTatamiTex = useMemo(() => getHallTatamiTexture(), []);
+  const darkHinokiTex = useMemo(() => getDarkHinokiTexture(), []);
+
+  // Клонируем и настраиваем материалы dojo.glb строго под палитру Figma (тёплый сёдзи + тёмное дерево)
+  const clonedHallScene = useMemo(() => {
+    if (variant === 'studio') return null;
+
     const clone = scene.clone(true);
     clone.traverse((child) => {
-      // Исключаем любые остаточные персонажи/скелеты, а также круги эмбусэна под ногами
       const lowerName = (child.name || '').toLowerCase();
       if (
         lowerName.includes('karateka') ||
@@ -35,15 +153,13 @@ export default function TraditionalDojo(props) {
         return;
       }
 
-      // Отключаем встроенные в dojo.glb сырые точечные источники света,
-      // чтобы настроить физически точное освещение через React Three Fiber
       if (child.isLight) {
         child.visible = false;
         return;
       }
 
       if (child.isMesh) {
-        // Стены, потолочные балки, перекрытия и треки не должны отбрасывать резкие полосатые тени на татами
+        // Исключаем резкие полосатые тени от потолочных балок на татами
         if (
           lowerName.includes('ceiling') ||
           lowerName.includes('beam') ||
@@ -51,7 +167,8 @@ export default function TraditionalDojo(props) {
           lowerName.includes('wall') ||
           lowerName.includes('pillar') ||
           lowerName.includes('floor') ||
-          lowerName.includes('tatami')
+          lowerName.includes('tatami') ||
+          lowerName.includes('shoji')
         ) {
           child.castShadow = false;
         } else {
@@ -60,60 +177,154 @@ export default function TraditionalDojo(props) {
         child.receiveShadow = true;
 
         if (child.material) {
-          child.material.side = THREE.FrontSide;
+          const matName = (child.material.name || '').toLowerCase();
+          let mat = child.material.clone();
+          mat.side = THREE.FrontSide;
 
-          // Теплое аутентичное свечение подвесных потолочных фонарей и напольных андонов
+          // Тёплый янтарный свет сёдзи и фонарей Андон
           if (lowerName.includes('lantern_washi') || lowerName.includes('andon_light')) {
-            child.material.emissive = new THREE.Color('#ffe4b5');
-            child.material.emissiveIntensity = 1.0;
-            child.material.roughness = 0.9;
-          } else if (lowerName.includes('lantern_') || lowerName.includes('ceiling_')) {
-            child.material.roughness = 0.7;
+            mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#fff1d2'),
+              emissive: new THREE.Color('#f5b85c'),
+              emissiveIntensity: 1.55,
+              roughness: 0.85,
+            });
+          } else if (matName.includes('shojipaper') || lowerName.includes('shoji')) {
+            mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#fff0d4'),
+              emissive: new THREE.Color('#e6b267'),
+              emissiveIntensity: 0.92,
+              roughness: 0.9,
+            });
+          } else if (matName.includes('shikkui') || lowerName.includes('wall')) {
+            // Тёплый светло-песочный оттенок традиционной штукатурки сиккуй
+            mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#8c7a64'),
+              roughness: 0.92,
+              metalness: 0.02,
+            });
+          } else if (matName.includes('tatamiborder') || lowerName.includes('tatami_border')) {
+            mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#201b16'),
+              roughness: 0.86,
+            });
+          } else if (matName.includes('tatami')) {
+            mat = new THREE.MeshStandardMaterial({
+              map: hallTatamiTex || null,
+              color: new THREE.Color('#ffffff'),
+              roughness: 0.85,
+              metalness: 0.03,
+            });
+          } else if (matName.includes('dojowood') || lowerName.includes('floor_hinoki') || lowerName.includes('hinoki')) {
+            mat = new THREE.MeshStandardMaterial({
+              map: darkHinokiTex || null,
+              color: new THREE.Color('#ffffff'),
+              roughness: 0.42,
+              metalness: 0.08,
+            });
+          } else if (matName.includes('darkwood') || lowerName.includes('beam') || lowerName.includes('pillar') || lowerName.includes('ceiling_')) {
+            mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#4a3728'),
+              roughness: 0.65,
+              metalness: 0.05,
+            });
           }
 
-          // Устранение мерцания текстур пола (Z-Fighting) при изменении ракурса камеры
+          // Защита от Z-fighting полов
           if (lowerName.includes('floor_hinoki') || lowerName.includes('hinoki')) {
             child.renderOrder = 0;
-            child.material.polygonOffset = true;
-            child.material.polygonOffsetFactor = 3;
-            child.material.polygonOffsetUnits = 3;
-            child.material.depthWrite = true;
+            mat.polygonOffset = true;
+            mat.polygonOffsetFactor = 3;
+            mat.polygonOffsetUnits = 3;
           } else if (lowerName.includes('tatami_base') || lowerName.includes('tatami')) {
             child.renderOrder = 1;
-            child.material.polygonOffset = true;
-            child.material.polygonOffsetFactor = 1;
-            child.material.polygonOffsetUnits = 1;
-            child.material.depthWrite = true;
+            mat.polygonOffset = true;
+            mat.polygonOffsetFactor = 1;
+            mat.polygonOffsetUnits = 1;
           } else if (lowerName.includes('tatami_border')) {
             child.renderOrder = 2;
-            child.material.polygonOffset = true;
-            child.material.polygonOffsetFactor = -1;
-            child.material.polygonOffsetUnits = -1;
-            child.material.depthWrite = true;
+            mat.polygonOffset = true;
+            mat.polygonOffsetFactor = -1;
+            mat.polygonOffsetUnits = -1;
           }
+
+          child.material = mat;
         }
       }
     });
     return clone;
-  }, [scene]);
+  }, [scene, variant, hallTatamiTex, darkHinokiTex]);
+
+  if (variant === 'studio') {
+    return (
+      <group {...props}>
+        {/* Мягкий атмосферный переход дальнего края татами в фон */}
+        <fog attach="fog" args={['#141210', 10, 26]} />
+
+        {/* Главный татами-настил 28×28м */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+          <planeGeometry args={[28, 28]} />
+          <meshStandardMaterial
+            map={studioTatamiTex || null}
+            color="#ffffff"
+            roughness={0.82}
+            metalness={0.08}
+          />
+        </mesh>
+
+        {/* Мягкий центральный ореол подсветки татами под бойцами */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]}>
+          <circleGeometry args={[3.6, 64]} />
+          <meshBasicMaterial color="#d8ae56" transparent opacity={0.06} depthWrite={false} />
+        </mesh>
+
+        {/* Опциональная метрическая сетка 1×1 м (тумблер «Сетка 1×1м» в студии) */}
+        {showGrid && (
+          <gridHelper
+            args={[14, 14, '#7a5e2e', '#3a3126']}
+            position={[0, 0.003, 0]}
+          />
+        )}
+
+        {/* Скульптурное трёхточечное освещение студии Будо */}
+        <hemisphereLight skyColor="#fff6e8" groundColor="#2e2720" intensity={0.95} />
+        <spotLight
+          position={[0, 6.5, 1.5]}
+          angle={0.78}
+          penumbra={0.85}
+          intensity={48}
+          distance={22}
+          decay={1.3}
+          color="#fff7e8"
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-bias={-0.0004}
+        />
+        <directionalLight position={[-4.5, 3.8, -3.5]} intensity={1.25} color="#f5dc9e" />
+        <directionalLight position={[4.5, 3.2, 3.0]} intensity={0.95} color="#ffe8c8" />
+      </group>
+    );
+  }
 
   return (
     <group {...props}>
-      <primitive object={clonedScene} />
+      <fog attach="fog" args={['#2b2219', 16, 38]} />
+      <primitive object={clonedHallScene} />
 
-      {/* ================= МЯГКОЕ АТМОСФЕРНОЕ ОСВЕЩЕНИЕ ДОДЗЁ ================= */}
-      {/* 1. Центральный потолочный светильник над зоной тренировки */}
-      <pointLight position={[0, 4.30, 0.8]} intensity={0.9} distance={12} decay={1.4} color="#fff2db" />
+      {showGrid && (
+        <gridHelper
+          args={[10, 10, '#d8ae56', '#4a3d2e']}
+          position={[0, 0.012, 0]}
+        />
+      )}
 
-      {/* 2. Подсветка ниши Камидза (Токонома со свитком «松濤館» и катанами) */}
-      <pointLight position={[0, 3.80, -6.2]} intensity={0.8} distance={8} decay={1.4} color="#ffe8cc" />
-
-      {/* 3. Тёплые боковые акценты у фонарей андон */}
-      <pointLight position={[-4.5, 3.50, 0]} intensity={0.4} distance={9} decay={1.5} color="#ffd8a8" />
-      <pointLight position={[4.5, 3.50, 0]} intensity={0.4} distance={9} decay={1.5} color="#ffd8a8" />
+      {/* Яркое, но тёплое и естественное освещение зала Додзё (Three.js physical light units) */}
+      <hemisphereLight skyColor="#fff6e5" groundColor="#5c4734" intensity={1.35} />
+      <pointLight position={[0, 4.4, 0.8]} intensity={36} distance={24} decay={1.2} color="#fff3dc" />
+      <pointLight position={[0, 3.8, -5.8]} intensity={24} distance={16} decay={1.2} color="#ffe3b8" />
+      <pointLight position={[-4.8, 3.3, 0]} intensity={18} distance={16} decay={1.2} color="#ffdaa8" />
+      <pointLight position={[4.8, 3.3, 0]} intensity={18} distance={16} decay={1.2} color="#ffdaa8" />
+      <pointLight position={[0, 3.5, 5.2]} intensity={18} distance={16} decay={1.2} color="#ffe8c8" />
     </group>
   );
 }
-
-// Оптимизация: useGLTF загружает dojo.glb по требованию при монтировании компонента.
-

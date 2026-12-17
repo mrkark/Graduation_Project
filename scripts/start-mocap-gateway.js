@@ -118,8 +118,22 @@ function updateGatewayStatus(info) {
     console.warn('[!] Не удалось сохранить tunnel-info.json:', e.message);
   }
 
-  // Оповещаем бэкенд
-  const postData = JSON.stringify(payload);
+  // Оповещаем бэкенд (не передаём publicUrl/tunnelUrl/tunnelActive, чтобы не перезаписать данные туннеля при гонке)
+  const postPayload = {
+    active: payload.active,
+    localIp: payload.localIp,
+    gatewayPort: payload.gatewayPort,
+    gatewayUrl: payload.gatewayUrl,
+    httpsPort: payload.httpsPort,
+    httpsUrl: payload.httpsUrl,
+    httpPort: payload.httpPort,
+    httpUrl: payload.httpUrl,
+    studioPort: payload.studioPort,
+    studioUrl: payload.studioUrl,
+    url: payload.url,
+    localIps: payload.localIps,
+  };
+  const postData = JSON.stringify(postPayload);
   const req = http.request(
     {
       hostname: BACKEND_HOST,
@@ -132,7 +146,7 @@ function updateGatewayStatus(info) {
       },
       timeout: 2000,
     },
-    () => {}
+    (res) => res.resume()
   );
   req.on('error', () => {}); // Бэкенд может еще инициализироваться
   req.write(postData);

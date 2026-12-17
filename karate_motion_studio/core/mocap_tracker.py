@@ -44,10 +44,11 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 try:
-    from gui.draw_utils import draw_text_utf8, draw_badge_utf8
+    from gui.draw_utils import draw_text_utf8, draw_badge_utf8, measure_text_utf8
 except Exception:
     draw_text_utf8 = None
     draw_badge_utf8 = None
+    measure_text_utf8 = None
 
 from core.project_schema import (
     STANDARD_JOINTS,
@@ -1106,33 +1107,43 @@ class MocapTracker:
         # LEVEL 3: Real-Time Karate Biomechanics & Posture Evaluation HUD
         metrics = analyze_karate_biomechanics(frame_data.joints if frame_data else {})
 
+        def _put_label(text_utf8: str, pos: Tuple[int, int], font_size: int, color_bgr: Tuple[int, int, int], ascii_fallback: Optional[str] = None):
+            if draw_text_utf8 is not None:
+                draw_text_utf8(frame, text_utf8, (pos[0], pos[1] - font_size), font_size=font_size, color_bgr=color_bgr, bold=True)
+            elif ascii_fallback:
+                cv2.putText(frame, ascii_fallback, pos, cv2.FONT_HERSHEY_SIMPLEX, max(0.38, font_size / 30.0), color_bgr, 1, cv2.LINE_AA)
+
         # Draw Angle Callouts near knees
         if "left_knee" in coords:
-            cv2.putText(frame, f"{metrics['knee_l']:.0f}°", (coords["left_knee"][0] + 10, coords["left_knee"][1]),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 180), 1, cv2.LINE_AA)
+            _put_label(f"{metrics['knee_l']:.0f}°", (coords["left_knee"][0] + 10, coords["left_knee"][1]),
+                       13, (0, 255, 180), f"{metrics['knee_l']:.0f}deg")
         if "right_knee" in coords:
-            cv2.putText(frame, f"{metrics['knee_r']:.0f}°", (coords["right_knee"][0] + 10, coords["right_knee"][1]),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 180), 1, cv2.LINE_AA)
+            _put_label(f"{metrics['knee_r']:.0f}°", (coords["right_knee"][0] + 10, coords["right_knee"][1]),
+                       13, (0, 255, 180), f"{metrics['knee_r']:.0f}deg")
 
         # Draw Elbow Callouts
         if "left_elbow" in coords:
-            cv2.putText(frame, f"{metrics['elbow_l']:.0f}°", (coords["left_elbow"][0] + 10, coords["left_elbow"][1]),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 220, 255), 1, cv2.LINE_AA)
+            _put_label(f"{metrics['elbow_l']:.0f}°", (coords["left_elbow"][0] + 10, coords["left_elbow"][1]),
+                       12, (0, 220, 255), f"{metrics['elbow_l']:.0f}deg")
         if "right_elbow" in coords:
-            cv2.putText(frame, f"{metrics['elbow_r']:.0f}°", (coords["right_elbow"][0] + 10, coords["right_elbow"][1]),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 150, 0), 1, cv2.LINE_AA)
+            _put_label(f"{metrics['elbow_r']:.0f}°", (coords["right_elbow"][0] + 10, coords["right_elbow"][1]),
+                       12, (255, 150, 0), f"{metrics['elbow_r']:.0f}deg")
 
         # Foot Grounding Markers near ankles
         if "left_ankle" in coords:
-            g_str = "ОПОРА" if metrics.get("grounded_l", True) else "В ВОЗДУХЕ"
-            g_col = (0, 255, 120) if metrics.get("grounded_l", True) else (0, 200, 255)
-            cv2.putText(frame, f"L:{g_str}", (coords["left_ankle"][0] - 30, coords["left_ankle"][1] + 20),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.40, g_col, 1, cv2.LINE_AA)
+            grounded_l = metrics.get("grounded_l", True)
+            g_str = "ОПОРА" if grounded_l else "В ВОЗДУХЕ"
+            g_ascii = "GROUND" if grounded_l else "AIR"
+            g_col = (0, 255, 120) if grounded_l else (0, 200, 255)
+            _put_label(f"L:{g_str}", (coords["left_ankle"][0] - 30, coords["left_ankle"][1] + 20),
+                       12, g_col, f"L:{g_ascii}")
         if "right_ankle" in coords:
-            g_str = "ОПОРА" if metrics.get("grounded_r", True) else "В ВОЗДУХЕ"
-            g_col = (0, 255, 120) if metrics.get("grounded_r", True) else (0, 200, 255)
-            cv2.putText(frame, f"R:{g_str}", (coords["right_ankle"][0] - 30, coords["right_ankle"][1] + 20),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.40, g_col, 1, cv2.LINE_AA)
+            grounded_r = metrics.get("grounded_r", True)
+            g_str = "ОПОРА" if grounded_r else "В ВОЗДУХЕ"
+            g_ascii = "GROUND" if grounded_r else "AIR"
+            g_col = (0, 255, 120) if grounded_r else (0, 200, 255)
+            _put_label(f"R:{g_str}", (coords["right_ankle"][0] - 30, coords["right_ankle"][1] + 20),
+                       12, g_col, f"R:{g_ascii}")
 
         # Hand Curl Callouts near wrists
         if frame_data and frame_data.fingers:
@@ -1141,29 +1152,49 @@ class MocapTracker:
                 f_info = frame_data.fingers.get(side, {})
                 if wr_key in coords and f_info.get("detected"):
                     curl = f_info.get("general_curl", f_info.get("index", 0.15))
-                    status_str = "СЭЙКЭН" if curl > 0.45 else "ШУТО"
-                    col = (0, 140, 255) if curl > 0.45 else (0, 255, 120)
+                    is_fist = curl > 0.45
+                    status_str = "СЭЙКЭН" if is_fist else "ШУТО"
+                    status_ascii = "SEIKEN" if is_fist else "SHUTO"
+                    col = (0, 140, 255) if is_fist else (0, 255, 120)
                     pt = coords[wr_key]
-                    cv2.putText(frame, f"{status_str} {int(curl*100)}%", (pt[0] - 25, pt[1] - 12),
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.45, col, 1, cv2.LINE_AA)
+                    pct = int(curl * 100)
+                    _put_label(f"{status_str} {pct}%", (pt[0] - 25, pt[1] - 12),
+                               13, col, f"{status_ascii} {pct}%")
 
-        # Top Diagnostic HUD Banner
-        hud_stance = metrics.get("stance", "Йой-дати")
-        hud_tech = metrics.get("technique", "Позиция ожидания")
-        hud_score = metrics.get("score", 92)
-        hud_kime = metrics.get("kime_active", False)
+        # Diagnostic HUD Banner (requires UTF-8 TrueType renderer for Cyrillic)
+        if draw_text_utf8 is not None and h >= 90 and w >= 220:
+            hud_stance = metrics.get("stance", "Йой-дати")
+            hud_tech = metrics.get("technique", "Позиция ожидания")
+            hud_score = metrics.get("score", 92)
+            hud_kime = metrics.get("kime_active", False)
 
-        cv2.rectangle(frame, (10, h - 68), (min(w - 10, 480), h - 10), (12, 14, 20), -1)
-        cv2.rectangle(frame, (10, h - 68), (min(w - 10, 480), h - 10), (45, 55, 72), 1)
+            box_x1, box_y1 = 10, h - 66
+            box_x2, box_y2 = min(w - 10, 520), h - 10
+            cv2.rectangle(frame, (box_x1, box_y1), (box_x2, box_y2), (12, 14, 20), -1)
+            cv2.rectangle(frame, (box_x1, box_y1), (box_x2, box_y2), (45, 55, 72), 1)
 
-        cv2.putText(frame, f"СТОЙКА: {hud_stance}", (20, h - 46),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
-        tech_col = (0, 255, 255) if hud_kime else (200, 210, 225)
-        kime_tag = " [КИМЭ!]" if hud_kime else ""
-        cv2.putText(frame, f"ТЕХНИКА: {hud_tech}{kime_tag}", (20, h - 26),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.44, tech_col, 1, cv2.LINE_AA)
-        cv2.putText(frame, f"ОЦЕНКА: {hud_score}%", (min(w - 10, 480) - 95, h - 46),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (16, 185, 129), 1, cv2.LINE_AA)
+            def _fit_text(txt: str, max_px: int, f_size: int) -> str:
+                if measure_text_utf8 is None or max_px <= 0:
+                    return txt
+                if measure_text_utf8(txt, f_size, True)[0] <= max_px:
+                    return txt
+                trimmed = txt
+                while len(trimmed) > 3 and measure_text_utf8(trimmed + "...", f_size, True)[0] > max_px:
+                    trimmed = trimmed[:-1]
+                return trimmed + "..."
+
+            score_txt = f"ОЦЕНКА: {hud_score}%"
+            score_w = measure_text_utf8(score_txt, 13, True)[0] if measure_text_utf8 is not None else 95
+            score_x = max(box_x1 + 12, box_x2 - score_w - 12)
+
+            stance_txt = _fit_text(f"СТОЙКА: {hud_stance}", score_x - (box_x1 + 12) - 10, 13)
+            tech_col = (0, 255, 255) if hud_kime else (200, 210, 225)
+            kime_tag = " [КИМЭ!]" if hud_kime else ""
+            tech_txt = _fit_text(f"ТЕХНИКА: {hud_tech}{kime_tag}", box_x2 - (box_x1 + 12) - 12, 12)
+
+            draw_text_utf8(frame, stance_txt, (box_x1 + 12, box_y1 + 9), font_size=13, color_bgr=(255, 255, 255), bold=True)
+            draw_text_utf8(frame, score_txt, (score_x, box_y1 + 9), font_size=13, color_bgr=(16, 185, 129), bold=True)
+            draw_text_utf8(frame, tech_txt, (box_x1 + 12, box_y1 + 32), font_size=12, color_bgr=tech_col, bold=True)
 
     def _draw_hand_overlay(
         self,

@@ -115,7 +115,7 @@
 /* 2. БОЛЬШАЯ 3D АРЕНА БОЕВОГО ВЗАИМОДЕЙСТВИЯ */
 .bunkai-detail__arena-wrap {
   margin-bottom: 3rem;
-  background: linear-gradient(180deg, var(--bg-surface) 0%, #0d0b09 100%);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, #0a0908 100%);
   border: 1px solid var(--wood-highlight);
   border-top: 3px solid var(--gold);
   border-radius: var(--radius-sm);
@@ -300,11 +300,12 @@
 }
 
 .bunkai-rail {
-  background: #efe6d5;
-  color: #1c1610;
-  border: 1px solid #8c6d2e;
-  border-radius: 2px;
-  padding: 1.15rem;
+  background: #0F0D0B;
+  color: #F4EFE6;
+  border: 1px solid #2A241D;
+  border-top: 2px solid #D8AE56;
+  border-radius: 8px;
+  padding: 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -317,26 +318,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid rgba(28, 22, 16, 0.16);
-  min-height: 62px;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #231E18;
+  min-height: 58px;
   flex-shrink: 0;
 }
 
 .bunkai-rail__eyebrow {
-  font-size: 0.72rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #8c6d2e;
+  color: #D8AE56;
 }
 
 .bunkai-rail__title {
   margin: 0.15rem 0 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #1c1610;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #F4EFE6;
   line-height: 1.15;
 }
 
@@ -344,63 +346,73 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.55rem;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(28, 22, 16, 0.14);
-  padding: 0.75rem;
-  border-radius: 2px;
 }
 
 .bunkai-rail__duel-cell {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  padding: 0.65rem 0.75rem;
+  background: #12100E;
+  border: 1px solid #2A241D;
+  border-radius: 6px;
 }
 
 .bunkai-rail__duel-cell:first-child {
-  border-right: 1px solid rgba(28, 22, 16, 0.12);
-  padding-right: 0.5rem;
+  border-color: rgba(216, 174, 86, 0.35);
+}
+
+.bunkai-rail__duel-cell:last-child {
+  border-color: rgba(201, 51, 43, 0.45);
 }
 
 .bunkai-rail__duel-lbl {
-  font-size: 0.67rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #8c6d2e;
+  letter-spacing: 0.06em;
+  color: #D8AE56;
+}
+
+.bunkai-rail__duel-cell:last-child .bunkai-rail__duel-lbl {
+  color: #E05A52;
 }
 
 .bunkai-rail__duel-val {
-  font-size: 0.81rem;
+  font-size: 0.79rem;
   font-weight: 600;
-  color: #1c1610;
+  color: #F4EFE6;
   line-height: 1.32;
 }
 
 .bunkai-rail__specs {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .bunkai-rail__spec-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.78rem;
-  color: #574b3e;
+  font-size: 0.76rem;
+  color: #9A9082;
   padding-bottom: 0.35rem;
-  border-bottom: 1px dashed rgba(28, 22, 16, 0.15);
+  border-bottom: 1px dashed #2A241D;
 }
 
 .bunkai-rail__spec-row strong {
-  color: #1c1610;
+  color: #F4EFE6;
+  font-family: var(--font-mono, monospace);
 }
 
 .bunkai-rail__note {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.48;
-  color: #3a3026;
-  border-left: 2px solid #bc2a22;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #C9BFB0;
+  border-left: 2px solid #C9332B;
   padding-left: 0.6rem;
 }
 
@@ -411,44 +423,66 @@
 }
 
 .bunkai-rail__nav-btn {
-  padding: 0.48rem 0.7rem;
-  background: rgba(28, 22, 16, 0.08);
-  border: 1px solid rgba(28, 22, 16, 0.22);
-  border-radius: 2px;
-  color: #1c1610;
-  font-size: 0.78rem;
+  padding: 0.46rem 0.7rem;
+  background: #12100E;
+  border: 1px solid #2A241D;
+  border-radius: 6px;
+  color: #E8E3DC;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .bunkai-rail__nav-btn:hover:not(:disabled) {
-  background: rgba(28, 22, 16, 0.16);
+  border-color: #D8AE56;
+  color: #D8AE56;
 }
 
 .bunkai-rail__nav-btn--primary {
-  background: #1c1610;
-  color: #efe6d5;
-  border-color: #1c1610;
+  background: #D8AE56;
+  color: #0A0908;
+  border-color: #D8AE56;
 }
 
 .bunkai-rail__nav-btn--primary:hover:not(:disabled) {
-  background: #3a2c1e;
+  background: #ecc46e;
+  color: #0A0908;
 }
 
 .bunkai-rail__nav-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.4;
   cursor: not-allowed;
+}
+
+.bunkai-rail__studio-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.52rem 0.8rem;
+  border-radius: 6px;
+  background: rgba(216, 174, 86, 0.12);
+  border: 1px solid #7A5E2E;
+  color: #D8AE56;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.bunkai-rail__studio-cta:hover {
+  background: #D8AE56;
+  color: #0A0908;
 }
 
 .bunkai-rail__list {
   flex: 1;
-  min-height: 120px;
+  min-height: 90px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.28rem;
-  border-top: 1px solid rgba(28, 22, 16, 0.14);
-  padding-top: 0.6rem;
+  border-top: 1px solid #231E18;
+  padding-top: 0.55rem;
 }
 
 .bunkai-rail__step-btn {
@@ -456,37 +490,38 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.44rem 0.6rem;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px solid rgba(28, 22, 16, 0.1);
-  border-radius: 2px;
-  color: #2b2218;
-  font-size: 0.78rem;
+  padding: 0.42rem 0.6rem;
+  background: #12100E;
+  border: 1px solid #231E18;
+  border-radius: 6px;
+  color: #C9BFB0;
+  font-size: 0.76rem;
   text-align: left;
   cursor: pointer;
 }
 
 .bunkai-rail__step-btn:hover {
-  background: rgba(255, 255, 255, 0.78);
+  border-color: #7A5E2E;
+  color: #F4EFE6;
 }
 
 .bunkai-rail__step-btn.active {
-  background: #1c1610;
-  color: #efe6d5;
-  border-color: #1c1610;
+  background: rgba(216, 174, 86, 0.14);
+  color: #F4EFE6;
+  border-color: #D8AE56;
   font-weight: 600;
 }
 
 .bunkai-rail__step-num {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
   min-width: 24px;
-  color: #8c6d2e;
+  color: #9A9082;
 }
 
 .bunkai-rail__step-btn.active .bunkai-rail__step-num {
-  color: #d2a84e;
+  color: #D8AE56;
 }
 
 .bunkai-rail__step-label {
