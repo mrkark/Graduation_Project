@@ -370,11 +370,11 @@ export default function KataDetailPage() {
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: '#0a0908',
-                      color: 'var(--gold, #d8ae56)',
+                      background: '#0b1017',
+                      color: 'var(--gold, #c8d6e6)',
                     }}
                   >
-                    <ShotokanTiger size={36} color="var(--gold, #d8ae56)" />
+                    <ShotokanTiger size={36} color="var(--gold, #c8d6e6)" />
                     <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
                       Инициализация 3D сцены Додзё и кинематики ката…
                     </p>

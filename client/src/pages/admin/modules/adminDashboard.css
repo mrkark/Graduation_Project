@@ -1,7 +1,7 @@
 /* 3. КАРТОЧКА ПРИВЕТСТВИЯ / ДАШБОРД */
 .admin-welcome-card {
-  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
-  border: 1px solid rgba(212, 162, 76, 0.28);
+  background: linear-gradient(180deg, #182230 0%, #111822 100%);
+  border: 1px solid rgba(156, 177, 201, 0.28);
   border-radius: 8px;
   padding: 1.5rem 1.75rem;
   margin-bottom: 1.75rem;
@@ -35,7 +35,7 @@
   gap: 0.5rem;
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #3fb884;
+  color: #5da89a;
   padding: 0.4rem 0.8rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -46,8 +46,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #3fb884;
-  box-shadow: 0 0 8px #3fb884;
+  background: #5da89a;
+  box-shadow: 0 0 8px #5da89a;
 }
 
 /* 4. СЕТКА МЕТРИК */
@@ -59,9 +59,9 @@
 }
 
 .admin-metric-card {
-  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
-  border: 1px solid rgba(212, 162, 76, 0.22);
-  border-top: 3px solid rgba(212, 162, 76, 0.4);
+  background: linear-gradient(180deg, #182230 0%, #111822 100%);
+  border: 1px solid rgba(156, 177, 201, 0.22);
+  border-top: 3px solid rgba(156, 177, 201, 0.4);
   border-radius: 8px;
   padding: 1.25rem 1.4rem;
   display: flex;
@@ -73,7 +73,7 @@
 
 .admin-metric-card:hover {
   transform: translateY(-2px);
-  border-color: var(--gold, #d4a24c);
+  border-color: var(--gold, #c8d6e6);
 }
 
 .admin-metric-card--alert {
@@ -94,7 +94,7 @@
   font-size: 1.9rem;
   font-weight: 700;
   font-family: var(--font-display, inherit);
-  color: var(--gold, #d4a24c);
+  color: var(--gold, #c8d6e6);
   line-height: 1.1;
 }
 
@@ -136,8 +136,8 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
-  border: 1px solid rgba(212, 162, 76, 0.25);
+  background: linear-gradient(180deg, #182230 0%, #111822 100%);
+  border: 1px solid rgba(156, 177, 201, 0.25);
   border-radius: 8px;
   padding: 1.4rem;
   text-decoration: none;
@@ -146,7 +146,7 @@
 }
 
 .admin-action-card:hover {
-  border-color: var(--gold, #d4a24c);
+  border-color: var(--gold, #c8d6e6);
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
 }
@@ -172,5 +172,5 @@
 .admin-action-card__link {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--gold, #d4a24c);
+  color: var(--gold, #c8d6e6);
 }

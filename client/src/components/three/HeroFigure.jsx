@@ -22,7 +22,7 @@ export default function HeroFigure() {
   });
 
   const giMat = { color: '#ede6d8', roughness: 0.85, metalness: 0.03 };
-  const beltMat = { color: '#141210', roughness: 0.78, metalness: 0.05 };
+  const beltMat = { color: '#12171f', roughness: 0.78, metalness: 0.05 };
   const skinMat = { color: '#dfb192', roughness: 0.62, metalness: 0.02 };
   const hairMat = { color: '#181614', roughness: 0.75, metalness: 0.05 };
 
@@ -31,12 +31,12 @@ export default function HeroFigure() {
       {/* Орбитальный вектор движения Кинцуги Gold */}
       <mesh ref={goldArcRef} position={[0, 0.95, 0]} rotation={[0.45, 0.3, 0]}>
         <torusGeometry args={[1.38, 0.012, 12, 72, Math.PI * 1.35]} />
-        <meshStandardMaterial color="#f0d594" emissive="#d8ae56" emissiveIntensity={0.85} roughness={0.2} metalness={0.6} />
+        <meshStandardMaterial color="#eef4fa" emissive="#c8d6e6" emissiveIntensity={0.85} roughness={0.2} metalness={0.6} />
       </mesh>
       {/* Фоновое кольцо Ханко Red */}
       <mesh position={[0, 1.05, -0.15]} rotation={[0.15, -0.25, 0.8]}>
         <torusGeometry args={[1.1, 0.016, 12, 64, Math.PI * 1.15]} />
-        <meshStandardMaterial color="#c9332b" emissive="#c9332b" emissiveIntensity={0.65} roughness={0.3} />
+        <meshStandardMaterial color="#c93b32" emissive="#c93b32" emissiveIntensity={0.65} roughness={0.3} />
       </mesh>
 
       {/* Куртка кимоно */}

@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 
 function getBeltColor(kyuLevel) {
   const s = String(kyuLevel || '').toLowerCase();
-  if (s.includes('дан') || s.includes('dan') || s.includes('черн')) return '#D8AE56';
+  if (s.includes('дан') || s.includes('dan') || s.includes('черн')) return '#c8d6e6';
   if (s.includes('корич') || s.includes('1 ') || s.includes('2 ') || s.includes('3 ')) return '#9C6238';
   if (s.includes('син') || s.includes('фиол') || s.includes('4 ') || s.includes('5 ')) return '#4C7BD9';
-  if (s.includes('зел') || s.includes('оранж') || s.includes('6 ') || s.includes('7 ')) return '#3FB884';
+  if (s.includes('зел') || s.includes('оранж') || s.includes('6 ') || s.includes('7 ')) return '#5da89a';
   return '#E8E3DC';
 }
 

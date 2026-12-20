@@ -109,7 +109,7 @@ export default function VideoEmbed({ url, autoLoad = false, masterName = 'Мас
 
               <div className="video-embed-facade__footer">
                 <span>{masterName}</span>
-                <span style={{ color: 'var(--gold, #d4a24c)' }}>Нажмите для воспроизведения</span>
+                <span style={{ color: 'var(--gold, #c8d6e6)' }}>Нажмите для воспроизведения</span>
               </div>
             </div>
           ) : (

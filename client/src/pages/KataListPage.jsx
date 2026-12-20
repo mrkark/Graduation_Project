@@ -604,7 +604,7 @@ export default function KataListPage() {
                       onClick={(e) => { e.stopPropagation(); toggleFavorite('kata', item.Kata_ID); }}
                       aria-label={isKataFavorite(item.Kata_ID) ? 'Убрать из избранного' : 'В избранное'}
                     >
-                      <Heart size={15} fill={isKataFavorite(item.Kata_ID) ? '#C9332B' : 'none'} color={isKataFavorite(item.Kata_ID) ? '#FF7A72' : '#8f8273'} />
+                      <Heart size={15} fill={isKataFavorite(item.Kata_ID) ? '#c93b32' : 'none'} color={isKataFavorite(item.Kata_ID) ? '#FF7A72' : '#8f8273'} />
                     </button>
                     <span className="kx-row__arrow" aria-hidden="true">→</span>
                   </div>
@@ -632,7 +632,7 @@ export default function KataListPage() {
                     onClick={() => toggleFavorite('kata', activeKata.Kata_ID)}
                     aria-label="Избранное"
                   >
-                    <Heart size={16} fill={isKataFavorite(activeKata.Kata_ID) ? '#C9332B' : 'none'} color={isKataFavorite(activeKata.Kata_ID) ? '#FFC2BD' : '#d6c7b3'} />
+                    <Heart size={16} fill={isKataFavorite(activeKata.Kata_ID) ? '#c93b32' : 'none'} color={isKataFavorite(activeKata.Kata_ID) ? '#FFC2BD' : '#d6c7b3'} />
                   </button>
                   <span className="kx-plate__stamp">
                     <HankoSeal text={activeMeta.title.kanji.slice(0, 2)} size="sm" variant="vermilion" shape="square" />
@@ -736,7 +736,7 @@ export default function KataListPage() {
                           onClick={() => toggleFavorite('kata', item.Kata_ID)}
                           aria-label="Избранное"
                         >
-                          <Heart size={14} fill={isKataFavorite(item.Kata_ID) ? '#C9332B' : 'none'} />
+                          <Heart size={14} fill={isKataFavorite(item.Kata_ID) ? '#c93b32' : 'none'} />
                         </button>
                         {item.Video_URL && (
                           <button

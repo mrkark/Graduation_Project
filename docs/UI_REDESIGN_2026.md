@@ -1,4 +1,11 @@
-# UI Redesign 2026 — Sumi-e Editorial v3
+# UI Redesign 2026 — Aizome Night Indigo (`藍染 · 紺碧`)
+
+## Цветовая палитра (обновлено)
+Весь интерфейс, PBR-материалы 3D-аватаров и студийное освещение видео-анимации камаэ переведены с тёмного коричнево-золотого на японскую палитру **Айзоме (ночной индиго)**:
+- **Фон / лак:** `#0B1017` (холст Айзоме), `#111822` (карточки), `#182230` (приподнятые панели), `#243244` (тонкие границы).
+- **Типографика и кнопки:** `#EEF2F6` (хлопок каратэги), `#B4C0CF` (лунное серебро), `#74859A` (приглушённый текст, WCAG AA ≥ 4.6:1).
+- **Акценты:** `#C8D6E6` / `#6F95C6` (серебро Гин и индиго Асаги), `#3B5F8F` (глубокое индиго-свечение), точечный `#C93B32` (киноварная печать Ханко) и спокойный `#5DA89A` (селадон Сэйдзи).
+- **Примечание по Figma:** существующий файл Figma создан до смены палитры (обновление токенов в Figma заблокировано лимитом вызовов MCP на тарифе Starter).
 
 ## Figma-макеты (Desktop · Tablet · Mobile)
 Создан новый структурированный файл в Figma с токенами (`Bunkai / Primitives`, `Bunkai / Semantic`, `Bunkai / Layout`), текстовыми стилями (`Cormorant Garamond`, `Inter`, `JetBrains Mono`, `Noto Serif JP`), эффектами и переиспользуемыми компонентами:
@@ -13,13 +20,13 @@
   - `client/public/models/karateka_fighter_sculpted.glb`
   - `client/public/models/karateka_mannequin_rigged.glb`
   - `karate_motion_studio/demo_assets/karateka_mannequin_rigged.glb`
-- В `client/src/three/budoModelMaterials.js` обновлены PBR-материалы безличного обсидианово-бронзового манекена (`roughness: 0.56`, `metalness: 0.14`, мягкий `clearcoat` и тёплый `sheen`).
+- В `client/src/three/budoModelMaterials.js` обновлены PBR-материалы безличного сланцево-обсидианового манекена под палитру Айзоме (чистый белый хлопок каратэги `#EAEDF2`, пояс `#12171F`, манекен `#2D3745`).
 
 ## Motion-графика на главной без Three.js (выход в Миги-Камаэ)
-- Из обновлённой безличной модели с точными треками `synthesizeKumiteKamaeClips` + `mirrorClipLeftRight` + `retargetClipToMannequin` в **Blender EEVEE** отрендерена студийная последовательность (163 кадра, 24 FPS, AgX, 5-точечный свет с золотым контровым кинцуги и киноварным акцентом, бесшовный возврат в исходную стойку):
-  - `client/public/assets/budo/hero_kamae_motion.webm` (282 КБ)
-  - `client/public/assets/budo/hero_kamae_motion.mp4` (330 КБ, H.264 `faststart`)
-  - `client/public/assets/budo/hero_kamae_poster.jpg` (42.5 КБ) + кадры раскадровки `hero_kamae_shizentai.jpg` и `hero_kamae_transition.jpg`
+- Из обновлённой безличной модели с точными треками `synthesizeKumiteKamaeClips` + `mirrorClipLeftRight` + `retargetClipToMannequin` в **Blender EEVEE** отрендерена студийная последовательность в стиле **Айзоме** (163 кадра, 24 FPS, AgX, лунный ключевой свет, индиго-заполнение, серебряный контровой свет и деликатный киноварный акцент, двойные серебряно-индиго кольца эмбусэн):
+  - `client/public/assets/budo/hero_kamae_motion.webm` (285.9 КБ)
+  - `client/public/assets/budo/hero_kamae_motion.mp4` (346.6 КБ, H.264 `faststart`)
+  - `client/public/assets/budo/hero_kamae_poster.jpg` (41.6 КБ) + кадры раскадровки `hero_kamae_shizentai.jpg` и `hero_kamae_transition.jpg`
 - Новый компонент `client/src/components/motion/HeroKamaeMotion.jsx` объединяет видео с неинтерактивным Canvas 2D слоем (`HeroSumiCanvas.jsx`), синхронизированной 3-фазной шкалой (`01 · 自然体 Сидзэнтай → 02 · 移行 Выход → 03 · 右構え·残心 Камаэ`), кнопками **Пауза/Воспроизвести** и **Повтор** (WCAG 2.2.2) и поддержкой `prefers-reduced-motion`. На маршруте `/` **нет Three.js/WebGL**.
 
 ## Доработки интерфейса и AI-лаборатории (`/kata-ai`)

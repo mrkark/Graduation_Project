@@ -4,7 +4,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background: #191512;
+  background: #141e2b;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
@@ -59,7 +59,7 @@
   top: calc(100% + 8px);
   right: 0;
   width: 310px;
-  background: #171411;
+  background: #141d29;
   border: 1px solid var(--border);
   border-top: 2px solid var(--gold);
   border-radius: var(--radius-sm);
@@ -116,7 +116,7 @@
 }
 
 .navbar__notification-item:hover {
-  background: rgba(212, 162, 76, 0.08);
+  background: rgba(156, 177, 201, 0.08);
 }
 
 .navbar__notification-item--unread {
@@ -154,7 +154,7 @@
 }
 
 .navbar__notification-item--highlight {
-  background: rgba(212, 162, 76, 0.05);
+  background: rgba(156, 177, 201, 0.05);
   border-left: 3px solid var(--gold);
 }
 

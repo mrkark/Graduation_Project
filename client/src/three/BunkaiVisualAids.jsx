@@ -5,7 +5,7 @@ import { Html } from '@react-three/drei';
 /**
  * Вспомогательный 3D-компонент стрелки направления
  */
-function DirectionArrow3D({ position, yaw, color = '#d8ae56', length = 0.75, radius = 0.018, headLength = 0.14, headRadius = 0.048 }) {
+function DirectionArrow3D({ position, yaw, color = '#c8d6e6', length = 0.75, radius = 0.018, headLength = 0.14, headRadius = 0.048 }) {
   const rotation = useMemo(() => [0, yaw, 0], [yaw]);
   const shaftLength = length - headLength;
 
@@ -69,29 +69,29 @@ function BunkaiCoordinateSystem3D({
       {/* 1. Центр (Origin 0,0,0) */}
       <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.055, 0.085, 32]} />
-        <meshBasicMaterial color="#d8ae56" transparent opacity={0.75} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#c8d6e6" transparent opacity={0.75} side={THREE.DoubleSide} />
       </mesh>
 
       {/* 2. Ось X (Ханко — Латеральная ось / Боковое смещение) */}
       <group>
         <mesh position={[0, 0.006, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.006, 0.006, 3.8, 12]} />
-          <meshStandardMaterial color="#c9332b" roughness={0.3} metalness={0.7} emissive="#c9332b" emissiveIntensity={0.35} />
+          <meshStandardMaterial color="#c93b32" roughness={0.3} metalness={0.7} emissive="#c93b32" emissiveIntensity={0.35} />
         </mesh>
         <mesh position={[1.95, 0.006, 0]} rotation={[0, 0, -Math.PI / 2]}>
           <coneGeometry args={[0.03, 0.11, 12]} />
-          <meshStandardMaterial color="#c9332b" roughness={0.2} metalness={0.8} emissive="#c9332b" emissiveIntensity={0.55} />
+          <meshStandardMaterial color="#c93b32" roughness={0.2} metalness={0.8} emissive="#c93b32" emissiveIntensity={0.55} />
         </mesh>
         <mesh position={[-1.95, 0.006, 0]} rotation={[0, 0, Math.PI / 2]}>
           <coneGeometry args={[0.03, 0.11, 12]} />
-          <meshStandardMaterial color="#c9332b" roughness={0.2} metalness={0.8} emissive="#c9332b" emissiveIntensity={0.55} />
+          <meshStandardMaterial color="#c93b32" roughness={0.2} metalness={0.8} emissive="#c93b32" emissiveIntensity={0.55} />
         </mesh>
         <Html position={[2.08, 0.04, 0]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
+              background: 'rgba(11, 16, 23, 0.92)',
               color: '#ff9e96',
-              border: '1px solid #c9332b',
+              border: '1px solid #c93b32',
               padding: '1px 5px',
               borderRadius: 4,
               fontSize: '9px',
@@ -110,18 +110,18 @@ function BunkaiCoordinateSystem3D({
       <group>
         <mesh position={[0, 0.85, 0]}>
           <cylinderGeometry args={[0.006, 0.006, 1.7, 12]} />
-          <meshStandardMaterial color="#3fb884" roughness={0.3} metalness={0.7} emissive="#3fb884" emissiveIntensity={0.35} />
+          <meshStandardMaterial color="#5da89a" roughness={0.3} metalness={0.7} emissive="#5da89a" emissiveIntensity={0.35} />
         </mesh>
         <mesh position={[0, 1.75, 0]}>
           <coneGeometry args={[0.03, 0.11, 12]} />
-          <meshStandardMaterial color="#3fb884" roughness={0.2} metalness={0.8} emissive="#3fb884" emissiveIntensity={0.55} />
+          <meshStandardMaterial color="#5da89a" roughness={0.2} metalness={0.8} emissive="#5da89a" emissiveIntensity={0.55} />
         </mesh>
         <Html position={[0, 1.86, 0]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
+              background: 'rgba(11, 16, 23, 0.92)',
               color: '#86efac',
-              border: '1px solid #3fb884',
+              border: '1px solid #5da89a',
               padding: '1px 5px',
               borderRadius: 4,
               fontSize: '9px',
@@ -140,22 +140,22 @@ function BunkaiCoordinateSystem3D({
       <group>
         <mesh position={[0, 0.006, 0.4]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.006, 0.006, 4.2, 12]} />
-          <meshStandardMaterial color="#d8ae56" roughness={0.3} metalness={0.7} emissive="#d8ae56" emissiveIntensity={0.35} />
+          <meshStandardMaterial color="#c8d6e6" roughness={0.3} metalness={0.7} emissive="#c8d6e6" emissiveIntensity={0.35} />
         </mesh>
         <mesh position={[0, 0.006, 2.55]} rotation={[Math.PI / 2, 0, 0]}>
           <coneGeometry args={[0.03, 0.11, 12]} />
-          <meshStandardMaterial color="#d8ae56" roughness={0.2} metalness={0.8} emissive="#d8ae56" emissiveIntensity={0.55} />
+          <meshStandardMaterial color="#c8d6e6" roughness={0.2} metalness={0.8} emissive="#c8d6e6" emissiveIntensity={0.55} />
         </mesh>
         <mesh position={[0, 0.006, -1.75]} rotation={[-Math.PI / 2, 0, 0]}>
           <coneGeometry args={[0.03, 0.11, 12]} />
-          <meshStandardMaterial color="#d8ae56" roughness={0.2} metalness={0.8} emissive="#d8ae56" emissiveIntensity={0.55} />
+          <meshStandardMaterial color="#c8d6e6" roughness={0.2} metalness={0.8} emissive="#c8d6e6" emissiveIntensity={0.55} />
         </mesh>
         <Html position={[0, 0.04, 2.68]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
-              color: '#f0d594',
-              border: '1px solid #d8ae56',
+              background: 'rgba(11, 16, 23, 0.92)',
+              color: '#eef4fa',
+              border: '1px solid #c8d6e6',
               padding: '1px 5px',
               borderRadius: 4,
               fontSize: '9px',
@@ -174,21 +174,21 @@ function BunkaiCoordinateSystem3D({
       <group position={[0, 0.007, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.55, 0.006, 8, 36, Math.PI * 0.75]} />
-          <meshStandardMaterial color="#f0d594" roughness={0.3} metalness={0.7} emissive="#d8ae56" emissiveIntensity={0.6} />
+          <meshStandardMaterial color="#eef4fa" roughness={0.3} metalness={0.7} emissive="#c8d6e6" emissiveIntensity={0.6} />
         </mesh>
         <mesh
           position={[Math.cos(Math.PI * 0.75) * 0.55, 0, -Math.sin(Math.PI * 0.75) * 0.55]}
           rotation={[0, Math.PI * 0.75, 0]}
         >
           <coneGeometry args={[0.024, 0.075, 12]} />
-          <meshStandardMaterial color="#f0d594" roughness={0.2} metalness={0.8} emissive="#d8ae56" emissiveIntensity={0.75} />
+          <meshStandardMaterial color="#eef4fa" roughness={0.2} metalness={0.8} emissive="#c8d6e6" emissiveIntensity={0.75} />
         </mesh>
         <Html position={[0.42, 0.04, -0.22]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
-              color: '#f0d594',
-              border: '1px solid #d8ae56',
+              background: 'rgba(11, 16, 23, 0.92)',
+              color: '#eef4fa',
+              border: '1px solid #c8d6e6',
               padding: '2px 6px',
               borderRadius: 4,
               fontSize: '9px',
@@ -208,18 +208,18 @@ function BunkaiCoordinateSystem3D({
       <group rotation={[0, yawTori, 0]}>
         <mesh position={[0, 0.008, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.006, 0.006, 0.58, 12]} />
-          <meshStandardMaterial color="#d8ae56" roughness={0.3} metalness={0.7} emissive="#d8ae56" emissiveIntensity={0.5} />
+          <meshStandardMaterial color="#c8d6e6" roughness={0.3} metalness={0.7} emissive="#c8d6e6" emissiveIntensity={0.5} />
         </mesh>
         <mesh position={[0, 0.008, 0.68]} rotation={[Math.PI / 2, 0, 0]}>
           <coneGeometry args={[0.024, 0.085, 12]} />
-          <meshStandardMaterial color="#f0d594" roughness={0.2} metalness={0.8} emissive="#d8ae56" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#eef4fa" roughness={0.2} metalness={0.8} emissive="#c8d6e6" emissiveIntensity={0.65} />
         </mesh>
         <Html position={[0, 0.04, 0.74]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
-              color: '#f0d594',
-              border: '1px solid #d8ae56',
+              background: 'rgba(11, 16, 23, 0.92)',
+              color: '#eef4fa',
+              border: '1px solid #c8d6e6',
               padding: '1px 5px',
               borderRadius: 4,
               fontSize: '9px',
@@ -238,18 +238,18 @@ function BunkaiCoordinateSystem3D({
       <group rotation={[0, yawUke, 0]}>
         <mesh position={[0, 0.008, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.006, 0.006, 0.58, 12]} />
-          <meshStandardMaterial color="#c9332b" roughness={0.3} metalness={0.7} emissive="#c9332b" emissiveIntensity={0.5} />
+          <meshStandardMaterial color="#c93b32" roughness={0.3} metalness={0.7} emissive="#c93b32" emissiveIntensity={0.5} />
         </mesh>
         <mesh position={[0, 0.008, 0.68]} rotation={[Math.PI / 2, 0, 0]}>
           <coneGeometry args={[0.024, 0.085, 12]} />
-          <meshStandardMaterial color="#ff8b84" roughness={0.2} metalness={0.8} emissive="#c9332b" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#f29a94" roughness={0.2} metalness={0.8} emissive="#c93b32" emissiveIntensity={0.65} />
         </mesh>
         <Html position={[0, 0.04, 0.74]} center distanceFactor={10} zIndexRange={[10, 0]}>
           <span
             style={{
-              background: 'rgba(10, 9, 8, 0.92)',
+              background: 'rgba(11, 16, 23, 0.92)',
               color: '#ff9e96',
-              border: '1px solid #c9332b',
+              border: '1px solid #c93b32',
               padding: '1px 5px',
               borderRadius: 4,
               fontSize: '9px',
@@ -274,7 +274,7 @@ function BunkaiCoordinateSystem3D({
         if (!hasToriTurn && !hasUkeTurn) return null;
 
         const activeDelta = hasToriTurn ? deltaTori : deltaUke;
-        const activeColor = hasToriTurn ? '#d8ae56' : '#c9332b';
+        const activeColor = hasToriTurn ? '#c8d6e6' : '#c93b32';
         const activeRole = hasToriTurn ? 'Тори' : 'Укэ';
         const turnDeg = Math.round((Math.abs(activeDelta) * 180) / Math.PI);
 
@@ -283,8 +283,8 @@ function BunkaiCoordinateSystem3D({
             <Html position={[0, 0.06, 0.94]} center distanceFactor={10} zIndexRange={[10, 0]}>
               <span
                 style={{
-                  background: 'rgba(10, 9, 8, 0.92)',
-                  color: hasToriTurn ? '#f0d594' : '#ff9e96',
+                  background: 'rgba(11, 16, 23, 0.92)',
+                  color: hasToriTurn ? '#eef4fa' : '#ff9e96',
                   border: `1px solid ${activeColor}`,
                   padding: '2px 7px',
                   borderRadius: 4,
@@ -368,18 +368,18 @@ function TatamiMaaiRings3D({ midX, midZ, distMeters, posUke, yawUke }) {
       {/* Внешнее светящееся золотое кольцо */}
       <mesh position={[midX, 0.006, midZ]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[outerR - 0.012, outerR + 0.012, 96]} />
-        <meshBasicMaterial color="#f0d594" transparent opacity={0.82} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#eef4fa" transparent opacity={0.82} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       {/* Мягкий золотой ореол внешнего кольца */}
       <mesh position={[midX, 0.004, midZ]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[outerR - 0.045, outerR + 0.045, 96]} />
-        <meshBasicMaterial color="#d8ae56" transparent opacity={0.16} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#c8d6e6" transparent opacity={0.16} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
 
       {/* Внутреннее кольцо шкалы */}
       <mesh position={[midX, 0.006, midZ]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[innerR - 0.007, innerR + 0.007, 96]} />
-        <meshBasicMaterial color="#d8ae56" transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#c8d6e6" transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
 
       {/* 72 радиальные градусные метки между кольцами */}
@@ -391,7 +391,7 @@ function TatamiMaaiRings3D({ midX, midZ, distMeters, posUke, yawUke }) {
             rotation={[-Math.PI / 2, 0, tk.ang]}
           >
             <planeGeometry args={[tk.w, tk.len]} />
-            <meshBasicMaterial color="#f0d594" transparent opacity={tk.op} side={THREE.DoubleSide} depthWrite={false} />
+            <meshBasicMaterial color="#eef4fa" transparent opacity={tk.op} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         ))}
       </group>
@@ -404,7 +404,7 @@ function TatamiMaaiRings3D({ midX, midZ, distMeters, posUke, yawUke }) {
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, yawUke - Math.PI * 0.42]}>
           <ringGeometry args={[0.25, 0.35, 48, 1, 0, Math.PI * 0.85]} />
-          <meshBasicMaterial color="#c9332b" transparent opacity={0.22} side={THREE.DoubleSide} depthWrite={false} />
+          <meshBasicMaterial color="#c93b32" transparent opacity={0.22} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       </group>
     </group>
@@ -538,14 +538,14 @@ export default function BunkaiVisualAids({
           <DirectionArrow3D
             position={[posTori[0], 1.05, posTori[2]]}
             yaw={yawTori}
-            color="#d8ae56"
+            color="#c8d6e6"
             length={0.76}
           />
           {/* Вектор Укэ (Ханко / Слоновая кость — Защищающийся) */}
           <DirectionArrow3D
             position={[posUke[0], 1.05, posUke[2]]}
             yaw={yawUke}
-            color="#f5f0e7"
+            color="#eef2f6"
             length={0.76}
           />
         </>
@@ -554,11 +554,11 @@ export default function BunkaiVisualAids({
       {/* 2. Индикаторы направления стоп на татами */}
       {showFootVectors && (
         <>
-          <FootArrow3D position={toriLeadPos} yaw={footTori.lead} color="#d8ae56" label="Передняя Тори" />
-          <FootArrow3D position={toriRearPos} yaw={footTori.rear} color="#9d7d3a" label="Задняя Тори" />
+          <FootArrow3D position={toriLeadPos} yaw={footTori.lead} color="#c8d6e6" label="Передняя Тори" />
+          <FootArrow3D position={toriRearPos} yaw={footTori.rear} color="#667b94" label="Задняя Тори" />
 
-          <FootArrow3D position={ukeLeadPos} yaw={footUke.lead} color="#f5f0e7" label="Передняя Укэ" />
-          <FootArrow3D position={ukeRearPos} yaw={footUke.rear} color="#c5bcb0" label="Задняя Укэ" />
+          <FootArrow3D position={ukeLeadPos} yaw={footUke.lead} color="#eef2f6" label="Передняя Укэ" />
+          <FootArrow3D position={ukeRearPos} yaw={footUke.rear} color="#b4c0cf" label="Задняя Укэ" />
         </>
       )}
 
@@ -566,15 +566,15 @@ export default function BunkaiVisualAids({
       {showAttackLine && (
         <group>
           <line geometry={attackLineGeo}>
-            <lineBasicMaterial color="#d8ae56" linewidth={2} transparent opacity={0.75} />
+            <lineBasicMaterial color="#c8d6e6" linewidth={2} transparent opacity={0.75} />
           </line>
           {showFloatingBadges && (
             <Html position={[attackPoints[1].x, 0.95, attackPoints[1].z]} center distanceFactor={9} zIndexRange={[10, 0]}>
               <div
                 style={{
-                  background: 'rgba(10, 9, 8, 0.92)',
-                  color: '#f0d594',
-                  border: '1px solid #7a5e2e',
+                  background: 'rgba(11, 16, 23, 0.92)',
+                  color: '#eef4fa',
+                  border: '1px solid #40546f',
                   padding: '2px 7px',
                   borderRadius: 4,
                   fontSize: '10px',
@@ -605,15 +605,15 @@ export default function BunkaiVisualAids({
       {showDistanceLine && (
         <group>
           <line geometry={distLineGeo}>
-            <lineBasicMaterial color="#d8ae56" linewidth={2} transparent opacity={0.55} />
+            <lineBasicMaterial color="#c8d6e6" linewidth={2} transparent opacity={0.55} />
           </line>
           {showFloatingBadges && (
             <Html position={[midX, 0.08, midZ]} center distanceFactor={8} zIndexRange={[10, 0]}>
               <div
                 style={{
-                  background: 'rgba(10, 9, 8, 0.92)',
-                  color: '#f0d594',
-                  border: '1px solid #d8ae56',
+                  background: 'rgba(11, 16, 23, 0.92)',
+                  color: '#eef4fa',
+                  border: '1px solid #c8d6e6',
                   padding: '2px 8px',
                   borderRadius: 4,
                   fontSize: '10.5px',
@@ -636,11 +636,11 @@ export default function BunkaiVisualAids({
         <>
           <mesh position={[posTori[0], 0.008, posTori[2]]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.26, 0.278, 32]} />
-            <meshBasicMaterial color="#d8ae56" transparent opacity={0.45} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#c8d6e6" transparent opacity={0.45} side={THREE.DoubleSide} />
           </mesh>
           <mesh position={[posUke[0], 0.008, posUke[2]]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.26, 0.278, 32]} />
-            <meshBasicMaterial color="#c9332b" transparent opacity={0.48} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#c93b32" transparent opacity={0.48} side={THREE.DoubleSide} />
           </mesh>
         </>
       )}

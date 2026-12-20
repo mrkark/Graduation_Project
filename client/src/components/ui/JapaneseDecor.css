@@ -71,8 +71,8 @@
   background: var(--accent-red);
   background-image:
     radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14) 0%, transparent 60%),
-    linear-gradient(135deg, #c9332b 0%, #9b221b 100%);
-  color: #fffdf9;
+    linear-gradient(135deg, #c93b32 0%, #9b221b 100%);
+  color: #f8fafc;
   border: 1px solid rgba(229, 83, 75, 0.55);
   box-shadow: var(--glow-hanko);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
@@ -85,12 +85,12 @@
   transform: scale(1.04);
 }
 
-/* Латунная/золотая печать (Кин / 金印) */
+/* Серебряная печать (Гин / 銀印) */
 .hanko-seal--gold {
-  background: linear-gradient(135deg, #a6843a 0%, #d4b778 50%, #8a6c2d 100%);
-  color: #1a1612;
-  border: 1.5px solid #dfc88f;
-  box-shadow: 0 2px 8px rgba(191, 161, 95, 0.3);
+  background: linear-gradient(135deg, #566e8d 0%, #c8d6e6 50%, #445873 100%);
+  color: #0b1017;
+  border: 1.5px solid #dce7f3;
+  box-shadow: 0 2px 10px rgba(111, 149, 198, 0.28);
   font-weight: 900;
 }
 
@@ -176,7 +176,7 @@
 .kakejiku-scroll__finial {
   width: 9px;
   height: 12px;
-  background: linear-gradient(180deg, #dfc88f 0%, #8f753c 100%);
+  background: linear-gradient(180deg, #c8d6e6 0%, #566e8d 100%);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
@@ -251,7 +251,7 @@
 .kakejiku-scroll__paper {
   width: 78px;
   padding: 16px 6px 18px;
-  background-color: #f0e9dc;
+  background-color: #eef2f6;
   background-image: 
     radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.7) 0%, transparent 80%),
     linear-gradient(180deg, #f3ede2 0%, #e6dcce 100%);
@@ -376,7 +376,7 @@
 
 .meifuda-plaque--highlight {
   border-left-color: var(--accent-red);
-  background: linear-gradient(180deg, var(--bg-surface) 0%, #191512 100%);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, #141e2b 100%);
 }
 
 .meifuda-plaque__header {
@@ -489,7 +489,7 @@
 
 /* Специфические тени поясов */
 .dojo-belt-badge--black {
-  box-shadow: 0 0 10px rgba(212, 162, 76, 0.35), inset 0 0 4px rgba(212, 162, 76, 0.2);
+  box-shadow: 0 0 10px rgba(156, 177, 201, 0.35), inset 0 0 4px rgba(156, 177, 201, 0.2);
 }
 
 .dojo-belt-badge--red {

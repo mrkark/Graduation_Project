@@ -239,11 +239,11 @@ export default function BunkaiDetailPage() {
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#0a0908',
-                    color: 'var(--gold, #d8ae56)',
+                    background: '#0b1017',
+                    color: 'var(--gold, #c8d6e6)',
                   }}
                 >
-                  <ShotokanTiger size={36} color="var(--gold, #d8ae56)" />
+                  <ShotokanTiger size={36} color="var(--gold, #c8d6e6)" />
                   <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
                     Инициализация 3D моделей Тори и Укэ…
                   </p>
@@ -421,7 +421,7 @@ export default function BunkaiDetailPage() {
                         style={{
                           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                           background: isActive
-                            ? 'rgba(212, 162, 76, 0.14)'
+                            ? 'rgba(156, 177, 201, 0.14)'
                             : (step.stepNumber || idx + 1) % 2 === 0
                             ? 'rgba(255, 255, 255, 0.02)'
                             : 'transparent',

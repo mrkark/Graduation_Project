@@ -34,9 +34,9 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title, subtitle 
     >
       <div
         style={{
-          backgroundColor: 'var(--surface-dark, #141210)',
-          border: '1px solid var(--gold, #d4a24c)',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(212, 162, 76, 0.2)',
+          backgroundColor: 'var(--surface-dark, #111822)',
+          border: '1px solid var(--gold, #c8d6e6)',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(156, 177, 201, 0.2)',
           borderRadius: '12px',
           width: '100%',
           maxWidth: '860px',
@@ -54,7 +54,7 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title, subtitle 
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(90deg, rgba(212, 162, 76, 0.1) 0%, transparent 100%)',
+            background: 'linear-gradient(90deg, rgba(156, 177, 201, 0.1) 0%, transparent 100%)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>

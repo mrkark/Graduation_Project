@@ -396,7 +396,7 @@ export default function BunkaiStudioIdeShell({
 
           <div className="bunkai-arsenal-target-hint">
             Назначить на:{' '}
-            <strong style={{ color: activeFighter === 'tori' ? '#D8AE56' : activeFighter === 'uke2' ? '#4C7BD9' : '#E05A52' }}>
+            <strong style={{ color: activeFighter === 'tori' ? '#c8d6e6' : activeFighter === 'uke2' ? '#4C7BD9' : '#E05A52' }}>
               {activeFighter === 'tori' ? 'Тори (Атака)' : activeFighter === 'uke2' ? 'Укэ 2 (Фланг)' : 'Укэ 1 (Защита)'}
             </strong>
           </div>
@@ -844,7 +844,7 @@ export default function BunkaiStudioIdeShell({
                     setParamsOpen(false);
                   }}
                 >
-                  <Sparkles size={13} color="#D8AE56" /> Загрузить каноничный шаблон (Хэйан Шодан · 18 фаз)
+                  <Sparkles size={13} color="#c8d6e6" /> Загрузить каноничный шаблон (Хэйан Шодан · 18 фаз)
                 </button>
                 <button
                   type="button"

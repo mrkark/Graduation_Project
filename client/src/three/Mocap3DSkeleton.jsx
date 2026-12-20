@@ -145,36 +145,36 @@ export default function Mocap3DSkeleton({
             p1={p1}
             p2={p2}
             radius={Math.min(0.014, bone.radius || 0.014)}
-            color="#d8ae56"
+            color="#c8d6e6"
           />
         );
       })}
 
       {/* 2. СУСТАВНЫЕ УЗЛЫ (3D СФЕРЫ ХАНКО В СТИЛЕ MOCAP_KIMONO) */}
       {activeJoints.head && (
-        <JointSphere pos={activeJoints.head} radius={0.048} color="#f0d594" name="head" />
+        <JointSphere pos={activeJoints.head} radius={0.048} color="#eef4fa" name="head" />
       )}
       {activeJoints.neck && (
-        <JointSphere pos={activeJoints.neck} radius={0.028} color="#c9332b" name="neck" />
+        <JointSphere pos={activeJoints.neck} radius={0.028} color="#c93b32" name="neck" />
       )}
       {activeJoints.spineMid && (
-        <JointSphere pos={activeJoints.spineMid} radius={0.026} color="#d8ae56" name="spineMid" />
+        <JointSphere pos={activeJoints.spineMid} radius={0.026} color="#c8d6e6" name="spineMid" />
       )}
       {activeJoints.hipsMid && (
-        <JointSphere pos={activeJoints.hipsMid} radius={0.032} color="#c9332b" name="hipsMid" />
+        <JointSphere pos={activeJoints.hipsMid} radius={0.032} color="#c93b32" name="hipsMid" />
       )}
 
       {activeJoints.shoulderL && (
-        <JointSphere pos={activeJoints.shoulderL} radius={0.028} color="#c9332b" name="shoulderL" />
+        <JointSphere pos={activeJoints.shoulderL} radius={0.028} color="#c93b32" name="shoulderL" />
       )}
       {activeJoints.shoulderR && (
-        <JointSphere pos={activeJoints.shoulderR} radius={0.028} color="#c9332b" name="shoulderR" />
+        <JointSphere pos={activeJoints.shoulderR} radius={0.028} color="#c93b32" name="shoulderR" />
       )}
       {activeJoints.elbowL && (
-        <JointSphere pos={activeJoints.elbowL} radius={0.025} color="#c9332b" name="elbowL" />
+        <JointSphere pos={activeJoints.elbowL} radius={0.025} color="#c93b32" name="elbowL" />
       )}
       {activeJoints.elbowR && (
-        <JointSphere pos={activeJoints.elbowR} radius={0.025} color="#c9332b" name="elbowR" />
+        <JointSphere pos={activeJoints.elbowR} radius={0.025} color="#c93b32" name="elbowR" />
       )}
       {activeJoints.wristL && (
         <JointSphere pos={activeJoints.wristL} radius={0.022} color="#ff6b63" name="wristL" />
@@ -184,22 +184,22 @@ export default function Mocap3DSkeleton({
       )}
 
       {activeJoints.hipL && (
-        <JointSphere pos={activeJoints.hipL} radius={0.030} color="#c9332b" name="hipL" />
+        <JointSphere pos={activeJoints.hipL} radius={0.030} color="#c93b32" name="hipL" />
       )}
       {activeJoints.hipR && (
-        <JointSphere pos={activeJoints.hipR} radius={0.030} color="#c9332b" name="hipR" />
+        <JointSphere pos={activeJoints.hipR} radius={0.030} color="#c93b32" name="hipR" />
       )}
       {activeJoints.kneeL && (
-        <JointSphere pos={activeJoints.kneeL} radius={0.027} color="#c9332b" name="kneeL" />
+        <JointSphere pos={activeJoints.kneeL} radius={0.027} color="#c93b32" name="kneeL" />
       )}
       {activeJoints.kneeR && (
-        <JointSphere pos={activeJoints.kneeR} radius={0.027} color="#c9332b" name="kneeR" />
+        <JointSphere pos={activeJoints.kneeR} radius={0.027} color="#c93b32" name="kneeR" />
       )}
       {activeJoints.ankleL && (
-        <JointSphere pos={activeJoints.ankleL} radius={0.024} color="#c9332b" name="ankleL" />
+        <JointSphere pos={activeJoints.ankleL} radius={0.024} color="#c93b32" name="ankleL" />
       )}
       {activeJoints.ankleR && (
-        <JointSphere pos={activeJoints.ankleR} radius={0.024} color="#c9332b" name="ankleR" />
+        <JointSphere pos={activeJoints.ankleR} radius={0.024} color="#c93b32" name="ankleR" />
       )}
       {activeJoints.footL && (
         <JointSphere pos={activeJoints.footL} radius={0.020} color="#ff6b63" name="footL" />

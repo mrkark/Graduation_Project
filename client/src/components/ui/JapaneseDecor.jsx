@@ -35,7 +35,7 @@ export function HankoSeal({
 /**
  * ShotokanTiger — Канонический векторный герб школы Шотокан из дизайн-системы Figma
  */
-export function ShotokanTiger({ size = 32, color = '#D8AE56', className = '' }) {
+export function ShotokanTiger({ size = 32, color = '#c8d6e6', className = '' }) {
   return (
     <svg
       width={size}
@@ -49,13 +49,13 @@ export function ShotokanTiger({ size = 32, color = '#D8AE56', className = '' }) 
       <circle cx="16" cy="16" r="11.2" stroke={color} strokeOpacity="0.32" strokeWidth="0.8" strokeDasharray="2 2" />
       <path
         d="M10.5 13C12 10.2 14 9.2 16 9.2C18 9.2 20 10.2 21.5 13L20.2 19.2C19.2 21.8 18 22.8 16 22.8C14 22.8 12.8 21.8 11.8 19.2L10.5 13Z"
-        stroke="#F0D594"
+        stroke="#eef4fa"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
       <path
         d="M12.5 14.5H14.5M17.5 14.5H19.5M14.5 18.5L16 19.5L17.5 18.5"
-        stroke="#C9332B"
+        stroke="#c93b32"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -68,7 +68,7 @@ export function ShotokanTiger({ size = 32, color = '#D8AE56', className = '' }) 
  * DojoToriiIcon — Традиционная иконка зала Додзё (врата Тории / Синдэн-дзукури)
  * вместо стандартного домика Home.
  */
-export function DojoToriiIcon({ size = 18, color = 'currentColor', accent = '#C9332B', className = '' }) {
+export function DojoToriiIcon({ size = 18, color = 'currentColor', accent = '#c93b32', className = '' }) {
   return (
     <svg
       width={size}
@@ -331,7 +331,7 @@ export const BELT_GRADATION = [
     kanji: '黒帯',
     colorHex: '#111111',
     textColor: '#e6c37a',
-    borderColor: '#d4a24c',
+    borderColor: '#c8d6e6',
     description: 'Круг замкнулся: начало истинного постижения искусства каратэдо.',
   },
 ];

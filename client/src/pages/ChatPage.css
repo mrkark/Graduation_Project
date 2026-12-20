@@ -91,7 +91,7 @@
 
 /* Задача 4: Стили выбора соратника для создания чата — без сдвига вверх и обрезания */
 .chat-new-modal {
-  background: var(--bg-surface, #12100e);
+  background: var(--bg-surface, #111822);
   border: 1px solid var(--gold-border);
   border-radius: var(--radius-sm);
   padding: 10px;
@@ -109,7 +109,7 @@
   flex: 1;
   padding: 5px 6px;
   font-size: 0.74rem;
-  background: var(--bg-subtle, #1a1714);
+  background: var(--bg-subtle, #182230);
   border: 1px solid var(--border);
   color: var(--text-muted);
   border-radius: var(--radius-xs);
@@ -144,9 +144,9 @@
 }
 
 .chat-room-badge--general {
-  background: rgba(212, 162, 76, 0.15);
+  background: rgba(156, 177, 201, 0.15);
   color: var(--gold);
-  border: 1px solid rgba(212, 162, 76, 0.35);
+  border: 1px solid rgba(156, 177, 201, 0.35);
 }
 
 .chat-room-badge--dojo {
@@ -170,7 +170,7 @@
   color: var(--gold);
   margin-bottom: 8px;
   padding-bottom: 4px;
-  border-bottom: 1px solid rgba(212, 162, 76, 0.15);
+  border-bottom: 1px solid rgba(156, 177, 201, 0.15);
 }
 
 .chat-new-modal__close {
@@ -221,7 +221,7 @@
 
 .chat-new-user-card:hover {
   transform: none !important;
-  background: rgba(212, 162, 76, 0.15) !important;
+  background: rgba(156, 177, 201, 0.15) !important;
   border-color: var(--gold) !important;
   color: var(--gold-bright) !important;
 }

@@ -94,7 +94,7 @@
 }
 
 .pillar-kanji-box--red {
-  color: #fffdf9;
+  color: #f8fafc;
   background: var(--accent-red);
   border-color: var(--hanko-border);
 }
@@ -240,7 +240,7 @@
   left: 12px;
   padding: 3px 8px;
   border-radius: var(--radius-xs);
-  background: rgba(10, 9, 8, 0.88);
+  background: rgba(11, 16, 23, 0.88);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.64rem;

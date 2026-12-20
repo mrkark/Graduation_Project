@@ -12,14 +12,14 @@
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: linear-gradient(145deg, #1a1714 0%, #12100e 100%);
+  background: linear-gradient(145deg, #182230 0%, #111822 100%);
   border: 1px solid var(--gold-border);
   color: var(--gold-bright);
   text-decoration: none;
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(10, 9, 8, 0.65),
-    inset 0 1px 0 rgba(240, 213, 148, 0.08);
+    0 0 0 1px rgba(11, 16, 23, 0.65),
+    inset 0 1px 0 rgba(220, 231, 243, 0.08);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
 
@@ -30,17 +30,17 @@
   right: 10px;
   top: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(216, 174, 86, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(156, 177, 201, 0.7), transparent);
   pointer-events: none;
 }
 
 .chat-fab:hover {
   transform: translateY(-3px);
   border-color: var(--gold);
-  color: #fff7e8;
+  color: #f6f9fc;
   box-shadow:
     0 16px 36px rgba(0, 0, 0, 0.7),
-    0 0 22px rgba(216, 174, 86, 0.22);
+    0 0 22px rgba(156, 177, 201, 0.22);
 }
 
 .chat-fab:focus-visible {
@@ -50,8 +50,8 @@
 
 .chat-fab.is-active {
   border-color: var(--accent-red);
-  color: #fff7e8;
-  background: linear-gradient(145deg, #261210 0%, #160b09 100%);
+  color: #f6f9fc;
+  background: linear-gradient(145deg, #261317 0%, #160b09 100%);
 }
 
 .chat-fab__tooltip {
@@ -61,7 +61,7 @@
   transform: translateY(-50%) translateX(4px);
   padding: 5px 9px;
   border-radius: 4px;
-  background: rgba(10, 9, 8, 0.94);
+  background: rgba(11, 16, 23, 0.94);
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-size: 0.72rem;
@@ -88,7 +88,7 @@
   border-radius: 999px;
   background: var(--accent-red);
   border: 2px solid var(--bg-canvas);
-  color: #fffdf9;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 700;

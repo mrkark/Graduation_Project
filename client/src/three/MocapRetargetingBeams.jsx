@@ -83,7 +83,7 @@ export default function MocapRetargetingBeams({
   const j = joints || defaultJoints;
 
   const beamPairs = useMemo(() => [
-    { key: 'head', p: j.head, color: '#ffd700' },
+    { key: 'head', p: j.head, color: '#c8d6e6' },
     { key: 'handL', p: j.handL || j.wristL, color: '#06b6d4' },
     { key: 'handR', p: j.handR || j.wristR, color: '#ef4444' },
     { key: 'kneeL', p: j.kneeL, color: '#10b981' },

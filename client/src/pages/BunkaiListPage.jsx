@@ -295,7 +295,7 @@ export default function BunkaiListPage() {
             onClick={(e) => { e.stopPropagation(); toggleFavorite('bunkai', b.Bunkai_ID); }}
             aria-label={isBunkaiFavorite(b.Bunkai_ID) ? 'Убрать из избранного' : 'В избранное'}
           >
-            <Heart size={15} fill={isBunkaiFavorite(b.Bunkai_ID) ? '#C9332B' : 'none'} color={isBunkaiFavorite(b.Bunkai_ID) ? '#FF7A72' : '#8f8273'} />
+            <Heart size={15} fill={isBunkaiFavorite(b.Bunkai_ID) ? '#c93b32' : 'none'} color={isBunkaiFavorite(b.Bunkai_ID) ? '#FF7A72' : '#8f8273'} />
           </button>
           <span className="bx-row__arrow" aria-hidden="true">→</span>
         </div>
@@ -429,7 +429,7 @@ export default function BunkaiListPage() {
               className={`bx-tab bx-tab--fav ${onlyFavorites ? 'is-active' : ''}`}
               onClick={() => setOnlyFavorites((v) => !v)}
             >
-              <Heart size={12} fill={onlyFavorites ? '#C9332B' : 'none'} /> Избранное <span>{bunkaiFavorites.length}</span>
+              <Heart size={12} fill={onlyFavorites ? '#c93b32' : 'none'} /> Избранное <span>{bunkaiFavorites.length}</span>
             </button>
           </div>
           <div className="bx-found">
@@ -528,7 +528,7 @@ export default function BunkaiListPage() {
                         className={`bx-dossier__link ${isBunkaiFavorite(activeBunkai.Bunkai_ID) ? 'is-active' : ''}`}
                         onClick={() => toggleFavorite('bunkai', activeBunkai.Bunkai_ID)}
                       >
-                        <Heart size={13} fill={isBunkaiFavorite(activeBunkai.Bunkai_ID) ? '#C9332B' : 'none'} />
+                        <Heart size={13} fill={isBunkaiFavorite(activeBunkai.Bunkai_ID) ? '#c93b32' : 'none'} />
                         {isBunkaiFavorite(activeBunkai.Bunkai_ID) ? 'В избранном' : 'В избранное'}
                       </button>
                       {activeBunkai.Video_URL && (

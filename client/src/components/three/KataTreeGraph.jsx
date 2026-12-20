@@ -71,7 +71,7 @@ export default function KataTreeGraph({ kata, activeMovementId, onSelectMovement
   return (
     <div className="kata-graph">
       <Canvas camera={{ position: [0, 2, 7], fov: 45 }}>
-        <color attach="background" args={['#100d0b']} />
+        <color attach="background" args={['#101722']} />
         <ambientLight intensity={0.6} />
         <pointLight position={[4, 4, 4]} intensity={0.8} color="#c9a961" />
         {layout.lines.map((pts, i) => (

@@ -15,7 +15,7 @@
   border: 1px solid var(--border-subtle);
 }
 .graph-label {
-  background: rgba(16, 13, 11, 0.9);
+  background: rgba(16, 23, 34, 0.9);
   border: 1px solid var(--gold);
   color: var(--washi);
   font-size: 0.75rem;

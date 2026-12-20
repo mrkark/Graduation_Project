@@ -11,7 +11,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-md, 8px);
-  background-color: #0b0a09;
+  background-color: #0b1017;
   border: 1px solid var(--border, #2a2825);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
@@ -67,8 +67,8 @@
   align-items: center;
   gap: 0.4rem;
   background: rgba(18, 15, 13, 0.85);
-  border: 1px solid var(--gold, #d4a24c);
-  color: var(--gold, #d4a24c);
+  border: 1px solid var(--gold, #c8d6e6);
+  color: var(--gold, #c8d6e6);
   padding: 0.3rem 0.7rem;
   border-radius: 4px;
   font-size: 0.8rem;
@@ -96,11 +96,11 @@
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold, #d4a24c) 0%, #b8862d 100%);
+  background: linear-gradient(135deg, var(--gold, #c8d6e6) 0%, #b8862d 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 25px rgba(212, 162, 76, 0.6), 0 4px 15px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 25px rgba(156, 177, 201, 0.6), 0 4px 15px rgba(0, 0, 0, 0.8);
   border: 2px solid #fff;
   transition: all 0.25s ease;
 }
@@ -143,7 +143,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: rgba(26, 23, 20, 0.7);
+  background: rgba(24, 34, 48, 0.7);
   border: 1px solid var(--border, #2a2825);
   border-radius: var(--radius-sm, 6px);
   font-size: 0.82rem;
@@ -189,13 +189,13 @@
 }
 
 .video-embed-btn--mirror {
-  background: rgba(212, 162, 76, 0.15);
-  color: var(--gold, #d4a24c);
-  border-color: rgba(212, 162, 76, 0.4);
+  background: rgba(156, 177, 201, 0.15);
+  color: var(--gold, #c8d6e6);
+  border-color: rgba(156, 177, 201, 0.4);
 }
 
 .video-embed-btn--mirror:hover {
-  background: var(--gold, #d4a24c);
+  background: var(--gold, #c8d6e6);
   color: #120f0d;
 }
 

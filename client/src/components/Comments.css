@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  background: rgba(14, 12, 10, 0.75);
+  background: rgba(13, 19, 27, 0.75);
   border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: var(--radius-sm, 12px);
   padding: 1.5rem;
@@ -33,9 +33,9 @@
 
 .comments-header__count {
   font-size: 0.8rem;
-  color: var(--gold, #d4a24c);
-  background: rgba(212, 162, 76, 0.1);
-  border: 1px solid rgba(212, 162, 76, 0.25);
+  color: var(--gold, #c8d6e6);
+  background: rgba(156, 177, 201, 0.1);
+  border: 1px solid rgba(156, 177, 201, 0.25);
   padding: 2px 8px;
   border-radius: 12px;
   font-weight: 600;
@@ -105,7 +105,7 @@
 /* Свое сообщение (справа, с теплым додзё акцентом) */
 .tg-bubble--own {
   background: linear-gradient(135deg, rgba(42, 34, 22, 0.95), rgba(30, 24, 16, 0.95));
-  border: 1px solid rgba(212, 162, 76, 0.32);
+  border: 1px solid rgba(156, 177, 201, 0.32);
   border-radius: 14px 14px 4px 14px;
 }
 
@@ -121,7 +121,7 @@
 .tg-bubble__author-date {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--gold, #d4a24c);
+  color: var(--gold, #c8d6e6);
   white-space: nowrap;
 }
 
@@ -185,7 +185,7 @@
   border-radius: 6px;
   padding: 0.35rem 0.6rem;
   margin-bottom: 0.5rem;
-  border-left: 3px solid var(--gold, #d4a24c);
+  border-left: 3px solid var(--gold, #c8d6e6);
 }
 
 .tg-quote-content {
@@ -198,7 +198,7 @@
 .tg-quote-author {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--gold, #d4a24c);
+  color: var(--gold, #c8d6e6);
 }
 
 .tg-quote-text {
@@ -225,9 +225,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(212, 162, 76, 0.08);
-  border: 1px solid rgba(212, 162, 76, 0.22);
-  border-left: 3px solid var(--gold, #d4a24c);
+  background: rgba(156, 177, 201, 0.08);
+  border: 1px solid rgba(156, 177, 201, 0.22);
+  border-left: 3px solid var(--gold, #c8d6e6);
   border-radius: 8px 8px 0 0;
   padding: 0.45rem 0.85rem;
 }
@@ -242,7 +242,7 @@
 .tg-reply-preview-label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--gold, #d4a24c);
+  color: var(--gold, #c8d6e6);
 }
 
 .tg-reply-preview-snippet {
@@ -279,7 +279,7 @@
   display: flex;
   align-items: flex-end;
   gap: 0.6rem;
-  background: #141210;
+  background: #111822;
   border: 1.5px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
   padding: 0.5rem 0.75rem;
@@ -293,8 +293,8 @@
 }
 
 .tg-input-box:focus-within {
-  border-color: var(--gold, #d4a24c);
-  box-shadow: 0 0 12px rgba(212, 162, 76, 0.25);
+  border-color: var(--gold, #c8d6e6);
+  box-shadow: 0 0 12px rgba(156, 177, 201, 0.25);
 }
 
 .tg-textarea {
@@ -313,8 +313,8 @@
 }
 
 .tg-send-btn {
-  background: var(--gold, #d4a24c);
-  color: #12100e;
+  background: var(--gold, #c8d6e6);
+  color: #111822;
   border: none;
   width: 36px;
   height: 36px;
@@ -326,7 +326,7 @@
   transition: all 0.16s ease;
   flex-shrink: 0;
   font-size: 1.05rem;
-  box-shadow: 0 2px 8px rgba(212, 162, 76, 0.35);
+  box-shadow: 0 2px 8px rgba(156, 177, 201, 0.35);
 }
 
 .tg-send-btn:hover:not(:disabled) {

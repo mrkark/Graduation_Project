@@ -30,11 +30,11 @@ function getStudioTatamiTexture() {
   }
 
   // Тонкий шов мата 1×1 м
-  ctx.strokeStyle = '#141210';
+  ctx.strokeStyle = '#0b1017';
   ctx.lineWidth = 5;
   ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
 
-  ctx.strokeStyle = 'rgba(216, 174, 86, 0.12)';
+  ctx.strokeStyle = 'rgba(156, 177, 201, 0.12)';
   ctx.lineWidth = 1;
   ctx.strokeRect(6, 6, size - 12, size - 12);
 
@@ -117,7 +117,7 @@ function getDarkHinokiTexture() {
  * Режимы (`variant`):
  * - `'studio'` (по умолчанию для Бункая / Мокапа):
  *   Глубокий тёмный татами-настил 14×14 м без отвлекающих стен, мягкий прожектор над бойцами,
- *   опциональная метрическая сетка 1×1 м (`showGrid`) и плавное растворение в сумрак Суми (`#0A0908`).
+ *   опциональная метрическая сетка 1×1 м (`showGrid`) и плавное растворение в сумрак Суми (`#0b1017`).
  * - `'hall'` (традиционный зал Додзё с архитектурой):
  *   Модель dojo.glb в тёмной палитре Хиноки + тёплое янтарное свечение экранов Сёдзи (#FFE2B0),
  *   тёмный сиккуй без белых пятен и полосатых теней, ниша Камидза и фонари Андон.
@@ -259,7 +259,7 @@ export default function TraditionalDojo({
     return (
       <group {...props}>
         {/* Мягкий атмосферный переход дальнего края татами в фон */}
-        <fog attach="fog" args={['#141210', 10, 26]} />
+        <fog attach="fog" args={['#0b1017', 10, 26]} />
 
         {/* Главный татами-настил 28×28м */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
@@ -275,13 +275,13 @@ export default function TraditionalDojo({
         {/* Мягкий центральный ореол подсветки татами под бойцами */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]}>
           <circleGeometry args={[3.6, 64]} />
-          <meshBasicMaterial color="#d8ae56" transparent opacity={0.06} depthWrite={false} />
+          <meshBasicMaterial color="#c8d6e6" transparent opacity={0.06} depthWrite={false} />
         </mesh>
 
         {/* Опциональная метрическая сетка 1×1 м (тумблер «Сетка 1×1м» в студии) */}
         {showGrid && (
           <gridHelper
-            args={[14, 14, '#7a5e2e', '#3a3126']}
+            args={[14, 14, '#40546f', '#3a3126']}
             position={[0, 0.003, 0]}
           />
         )}
@@ -295,7 +295,7 @@ export default function TraditionalDojo({
           intensity={48}
           distance={22}
           decay={1.3}
-          color="#fff7e8"
+          color="#f6f9fc"
           castShadow
           shadow-mapSize={[1024, 1024]}
           shadow-bias={-0.0004}
@@ -313,7 +313,7 @@ export default function TraditionalDojo({
 
       {showGrid && (
         <gridHelper
-          args={[10, 10, '#d8ae56', '#4a3d2e']}
+          args={[10, 10, '#c8d6e6', '#4a3d2e']}
           position={[0, 0.012, 0]}
         />
       )}

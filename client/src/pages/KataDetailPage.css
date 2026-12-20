@@ -94,7 +94,7 @@
 /* 2. СЦЕНА 3D И ТЕМАТИЧЕСКИЙ ДОДЗЁ-КОНТЕЙНЕР */
 .kata-study__stage-wrap {
   margin-bottom: 3.5rem;
-  background: linear-gradient(180deg, var(--bg-surface) 0%, #0a0908 100%);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, #0b1017 100%);
   border: 1px solid var(--wood-highlight);
   border-top: 3px solid var(--gold);
   border-radius: var(--radius-sm);
@@ -165,10 +165,10 @@
 }
 
 .stage-mode-btn.active {
-  background: linear-gradient(135deg, var(--gold, #d4a24c) 0%, #b8862d 100%);
+  background: linear-gradient(135deg, var(--gold, #c8d6e6) 0%, #b8862d 100%);
   color: #120f0d;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(212, 162, 76, 0.35);
+  box-shadow: 0 2px 8px rgba(156, 177, 201, 0.35);
 }
 
 .kata-study__video-container {
@@ -305,8 +305,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(212, 162, 76, 0.08);
-  border: 1px solid rgba(212, 162, 76, 0.25);
+  background: rgba(156, 177, 201, 0.08);
+  border: 1px solid rgba(156, 177, 201, 0.25);
   padding: 2px 8px;
   border-radius: 6px;
 }
@@ -379,7 +379,7 @@
   border-color: var(--gold);
   color: #111;
   font-weight: 800;
-  box-shadow: 0 0 10px rgba(212, 162, 76, 0.4);
+  box-shadow: 0 0 10px rgba(156, 177, 201, 0.4);
 }
 
 .kata-dot-btn.kiai {
@@ -442,7 +442,7 @@
 
 .kata-notes__main {
   background: linear-gradient(180deg, #181512 0%, #13110f 100%);
-  border: 1px solid rgba(212, 162, 76, 0.25);
+  border: 1px solid rgba(156, 177, 201, 0.25);
   border-radius: var(--radius-sm);
   padding: 2.2rem;
   box-shadow: var(--shadow-subtle);
@@ -561,10 +561,10 @@
 }
 
 .kata-rail {
-  background: #0F0D0B;
+  background: #0f1620;
   color: #F4EFE6;
-  border: 1px solid #2A241D;
-  border-top: 2px solid #D8AE56;
+  border: 1px solid #243244;
+  border-top: 2px solid #c8d6e6;
   border-radius: 8px;
   padding: 1.1rem;
   display: flex;
@@ -591,7 +591,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #D8AE56;
+  color: #c8d6e6;
 }
 
 .kata-rail__title {
@@ -604,7 +604,7 @@
 }
 
 .kata-rail__kiai {
-  background: #C9332B;
+  background: #c93b32;
   color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 800;
@@ -614,8 +614,8 @@
 }
 
 .kata-rail__tech-card {
-  background: #12100E;
-  border: 1px solid #2A241D;
+  background: #111822;
+  border: 1px solid #243244;
   padding: 0.8rem;
   border-radius: 6px;
   display: flex;
@@ -659,7 +659,7 @@
 .kata-rail__spec-val {
   font-size: 0.79rem;
   font-weight: 600;
-  color: #D8AE56;
+  color: #c8d6e6;
 }
 
 .kata-rail__note {
@@ -667,7 +667,7 @@
   font-size: 0.78rem;
   line-height: 1.45;
   color: #C9BFB0;
-  border-left: 2px solid #C9332B;
+  border-left: 2px solid #c93b32;
   padding-left: 0.6rem;
 }
 
@@ -679,8 +679,8 @@
 
 .kata-rail__nav-btn {
   padding: 0.46rem 0.7rem;
-  background: #12100E;
-  border: 1px solid #2A241D;
+  background: #111822;
+  border: 1px solid #243244;
   border-radius: 6px;
   color: #E8E3DC;
   font-size: 0.76rem;
@@ -689,19 +689,19 @@
 }
 
 .kata-rail__nav-btn:hover:not(:disabled) {
-  border-color: #D8AE56;
-  color: #D8AE56;
+  border-color: #c8d6e6;
+  color: #c8d6e6;
 }
 
 .kata-rail__nav-btn--primary {
-  background: #D8AE56;
-  color: #0A0908;
-  border-color: #D8AE56;
+  background: #c8d6e6;
+  color: #0b1017;
+  border-color: #c8d6e6;
 }
 
 .kata-rail__nav-btn--primary:hover:not(:disabled) {
   background: #ecc46e;
-  color: #0A0908;
+  color: #0b1017;
 }
 
 .kata-rail__nav-btn:disabled {
@@ -726,7 +726,7 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.42rem 0.6rem;
-  background: #12100E;
+  background: #111822;
   border: 1px solid #231E18;
   border-radius: 6px;
   color: #C9BFB0;
@@ -736,14 +736,14 @@
 }
 
 .kata-rail__step-btn:hover {
-  border-color: #7A5E2E;
+  border-color: #40546f;
   color: #F4EFE6;
 }
 
 .kata-rail__step-btn.active {
-  background: rgba(216, 174, 86, 0.14);
+  background: rgba(156, 177, 201, 0.14);
   color: #F4EFE6;
-  border-color: #D8AE56;
+  border-color: #c8d6e6;
   font-weight: 600;
 }
 
@@ -756,7 +756,7 @@
 }
 
 .kata-rail__step-btn.active .kata-rail__step-num {
-  color: #D8AE56;
+  color: #c8d6e6;
 }
 
 .kata-rail__step-label {
@@ -770,7 +770,7 @@
   font-family: var(--font-jp);
   font-size: 0.72rem;
   font-weight: 800;
-  color: #C9332B;
+  color: #c93b32;
 }
 
 .kata-rail__bunkai-link {
@@ -779,18 +779,18 @@
   justify-content: center;
   gap: 6px;
   padding: 0.5rem 0.75rem;
-  background: rgba(216, 174, 86, 0.12);
-  border: 1px solid #7A5E2E;
+  background: rgba(156, 177, 201, 0.12);
+  border: 1px solid #40546f;
   border-radius: 6px;
-  color: #D8AE56;
+  color: #c8d6e6;
   font-size: 0.76rem;
   font-weight: 700;
   text-decoration: none;
   flex-shrink: 0;
 }
 .kata-rail__bunkai-link:hover {
-  background: #D8AE56;
-  color: #0A0908;
+  background: #c8d6e6;
+  color: #0b1017;
 }
 
 

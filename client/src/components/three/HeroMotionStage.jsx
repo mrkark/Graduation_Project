@@ -96,7 +96,7 @@ export default function HeroMotionStage() {
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
-        <color attach="background" args={['#0a0908']} />
+        <color attach="background" args={['#0b1017']} />
         <ambientLight intensity={0.52} color="#fff2de" />
         <directionalLight
           position={[3.5, 5.5, 3.5]}
@@ -106,7 +106,7 @@ export default function HeroMotionStage() {
           shadow-mapSize={[1024, 1024]}
           shadow-bias={-0.0003}
         />
-        <directionalLight position={[-3.5, 3.2, -2.5]} intensity={0.9} color="#d8ae56" />
+        <directionalLight position={[-3.5, 3.2, -2.5]} intensity={0.9} color="#c8d6e6" />
 
         <Suspense fallback={null}>
           {/* Зал Додзё с тёплым сёдзи-свечением */}
@@ -152,9 +152,9 @@ export default function HeroMotionStage() {
 
       {/* Тонкие угловые метки кадра — без кругов и полукруглых линий */}
       <svg className="hero-dojo__vector-hud" viewBox="0 0 632 424" fill="none" aria-hidden="true">
-        <path d="M 24 44 L 24 24 L 44 24" stroke="#D8AE56" strokeOpacity="0.7" strokeWidth="1.5" />
-        <path d="M 24 380 L 24 400 L 44 400" stroke="#D8AE56" strokeOpacity="0.7" strokeWidth="1.5" />
-        <path d="M 588 400 L 608 400 L 608 380" stroke="#D8AE56" strokeOpacity="0.7" strokeWidth="1.5" />
+        <path d="M 24 44 L 24 24 L 44 24" stroke="#c8d6e6" strokeOpacity="0.7" strokeWidth="1.5" />
+        <path d="M 24 380 L 24 400 L 44 400" stroke="#c8d6e6" strokeOpacity="0.7" strokeWidth="1.5" />
+        <path d="M 588 400 L 608 400 L 608 380" stroke="#c8d6e6" strokeOpacity="0.7" strokeWidth="1.5" />
       </svg>
 
       {!heroModelReady && (
