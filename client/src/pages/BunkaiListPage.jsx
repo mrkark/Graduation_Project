@@ -3,26 +3,31 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { listBunkai } from '../api/bunkai';
 import { listKata } from '../api/kata';
 import { useFavoritesStore } from '../store/favoritesStore';
-import StatusBadge from '../components/StatusBadge';
 import VideoModal from '../components/VideoModal';
-import { HankoSeal, ShotokanTiger, DojoDivider, SearchIcon } from '../components/ui/JapaneseDecor';
+import { HankoSeal, ShotokanTiger, SearchIcon } from '../components/ui/JapaneseDecor';
 import { Heart, Video, X, Swords } from 'lucide-react';
-import LazySection from '../components/ui/LazySection';
-import './BunkaiListPage.css';
+import { useMediaQuery } from '../utils/useMediaQuery';
+import './bunkai/modules/bunkaiArchive.css';
 
-// Задача 16: Уровни сложности бункаев
 const DIFFICULTY_MAP = {
-  beginner: 'Базовый уровень (Кю)',
-  intermediate: 'Средний уровень (Сэнтэй)',
-  advanced: 'Продвинутый уровень',
-  master: 'Мастерский уровень (Дан)',
+  beginner: 'Базовый · кю',
+  intermediate: 'Сэнтэй · средний',
+  advanced: 'Продвинутый',
+  master: 'Мастерский · дан',
 };
+
+const DIFFICULTY_TITLES = {
+  beginner: 'Базовый уровень · Кю',
+  intermediate: 'Сэнтэй · главные формы',
+  advanced: 'Продвинутый уровень',
+  master: 'Мастерский уровень · Дан',
+};
+
+const DIFFICULTY_ORDER = ['beginner', 'intermediate', 'advanced', 'master'];
 
 function getBunkaiDifficulty(b) {
   const t = (b.Kata_Title || b.Title || '').toLowerCase();
-  if (t.includes('heian') || t.includes('хэйан')) {
-    return 'beginner'; // Бункай Хэйан — базовый
-  }
+  if (t.includes('heian') || t.includes('хэйан')) return 'beginner';
   if (
     t.includes('unsu') || t.includes('унсу') ||
     t.includes('gankaku') || t.includes('ганкаку') ||
@@ -33,7 +38,7 @@ function getBunkaiDifficulty(b) {
     t.includes('chinte') || t.includes('чинтэ') ||
     t.includes('wankan') || t.includes('ванкан')
   ) {
-    return 'master'; // Бункай Унсу и высших ката — мастерский
+    return 'master';
   }
   return 'intermediate';
 }
@@ -43,11 +48,61 @@ function isStandardBunkai(b) {
   return !b.Author || authorName === 'admin' || authorName.includes('мастер') || !b.Author?.Display_Name;
 }
 
+const BUNKAI_KATA_IMAGE_MAP = [
+  ['heian shodan', 'kata_heian_shodan.jpg'],
+  ['heian nidan', 'kata_heian_nidan.jpg'],
+  ['heian sandan', 'kata_heian_sandan.jpg'],
+  ['heian yondan', 'kata_heian_yondan.jpg'],
+  ['heian godan', 'kata_heian_godan.jpg'],
+  ['tekki shodan', 'kata_tekki_shodan.jpg'],
+  ['tekki nidan', 'kata_tekki_nidan.jpg'],
+  ['tekki sandan', 'kata_tekki_sandan.jpg'],
+  ['bassai dai', 'kata_bassai_dai.jpg'],
+  ['bassai sho', 'kata_bassai_sho.jpg'],
+  ['kanku dai', 'kata_kanku_dai.jpg'],
+  ['kanku sho', 'kata_kanku_sho.jpg'],
+  ['jion', 'kata_jion.jpg'],
+  ['ji\'in', 'kata_jiin.jpg'],
+  ['jiin', 'kata_jiin.jpg'],
+  ['jitte', 'kata_jitte.jpg'],
+  ['empi', 'kata_empi.jpg'],
+  ['hangetsu', 'kata_hangetsu.jpg'],
+  ['gankaku', 'kata_gankaku.jpg'],
+  ['sochin', 'kata_sochin.jpg'],
+  ['nijushiho', 'kata_nijushiho.jpg'],
+  ['meikyo', 'kata_meikyo.jpg'],
+  ['unsu', 'kata_unsu.jpg'],
+  ['wankan', 'kata_wankan.jpg'],
+  ['gojushiho dai', 'kata_gojushiho_dai.jpg'],
+  ['gojushiho sho', 'kata_gojushiho_sho.jpg'],
+  ['chinte', 'kata_chinte.jpg'],
+];
+
+function getBunkaiThumbnail(b) {
+  const raw = b?.Thumbnail_URL;
+  if (raw) {
+    if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
+    if (raw.startsWith('/uploads/thumbnails/')) {
+      return `/images/kata/${raw.slice('/uploads/thumbnails/'.length)}`;
+    }
+    return raw.startsWith('/') ? raw : `/${raw}`;
+  }
+  const t = `${b?.Kata?.Title || ''} ${b?.Kata_Title || ''} ${b?.Title || ''}`.toLowerCase();
+  for (const [key, file] of BUNKAI_KATA_IMAGE_MAP) {
+    if (t.includes(key)) return `/images/kata/${file}`;
+  }
+  return '/assets/budo/bunkai_combat.jpg';
+}
+
+function isTestScenario(b) {
+  return String(b?.Title || '').trim().toLowerCase() === 'тест';
+}
+
 export default function BunkaiListPage() {
   const navigate = useNavigate();
+  const isCompact = useMediaQuery('(max-width: 960px)');
   const [params, setParams] = useSearchParams();
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState({ total: 0, page: 1, pageSize: 12 });
   const [loading, setLoading] = useState(true);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
@@ -55,22 +110,20 @@ export default function BunkaiListPage() {
   const [selectedKataId, setSelectedKataId] = useState(params.get('kataId') || 'all');
   const [selectedBunkaiId, setSelectedBunkaiId] = useState(null);
   const [kataList, setKataList] = useState([]);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const searchBoxRef = useRef(null);
 
   useEffect(() => {
     listKata({ pageSize: 50 })
-      .then((res) => {
-        if (res && res.data) setKataList(res.data);
-      })
+      .then((res) => { if (res && res.data) setKataList(res.data); })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
     const kId = params.get('kataId');
-    if (kId && kId !== selectedKataId) {
-      setSelectedKataId(kId);
-    } else if (!kId && selectedKataId !== 'all') {
-      setSelectedKataId('all');
-    }
+    if (kId && kId !== selectedKataId) setSelectedKataId(kId);
+    else if (!kId && selectedKataId !== 'all') setSelectedKataId('all');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
   const availableKatas = useMemo(() => {
@@ -85,17 +138,12 @@ export default function BunkaiListPage() {
       items.forEach((b) => {
         const id = String(b.Kata_ID || b.Kata?.Kata_ID || '');
         const title = b.Kata?.Title || b.Kata_Title;
-        if (id && title && !map.has(id)) {
-          map.set(id, { id, title });
-        }
+        if (id && title && !map.has(id)) map.set(id, { id, title });
       });
     }
     return Array.from(map.values()).sort((a, b) => Number(a.id) - Number(b.id));
   }, [kataList, items]);
-  const searchBoxRef = useRef(null);
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
 
-  // Избранные бункай (Задача 8)
   const { bunkaiFavorites, isBunkaiFavorite, toggle: toggleFavorite, fetchFavorites, loaded: favsLoaded } = useFavoritesStore();
 
   useEffect(() => {
@@ -104,7 +152,6 @@ export default function BunkaiListPage() {
 
   const search = params.get('search') || '';
   const sort = params.get('sort') || 'newest';
-  const page = Number(params.get('page') || 1);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,14 +159,10 @@ export default function BunkaiListPage() {
     listBunkai({ sort, page: 1, pageSize: 100 })
       .then((res) => {
         if (cancelled) return;
-        setItems(res.data || []);
-        setMeta(res.meta || { total: res.data?.length || 0 });
+        setItems((res.data || []).filter((b) => !isTestScenario(b)));
       })
       .finally(() => !cancelled && setLoading(false));
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [sort]);
 
   useEffect(() => {
@@ -139,13 +182,10 @@ export default function BunkaiListPage() {
     setParams(next);
   }
 
-  // Задача 2: Динамические подсказки в поиске бункай
   const suggestions = useMemo(() => {
     const q = (search || '').trim().toLowerCase();
     if (!q || q.length < 2) return [];
-    return items
-      .filter((b) => (b.Title || '').toLowerCase().includes(q))
-      .slice(0, 6);
+    return items.filter((b) => (b.Title || '').toLowerCase().includes(q)).slice(0, 6);
   }, [items, search]);
 
   function handleSelectSuggestion(bunkai) {
@@ -153,17 +193,11 @@ export default function BunkaiListPage() {
     setShowSuggestions(false);
   }
 
-  // Задача 15: поиск по названию бункай + фильтр избранного (Задача 8) + фильтр сложности
   const filteredItems = useMemo(() => {
     const q = (search || '').trim().toLowerCase();
     return items.filter((b) => {
-      if (onlyFavorites && !bunkaiFavorites.includes(Number(b.Bunkai_ID))) {
-        return false;
-      }
-      if (selectedDifficulty !== 'all') {
-        const diff = getBunkaiDifficulty(b);
-        if (diff !== selectedDifficulty) return false;
-      }
+      if (onlyFavorites && !bunkaiFavorites.includes(Number(b.Bunkai_ID))) return false;
+      if (selectedDifficulty !== 'all' && getBunkaiDifficulty(b) !== selectedDifficulty) return false;
       if (selectedKataId !== 'all') {
         const kId = String(b.Kata_ID || b.Kata?.Kata_ID || '');
         if (kId !== String(selectedKataId)) return false;
@@ -182,7 +216,7 @@ export default function BunkaiListPage() {
   }, [filteredItems, selectedBunkaiId]);
 
   const activeBunkaiSummary = useMemo(() => {
-    if (!activeBunkai) return { tori: 'Атака Тори (Цуки / Гэри)', uke: 'Защита и контратака Укэ', phases: 1 };
+    if (!activeBunkai) return { tori: 'Атака тори', uke: 'Защита и контратака укэ', phases: 1 };
     const firstStep = activeBunkai.Steps?.[0] || activeBunkai.Episodes?.[0] || null;
     const desc = String(firstStep?.Description || firstStep?.description || '');
     const toriMatch = desc.match(/1\s*\(Тори\):\s*([^\n.]+)/i);
@@ -194,389 +228,349 @@ export default function BunkaiListPage() {
     };
   }, [activeBunkai]);
 
-  return (
-    <div className="container bunkai-catalog">
-      {/* 1. ЭДИЦИОННАЯ ШАПКА РАЗБОРОВ БУНКАЙ С ДОДЗЁ-АТРИБУТИКОЙ */}
-      <header className="bunkai-header">
-        <div className="bunkai-header__left">
-          <div className="bunkai-header__badge-row">
-            <span className="bunkai-header__eyebrow">
-              <span className="bunkai-header__eyebrow-kanji">応用分解</span>
-              <span>Оё-Бункай · Боевое применение</span>
+  const hasFilters = Boolean(search) || onlyFavorites || selectedDifficulty !== 'all' || selectedKataId !== 'all';
+  const cleanCanonicalView = !search && !onlyFavorites && selectedDifficulty === 'all' && selectedKataId === 'all';
+
+  const ledgerGroups = useMemo(() => {
+    if (!cleanCanonicalView) return [{ key: 'flat', title: null, items: filteredItems }];
+    return DIFFICULTY_ORDER
+      .map((key) => ({
+        key,
+        title: DIFFICULTY_TITLES[key],
+        items: filteredItems.filter((b) => getBunkaiDifficulty(b) === key),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [filteredItems, cleanCanonicalView]);
+
+  const resetFilters = () => {
+    updateParam('search', '');
+    updateParam('kataId', '');
+    setSelectedKataId('all');
+    setSelectedDifficulty('all');
+    setOnlyFavorites(false);
+    setShowSuggestions(false);
+  };
+
+  const renderRow = (b, idx) => {
+    const diffKey = getBunkaiDifficulty(b);
+    const isActive = activeBunkai && activeBunkai.Bunkai_ID === b.Bunkai_ID;
+    const phaseCount = b.Steps?.length || b.Episodes?.length || 1;
+    const kataName = b.Kata?.Title || b.Kata_Title || 'Шотокан';
+    const openItem = () => {
+      if (isCompact) navigate(`/bunkai/${b.Bunkai_ID}`);
+      else setSelectedBunkaiId(b.Bunkai_ID);
+    };
+    return (
+      <div key={b.Bunkai_ID} className="bx-index__item" role="listitem">
+        <div
+          role="button"
+          tabIndex={0}
+          className={`bx-row ${isActive ? 'is-active' : ''}`}
+          onClick={openItem}
+          onMouseEnter={() => { if (!isCompact) setSelectedBunkaiId(b.Bunkai_ID); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openItem();
+            }
+          }}
+          title={isCompact ? 'Открыть сценарий' : 'Показать досье слева'}
+        >
+          <span className="bx-row__no">{String(idx + 1).padStart(2, '0')}</span>
+          <span className="bx-row__main">
+            <strong className="bx-row__title">{b.Title}</strong>
+            <span className="bx-row__sub">
+              <span>{kataName}</span>
+              <span className="bx-row__dot" aria-hidden="true">·</span>
+              <span>{DIFFICULTY_MAP[diffKey]?.split('·')[0]?.trim() || 'Практика'}</span>
+              <span className="bx-row__phases"> · {phaseCount > 1 ? `${phaseCount} фаз` : 'Иссоку-итто'}</span>
             </span>
-          </div>
-          <div className="bunkai-header__title-row">
-            <h1 className="bunkai-header__title">Библиотека Бункай 3D</h1>
-            <HankoSeal text="分解" size="md" variant="vermilion" shape="square" />
-          </div>
-          <p className="bunkai-header__subtitle">
-            Практическая расшифровка скрытых боевых техник ката против реальных ударов, захватов и вооруженных атак в трёхмерном пространстве.
+          </span>
+          <span className={`bx-row__level bx-row__level--${diffKey}`} aria-hidden="true">
+            {diffKey === 'beginner' ? '基' : diffKey === 'master' ? '極' : diffKey === 'advanced' ? '練' : '選'}
+          </span>
+          <button
+            type="button"
+            className={`bx-row__fav ${isBunkaiFavorite(b.Bunkai_ID) ? 'is-active' : ''}`}
+            onClick={(e) => { e.stopPropagation(); toggleFavorite('bunkai', b.Bunkai_ID); }}
+            aria-label={isBunkaiFavorite(b.Bunkai_ID) ? 'Убрать из избранного' : 'В избранное'}
+          >
+            <Heart size={15} fill={isBunkaiFavorite(b.Bunkai_ID) ? '#C9332B' : 'none'} color={isBunkaiFavorite(b.Bunkai_ID) ? '#FF7A72' : '#8f8273'} />
+          </button>
+          <span className="bx-row__arrow" aria-hidden="true">→</span>
+        </div>
+      </div>
+    );
+  };
+
+  let runningIndex = -1;
+
+  return (
+    <div className="container bx-page">
+      <header className="bx-head">
+        <div className="bx-head__main">
+          <span className="bx-label">応用分解 · оё-бункай</span>
+          <h1 className="bx-title">Библиотека бункай</h1>
+          <p className="bx-sub">
+            Боевые досье к формам Шотокан: атака тори, защита и контратака укэ, дистанция
+            ма-ай и пошаговые 3D-сцены. Выберите сценарий в реестре — досье раскроется рядом.
           </p>
         </div>
-
-        <div className="bunkai-header__actions">
-          <span className="bunkai-header__total-count">{filteredItems.length} сценариев</span>
-          <Link to="/bunkai/new" className="btn btn-primary">
-            <span>+ Сконструировать бункай</span>
+        <div className="bx-head__side">
+          <span className="bx-title__kanji" aria-hidden="true">分解</span>
+          <div className="bx-head__count">
+            <strong>{filteredItems.length}</strong>
+            <span>сценариев</span>
+          </div>
+          <Link to="/bunkai/new" className="btn btn-primary bx-create">
+            + Создать бункай
           </Link>
         </div>
       </header>
 
-      {/* 2. ПОИСК И ФИЛЬТРЫ СТИЛЬ 2 */}
-      <section className="bunkai-search-card">
-        <div className="bunkai-search-top-row">
-          <div className="bunkai-search-field-wrap" ref={searchBoxRef}>
-            <div className="bunkai-search-icon-box">
-              <SearchIcon size={17} color="var(--gold)" />
-            </div>
+      <section className="bx-controls" aria-label="Поиск и фильтры бункай">
+        <div className="bx-controls__row">
+          <div className="bx-search" ref={searchBoxRef}>
+            <SearchIcon size={16} color="var(--gold)" />
             <input
               type="text"
-              className="bunkai-search-input"
+              className="bx-search__input"
               value={search}
               onFocus={() => setShowSuggestions(true)}
-              onChange={(e) => {
-                updateParam('search', e.target.value);
-                setShowSuggestions(true);
-              }}
-              placeholder="Поиск по названию бункай или ката (Хэйан, Бассай-дай, Канку-дай, Унсу)…"
+              onChange={(e) => { updateParam('search', e.target.value); setShowSuggestions(true); }}
+              onKeyDown={(e) => { if (e.key === 'Escape') setShowSuggestions(false); }}
+              placeholder="Поиск бункай или ката…"
+              aria-label="Поиск бункай"
             />
             {search && (
               <button
                 type="button"
-                className="bunkai-search-clear-btn"
-                onClick={() => {
-                  updateParam('search', '');
-                  setShowSuggestions(false);
-                }}
-                title="Очистить поиск"
+                className="bx-search__clear"
+                onClick={() => { updateParam('search', ''); setShowSuggestions(false); }}
                 aria-label="Очистить поиск"
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               >
-                <X size={13} />
+                <X size={14} />
               </button>
             )}
-
             {showSuggestions && suggestions.length > 0 && (
-              <div className="bunkai-search-suggestions">
-                <div className="bunkai-search-suggestions-header">
-                  Подходящие сценарии бункай ({suggestions.length}):
-                </div>
+              <div className="bx-suggest">
+                <div className="bx-suggest__head">Подходящие сценарии</div>
                 {suggestions.map((b) => (
-                  <div
+                  <button
                     key={b.Bunkai_ID}
-                    className="bunkai-suggestion-item"
+                    type="button"
+                    className="bx-suggest__item"
                     onMouseDown={() => handleSelectSuggestion(b)}
                   >
-                    <span className="bunkai-suggestion-icon"><Swords size={14} /></span>
-                    <div className="bunkai-suggestion-text">
-                      <span className="bunkai-suggestion-title">{b.Title}</span>
-                      <span className="bunkai-suggestion-meta">
-                        {b.Difficulty ? `Сложность: ${b.Difficulty}` : 'Канонический разбор'}
-                      </span>
-                    </div>
-                  </div>
+                    <Swords size={14} />
+                    <span>
+                      <strong>{b.Title}</strong>
+                      <em>{b.Kata?.Title || b.Kata_Title || 'Шотокан'} · {DIFFICULTY_MAP[getBunkaiDifficulty(b)]}</em>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          <select
-            className="bunkai-sort-select"
-            value={sort}
-            onChange={(e) => updateParam('sort', e.target.value)}
-            aria-label="Сортировка каталога бункай"
-          >
-            <option value="newest">Сначала новые сценарии</option>
-            <option value="oldest">Сначала ранние сценарии</option>
-            <option value="title">По алфавиту (А–Я)</option>
-          </select>
-        </div>
-
-        <div className="bunkai-filters-toolbar">
-          <div className="bunkai-filters-toolbar__left">
-            <div className="bunkai-kata-filter-wrap">
+          <div className="bx-controls__selects">
+            <label className="bx-select bx-select--kata">
+              <span>Форма ката</span>
               <select
-                id="bunkai-kata-select"
-                className="bunkai-kata-select"
                 value={selectedKataId}
                 onChange={(e) => {
                   setSelectedKataId(e.target.value);
                   updateParam('kataId', e.target.value === 'all' ? '' : e.target.value);
                 }}
-                aria-label="Фильтр сценариев по ката"
-                title="Фильтровать по форме ката"
+                aria-label="Фильтр по ката"
               >
                 <option value="all">Все формы ката ({items.length})</option>
-                {availableKatas.map((k) => {
-                  const count = items.filter((b) => String(b.Kata_ID || b.Kata?.Kata_ID || '') === k.id).length;
-                  return (
-                    <option key={k.id} value={k.id}>
-                      {k.title} {count > 0 ? `(${count})` : ''}
-                    </option>
-                  );
-                })}
+                {availableKatas.map((k) => (
+                  <option key={k.id} value={k.id}>{k.title}</option>
+                ))}
               </select>
-            </div>
+            </label>
+            <label className="bx-select">
+              <span>Порядок</span>
+              <select value={sort} onChange={(e) => updateParam('sort', e.target.value)} aria-label="Сортировка">
+                <option value="newest">Новые сначала</option>
+                <option value="oldest">Ранние сначала</option>
+                <option value="title">По алфавиту</option>
+              </select>
+            </label>
+          </div>
+        </div>
 
-            <div className="bunkai-difficulty-pills">
-              <button
-                type="button"
-                className={`bunkai-diff-pill ${selectedDifficulty === 'all' ? 'active' : ''}`}
-                onClick={() => setSelectedDifficulty('all')}
-              >
-                Все уровни
-              </button>
-              <button
-                type="button"
-                className={`bunkai-diff-pill ${selectedDifficulty === 'beginner' ? 'active' : ''}`}
-                onClick={() => setSelectedDifficulty('beginner')}
-              >
-                Базовый (Кю)
-              </button>
-              <button
-                type="button"
-                className={`bunkai-diff-pill ${selectedDifficulty === 'intermediate' ? 'active' : ''}`}
-                onClick={() => setSelectedDifficulty('intermediate')}
-              >
-                Сэнтэй
-              </button>
-              <button
-                type="button"
-                className={`bunkai-diff-pill ${selectedDifficulty === 'master' ? 'active' : ''}`}
-                onClick={() => setSelectedDifficulty('master')}
-              >
-                Мастер (Дан)
-              </button>
-            </div>
-
+        <div className="bx-controls__bottom">
+          <div className="bx-tabs" role="tablist" aria-label="Уровень сложности">
+            <button type="button" role="tab" aria-selected={selectedDifficulty === 'all'} className={`bx-tab ${selectedDifficulty === 'all' ? 'is-active' : ''}`} onClick={() => setSelectedDifficulty('all')}>
+              Все уровни <span>{items.length}</span>
+            </button>
+            {DIFFICULTY_ORDER.map((key) => {
+              const count = items.filter((b) => getBunkaiDifficulty(b) === key).length;
+              if (!count) return null;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedDifficulty === key}
+                  className={`bx-tab ${selectedDifficulty === key ? 'is-active' : ''}`}
+                  onClick={() => setSelectedDifficulty(key)}
+                >
+                  {key === 'beginner' ? 'Кю' : key === 'master' ? 'Дан' : key === 'advanced' ? 'Продвинутый' : 'Сэнтэй'} <span>{count}</span>
+                </button>
+              );
+            })}
             <button
               type="button"
-              className={`bunkai-fav-toggle-btn ${onlyFavorites ? 'active' : ''}`}
-              onClick={() => setOnlyFavorites(!onlyFavorites)}
-              title={onlyFavorites ? 'Показать все сценарии' : 'Показать только избранные'}
+              role="tab"
+              aria-selected={onlyFavorites}
+              className={`bx-tab bx-tab--fav ${onlyFavorites ? 'is-active' : ''}`}
+              onClick={() => setOnlyFavorites((v) => !v)}
             >
-              {onlyFavorites ? <Heart size={13} fill="#ef4444" color="#ef4444" /> : <Heart size={13} color="#a8a29e" />}
-              <span>Избранное</span>
-              <span className="bunkai-fav-toggle-badge">({bunkaiFavorites.length})</span>
+              <Heart size={12} fill={onlyFavorites ? '#C9332B' : 'none'} /> Избранное <span>{bunkaiFavorites.length}</span>
             </button>
-
-            {(search || onlyFavorites || selectedDifficulty !== 'all' || selectedKataId !== 'all') && (
-              <button
-                type="button"
-                className="bunkai-reset-filters-btn"
-                onClick={() => {
-                  updateParam('search', '');
-                  updateParam('kataId', '');
-                  setSelectedKataId('all');
-                  setSelectedDifficulty('all');
-                  setOnlyFavorites(false);
-                  setShowSuggestions(false);
-                }}
-              >
-                <X size={13} />
-                <span>Сбросить</span>
-              </button>
-            )}
           </div>
-
-          <div className="bunkai-filters-toolbar__right">
-            <span className="bunkai-results-count">
-              {items.length === filteredItems.length
-                ? <>Всего: <strong>{items.length}</strong></>
-                : <>Показано: <strong>{filteredItems.length}</strong> из {items.length}</>
-              }
-            </span>
+          <div className="bx-found">
+            <span>Показано <strong>{filteredItems.length}</strong> из {items.length}</span>
+            {hasFilters && (
+              <button type="button" className="bx-reset" onClick={resetFilters}><X size={12} /> Сбросить</button>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 3. СТИЛЬ 2: 2-КОЛОНОЧНЫЙ ВЕРСТАК (ИЗБРАННЫЙ СЦЕНАРИЙ + СЕТКА СЦЕНАРИЕВ) */}
       {loading ? (
-        <p className="loading">Загрузка боевых сценариев…</p>
+        <div className="bx-loading" role="status">Загрузка сценариев бункай…</div>
       ) : filteredItems.length === 0 ? (
-        <p className="empty-state">Боевые сценарии бункай не найдены.</p>
+        <div className="bx-empty">
+          <ShotokanTiger size={46} color="var(--gold)" opacity={0.4} />
+          <h3>Сценарии не найдены</h3>
+          <p>Измените запрос или сбросьте фильтры — в библиотеке останутся все разборы.</p>
+          <button type="button" className="btn btn-subtle btn-sm" onClick={resetFilters}>Показать все сценарии</button>
+        </div>
       ) : (
-        <div className="bunkai-workbench">
-          {/* ЛЕВАЯ ПАНЕЛЬ — АКТИВНЫЙ РАЗБОР */}
-          {activeBunkai && (
-            <aside className="bunkai-featured">
-              <div className="bunkai-featured__eyebrow">
-                <span>
-                  {isStandardBunkai(activeBunkai)
-                    ? 'Канонический разбор'
-                    : `Инструктор: ${activeBunkai.Author?.Display_Name || activeBunkai.Author?.Username}`}
-                  {' · '}
-                  {DIFFICULTY_MAP[getBunkaiDifficulty(activeBunkai)] || 'Практика'}
-                </span>
-                <HankoSeal text="分解" size="sm" variant="vermilion" shape="square" />
-              </div>
-
-              <div>
-                <h2 className="bunkai-featured__title">{activeBunkai.Title}</h2>
-                {(activeBunkai.Kata?.Title || activeBunkai.Kata_Title) && (
-                  <div className="bunkai-featured__kata-ref">
-                    <Swords size={13} color="var(--gold)" />
-                    <span>Ката: {activeBunkai.Kata?.Title || activeBunkai.Kata_Title}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="bunkai-featured__duel-box">
-                <div className="bunkai-featured__role-col">
-                  <span className="bunkai-featured__role-label bunkai-featured__role-label--tori">
-                    Тори · Атака (Угольное доги)
-                  </span>
-                  <span className="bunkai-featured__role-tech">{activeBunkaiSummary.tori}</span>
-                </div>
-                <div className="bunkai-featured__role-col">
-                  <span className="bunkai-featured__role-label bunkai-featured__role-label--uke">
-                    Укэ · Защита (Белое доги)
-                  </span>
-                  <span className="bunkai-featured__role-tech">{activeBunkaiSummary.uke}</span>
-                </div>
-              </div>
-
-              <div className="bunkai-featured__metrics">
-                <span>
-                  Дистанция: <strong>{activeBunkaiSummary.phases > 1 ? 'Многофазный бой' : 'Иссоку-итто'}</strong>
-                </span>
-                <span>
-                  Шагов: <strong>{activeBunkaiSummary.phases}</strong>
-                </span>
-              </div>
-
-              <p className="bunkai-featured__desc">
-                {activeBunkai.Description ||
-                  'Пошаговый тактический разбор выхода на дистанцию контратаки с выведением противника из равновесия.'}
-              </p>
-
-              <div className="bunkai-featured__actions">
-                <Link
-                  to={`/bunkai/${activeBunkai.Bunkai_ID}`}
-                  className="btn btn-primary bunkai-featured__launch"
-                >
-                  <span>Запустить 3D-сцену</span>
-                  <span>→</span>
-                </Link>
-
-                <div className="bunkai-featured__secondary-actions">
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${isBunkaiFavorite(activeBunkai.Bunkai_ID) ? 'btn-primary' : 'btn-subtle'}`}
-                    onClick={() => toggleFavorite('bunkai', activeBunkai.Bunkai_ID)}
-                  >
-                    {isBunkaiFavorite(activeBunkai.Bunkai_ID) ? (
-                      <><Heart size={14} fill="#ef4444" color="#ef4444" /> В избранном</>
-                    ) : (
-                      <><Heart size={14} /> В избранное</>
-                    )}
-                  </button>
-                  {activeBunkai.Video_URL && (
-                    <button
-                      type="button"
-                      className="bunkai-video-btn"
-                      onClick={() =>
-                        setActiveVideo({
-                          url: activeBunkai.Video_URL,
-                          title: activeBunkai.Title,
-                          subtitle: 'Оё-Бункай (боевой разбор) · Мастера JKS',
-                        })
+        <div className="bx-layout">
+          <aside className="bx-dossier-wrap" aria-live="polite">
+            {activeBunkai && (
+              <article className="bx-dossier">
+                <div className="bx-dossier__media">
+                  <img
+                    key={getBunkaiThumbnail(activeBunkai)}
+                    src={getBunkaiThumbnail(activeBunkai)}
+                    alt={`${activeBunkai.Title} — сцена бункай`}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallbackApplied) {
+                        img.dataset.fallbackApplied = '1';
+                        img.src = '/assets/budo/bunkai_combat.jpg';
                       }
-                    >
-                      <Video size={13} /> Видео JKS
-                    </button>
-                  )}
+                    }}
+                  />
+                  <div className="bx-dossier__scrim" aria-hidden="true" />
+                  <div className="bx-dossier__stamp">
+                    <HankoSeal text="分解" size="sm" variant="vermilion" shape="square" />
+                  </div>
+                  <div className="bx-dossier__roles" aria-hidden="true">
+                    <span className="bx-dossier__role bx-dossier__role--tori">Тори · атака</span>
+                    <Swords size={13} />
+                    <span className="bx-dossier__role bx-dossier__role--uke">Укэ · защита</span>
+                  </div>
                 </div>
-              </div>
-            </aside>
-          )}
 
-          {/* ПРАВАЯ КОЛОНКА — СЕТКА СЦЕНАРИЕВ 2xN */}
-          <div className="bunkai-ledger-grid">
-            {filteredItems.map((b) => {
-              const diffKey = getBunkaiDifficulty(b);
-              const diffLabel = DIFFICULTY_MAP[diffKey]?.split(' ')[0] || 'Практика';
-              const isSelected = activeBunkai?.Bunkai_ID === b.Bunkai_ID;
-              const phaseCount = b.Steps?.length || b.Episodes?.length || 1;
-              const kataName = b.Kata?.Title || b.Kata_Title || 'Шотокан';
-
-              return (
-                <div
-                  key={b.Bunkai_ID}
-                  className={`bunkai-tile ${isSelected ? 'active' : ''}`}
-                  onClick={() => setSelectedBunkaiId(b.Bunkai_ID)}
-                  onDoubleClick={() => navigate(`/bunkai/${b.Bunkai_ID}`)}
-                  role="button"
-                  tabIndex={0}
-                  title="Нажмите для обзора слева или «Открыть 3D →»"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') navigate(`/bunkai/${b.Bunkai_ID}`);
-                    else if (e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedBunkaiId(b.Bunkai_ID);
-                    }
-                  }}
-                >
-                  <div>
-                    <div className="bunkai-tile__preview">
-                      <img
-                        src={b.Thumbnail_URL || ['/assets/budo/bunkai_combat.jpg', '/assets/budo/kata_gedan.jpg', '/assets/budo/hero_motion.jpg'][(Number(b.Bunkai_ID) || 0) % 3]}
-                        alt={b.Title}
-                        loading="lazy"
-                      />
-                      <div className="bunkai-tile__preview-scrim" />
-                      <span className="bunkai-tile__preview-pill">3D БУНКАЙ</span>
+                <div className="bx-dossier__body">
+                  <div className="bx-dossier__eyebrow">
+                    <span>
+                      {isStandardBunkai(activeBunkai)
+                        ? 'Канонический разбор'
+                        : `Инструктор: ${activeBunkai.Author?.Display_Name || activeBunkai.Author?.Username}`}
+                    </span>
+                    <span className="bx-dossier__level">{DIFFICULTY_MAP[getBunkaiDifficulty(activeBunkai)]}</span>
+                  </div>
+                  <h2 className="bx-dossier__title">{activeBunkai.Title}</h2>
+                  {(activeBunkai.Kata?.Title || activeBunkai.Kata_Title) && (
+                    <div className="bx-dossier__kata">
+                      <Swords size={12} />
+                      <span>Ката: {activeBunkai.Kata?.Title || activeBunkai.Kata_Title}</span>
                     </div>
-                    <div className="bunkai-tile__top">
-                      <span className="bunkai-tile__kicker">{kataName}</span>
-                      <div className="bunkai-tile__top-actions">
-                        <span className="bunkai-tile__diff">{diffLabel}</span>
+                  )}
+
+                  <div className="bx-duel">
+                    <div className="bx-duel__side bx-duel__side--tori">
+                      <span>Тори · атака</span>
+                      <strong>{activeBunkaiSummary.tori}</strong>
+                    </div>
+                    <div className="bx-duel__vs" aria-hidden="true">×</div>
+                    <div className="bx-duel__side bx-duel__side--uke">
+                      <span>Укэ · защита</span>
+                      <strong>{activeBunkaiSummary.uke}</strong>
+                    </div>
+                  </div>
+
+                  <div className="bx-dossier__metrics">
+                    <span>Дистанция: <strong>{activeBunkaiSummary.phases > 1 ? 'Многофазный бой' : 'Иссоку-итто'}</strong></span>
+                    <span>Шагов: <strong>{activeBunkaiSummary.phases}</strong></span>
+                  </div>
+
+                  <p className="bx-dossier__desc">
+                    {activeBunkai.Description ||
+                      'Пошаговый тактический разбор выхода на дистанцию контратаки с выведением противника из равновесия.'}
+                  </p>
+
+                  <div className="bx-dossier__actions">
+                    <Link to={`/bunkai/${activeBunkai.Bunkai_ID}`} className="btn btn-primary bx-dossier__cta">
+                      Запустить 3D-сцену <span aria-hidden="true">→</span>
+                    </Link>
+                    <div className="bx-dossier__secondary">
+                      <button
+                        type="button"
+                        className={`bx-dossier__link ${isBunkaiFavorite(activeBunkai.Bunkai_ID) ? 'is-active' : ''}`}
+                        onClick={() => toggleFavorite('bunkai', activeBunkai.Bunkai_ID)}
+                      >
+                        <Heart size={13} fill={isBunkaiFavorite(activeBunkai.Bunkai_ID) ? '#C9332B' : 'none'} />
+                        {isBunkaiFavorite(activeBunkai.Bunkai_ID) ? 'В избранном' : 'В избранное'}
+                      </button>
+                      {activeBunkai.Video_URL && (
                         <button
                           type="button"
-                          className="bunkai-fav-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFavorite('bunkai', b.Bunkai_ID);
-                          }}
-                          title={isBunkaiFavorite(b.Bunkai_ID) ? 'Удалить из избранного' : 'В избранное'}
-                          aria-label="Избранное"
+                          className="bx-dossier__link"
+                          onClick={() => setActiveVideo({
+                            url: activeBunkai.Video_URL,
+                            title: activeBunkai.Title,
+                            subtitle: 'Оё-Бункай · мастера JKS',
+                          })}
                         >
-                          {isBunkaiFavorite(b.Bunkai_ID) ? (
-                            <Heart size={14} fill="#ef4444" color="#ef4444" />
-                          ) : (
-                            <Heart size={14} color="#a8a29e" strokeWidth={2} />
-                          )}
+                          <Video size={13} /> Видео JKS
                         </button>
-                      </div>
+                      )}
                     </div>
-
-                    <h3 className="bunkai-tile__title">{b.Title}</h3>
-                    <p className="bunkai-tile__desc">
-                      {b.Description ||
-                        'Пошаговый тактический разбор выхода на дистанцию контратаки с выведением противника.'}
-                    </p>
-                  </div>
-
-                  <div className="bunkai-tile__footer">
-                    <span className="bunkai-tile__meta">
-                      2 Аватара · {phaseCount > 1 ? `${phaseCount} фаз` : 'Иссоку-итто'}
-                    </span>
-                    <Link
-                      to={`/bunkai/${b.Bunkai_ID}`}
-                      className="bunkai-tile__open"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Открыть 3D →
-                    </Link>
                   </div>
                 </div>
-              );
-            })}
+              </article>
+            )}
+          </aside>
+
+          <div className="bx-ledger" role="list" aria-label="Реестр сценариев бункай">
+            {ledgerGroups.map((group) => (
+              <div key={group.key} className="bx-ledger__group">
+                {group.title && (
+                  <div className="bx-group">
+                    <span className="bx-group__kanji" aria-hidden="true">{group.key === 'beginner' ? '基' : group.key === 'master' ? '極' : '選'}</span>
+                    <span>{group.title}</span>
+                    <i>{group.items.length}</i>
+                  </div>
+                )}
+                {group.items.map((b) => {
+                  runningIndex += 1;
+                  return renderRow(b, runningIndex);
+                })}
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Модальное окно просмотра канонического японского видео бункая с таймкода */}
       <VideoModal
         isOpen={!!activeVideo}
         onClose={() => setActiveVideo(null)}

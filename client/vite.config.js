@@ -14,6 +14,8 @@ const backendTarget =
   process.env.BACKEND_URL || (process.platform === 'linux' ? 'http://server:5000' : 'http://localhost:5000');
 const studioTarget =
   process.env.STUDIO_URL || (process.platform === 'linux' ? 'http://mocap-studio:8000' : 'http://localhost:8000');
+const kataAiTarget =
+  process.env.KATA_AI_URL || (process.platform === 'linux' ? 'http://kata-ai:8000' : 'http://localhost:8100');
 
 function mocapAutoStartPlugin() {
   return {
@@ -111,6 +113,12 @@ export default defineConfig({
       interval: 150,
     },
     proxy: {
+      '/ai-kata': {
+        target: kataAiTarget,
+        changeOrigin: true,
+        secure: false,
+        configure: handleProxyError,
+      },
       '/api/record': {
         target: studioTarget,
         changeOrigin: true,

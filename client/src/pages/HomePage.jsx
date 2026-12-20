@@ -1,320 +1,333 @@
 import { Link } from 'react-router-dom';
-import { HankoSeal, ShotokanTiger, DojoDivider } from '../components/ui/JapaneseDecor';
-import LazySection from '../components/ui/LazySection';
-import './HomePage.css';
+import { HankoSeal, ShotokanTiger } from '../components/ui/JapaneseDecor';
+import HeroKamaeMotion from '../components/motion/HeroKamaeMotion';
+import './home/modules/homeRedesignV3.css';
+
+const HEIAN_FORMS = [
+  { id: 1, no: '01', title: 'Хэйан Шодан', kanji: '平安初段', belt: 'Белый пояс', kyu: '9–8 кю', steps: 21, color: '#efeae1', note: 'Гэдан-барай, ой-цуки, ось эмбусэн' },
+  { id: 2, no: '02', title: 'Хэйан Нидан', kanji: '平安二段', belt: 'Жёлтый пояс', kyu: '7 кю', steps: 26, color: '#d9a426', note: 'Маэ-гэри, кокуцу-дати, сюто-укэ' },
+  { id: 3, no: '03', title: 'Хэйан Сандан', kanji: '平安三段', belt: 'Зелёный пояс', kyu: '6 кю', steps: 29, color: '#2e7d4b', note: 'Повороты корпуса, маваси-укэ' },
+  { id: 4, no: '04', title: 'Хэйан Ёндан', kanji: '平安四段', belt: 'Синий пояс', kyu: '5 кю', steps: 27, color: '#2b66a1', note: 'Тэтцуи, хидза-гэри, работа бёдер' },
+  { id: 5, no: '05', title: 'Хэйан Годан', kanji: '平安五段', belt: 'Красный пояс', kyu: '4 кю', steps: 34, color: '#c9332b', note: 'Кэагэ-укэ, маэ-гэри, финальный разворот' },
+];
+
+const AI_POINTS = [
+  'Оценка техники 0–100 по 6 компонентам: форма, эталоны, схема, биомеханика, кимэ и перемещения',
+  'Компенсация ракурса камеры (±45°) по 3D-скелету MediaPipe для съёмки сбоку или по диагонали',
+  'Локальные интервалы ошибок схемы и исполнения с фазой эталона и рекомендациями',
+];
+
+const AI_SUBSCORES_MOCK = [
+  { label: 'Экспертность', value: 86 },
+  { label: 'Эталон DTW', value: 91 },
+  { label: 'Полная схема', value: 88 },
+  { label: 'Биомеханика', value: 82 },
+  { label: 'Кимэ · акцент', value: 89 },
+  { label: 'Перемещения', value: 85 },
+];
+
+function ScoreRingMock() {
+  const r = 54;
+  const c = 2 * Math.PI * r;
+  const value = 86;
+  return (
+    <div className="hx-ai-mock__ring" aria-hidden="true">
+      <svg viewBox="0 0 128 128" role="presentation">
+        <circle cx="64" cy="64" r={r} className="hx-ai-mock__ring-track" />
+        <circle
+          cx="64"
+          cy="64"
+          r={r}
+          className="hx-ai-mock__ring-val"
+          strokeDasharray={`${(c * value) / 100} ${c}`}
+          transform="rotate(-90 64 64)"
+        />
+      </svg>
+      <div className="hx-ai-mock__ring-label">
+        <strong>86</strong>
+        <span>из 100</span>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
-    <div className="home fade-in">
-      {/* 1. СТИЛЬ 2 · АРХИТЕКТУРНАЯ ДВУХСЕКЦИОННАЯ СЦЕНА ДОДЗЁ (УРУСИ, СЁДЗИ И ХИНОКИ) */}
-      <section className="hero-dojo">
-        <div className="hero-dojo__timber-top" />
-
-        <div className="hero-dojo__stage">
-          {/* Левый пролёт: подсвеченная решётка Сёдзи, типографика и философия */}
-          <div className="hero-dojo__left">
-            <div className="hero-dojo__left-top">
-              <div className="hero-dojo__kicker-wrap">
-                <HankoSeal text="正伝" size="sm" variant="vermilion" shape="square" title="Каноническая традиция Шотокан" />
-                <span className="hero-dojo__kicker">
-                  Архитектура традиционного Додзё · 松濤館流
-                </span>
-              </div>
-
-              <h1 className="hero-dojo__headline">
-                Путь истинной <br />
-                формы и удара.
-              </h1>
-
-              <p className="hero-dojo__description">
-                Трёхмерная среда для изучения 26 канонических ката мастера Гитина Фунакоси,
-                векторов эмбусэн и боевой биомеханики бункай на виртуальном татами.
-              </p>
-
-              <div className="hero-dojo__actions">
-                <Link to="/kata" className="btn btn-primary hero-dojo__btn-main">
-                  <span>Войти в зал Ката (3D)</span>
-                  <span className="btn-arrow">→</span>
-                </Link>
-                <Link to="/bunkai" className="btn btn-subtle hero-dojo__btn-secondary">
-                  <span>Боевые разборы Бункай</span>
-                  <HankoSeal text="解" size="sm" variant="vermilion" shape="square" />
-                </Link>
-              </div>
+    <div className="hx-home">
+      {/* ── HERO: editorial split + non-interactive Canvas 2D motion ───────── */}
+      <section className="hx-hero" aria-labelledby="hx-hero-title">
+        <div className="container hx-hero__grid">
+          <div className="hx-hero__copy">
+            <div className="hx-kicker">
+              <HankoSeal text="正伝" size="sm" variant="vermilion" shape="square" title="Каноническая традиция Шотокан" />
+              <span className="hx-kicker__jp">松濤館流 · 空手道</span>
+              <span className="hx-kicker__line" aria-hidden="true" />
+              <span className="hx-kicker__en">Bunkai Explorer</span>
             </div>
 
-            <div className="hero-dojo__kun-bar">
-              <span className="hero-dojo__kun-quote">«Каратэ начинается и заканчивается поклоном.»</span>
-              <span className="hero-dojo__kun-jp">礼に始まり礼に終る</span>
+            <h1 id="hx-hero-title" className="hx-hero__title">
+              Путь истинной
+              <span>формы и удара.</span>
+            </h1>
+
+            <p className="hx-hero__lede">
+              Живая энциклопедия Шотокан: 26 канонических ката, боевая биомеханика бункай
+              и AI-разбор вашей техники по видео — в одном пространстве.
+            </p>
+
+            <div className="hx-hero__actions">
+              <Link to="/kata" className="btn btn-primary hx-btn hx-btn--lg">
+                Открыть атлас ката <span aria-hidden="true">→</span>
+              </Link>
+              <Link to="/kata-ai" className="btn btn-subtle hx-btn hx-btn--lg hx-btn--ai">
+                <span className="hx-btn__pulse" aria-hidden="true" />
+                AI-разбор видео
+              </Link>
             </div>
+
+            <dl className="hx-hero__facts">
+              <div>
+                <dt>Канон</dt>
+                <dd>26 ката</dd>
+              </div>
+              <div>
+                <dt>Направления</dt>
+                <dd>4 оси эмбусэн</dd>
+              </div>
+              <div>
+                <dt>AI-анализ</dt>
+                <dd>6 метрик · ±45°</dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Правый пролёт: видео мастера в зале Додзё + вертикальная табличка + Кинцуги телеметрия */}
-          <div className="hero-dojo__right">
-            <video
-              src="/assets/budo/hero_kata_showcase.mp4"
-              poster="/assets/budo/hero_kata_poster.jpg"
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              className="hero-dojo__bg-img"
-              aria-label="Видео демонстрации перехода в стойку Камаэ в традиционном Додзё Шотокан"
-            />
-            <div className="hero-dojo__right-scrim" />
-
-            <div className="hero-dojo__kakejiku-plate" aria-label="Свиток Шотокан">
-              <span>松濤館</span>
-              <HankoSeal text="道" size="sm" variant="vermilion" shape="square" />
-            </div>
-
-            <div className="hero-dojo__kintsugi-hud">
-              <div className="hero-dojo__hud-cell">
-                <span className="hero-dojo__hud-label">Канонические формы</span>
-                <strong className="hero-dojo__hud-val">26 Ката</strong>
-              </div>
-              <div className="hero-dojo__hud-cell">
-                <span className="hero-dojo__hud-label">Боевое применение</span>
-                <strong className="hero-dojo__hud-val">3D Бункай</strong>
-              </div>
-              <div className="hero-dojo__hud-cell">
-                <span className="hero-dojo__hud-label">Геометрия шагов</span>
-                <strong className="hero-dojo__hud-val">Эмбусэн</strong>
-              </div>
-            </div>
+          <div className="hx-hero__stage">
+            <HeroKamaeMotion />
           </div>
+        </div>
+        <div className="hx-hero__rule" aria-hidden="true" />
+      </section>
+
+      {/* ── THREE PILLARS: editorial ruled columns, no card boxes ─────────── */}
+      <section className="container hx-section hx-pillars" aria-labelledby="hx-pillars-title">
+        <div className="hx-section__head">
+          <div>
+            <span className="hx-label">松濤館 · три опоры</span>
+            <h2 id="hx-pillars-title" className="hx-section__title">Три столпа платформы</h2>
+          </div>
+          <p className="hx-section__aside">
+            От первого поклона до точного расчёта дистанции — каждая грань Шотокан
+            раскрывается в собственной среде.
+          </p>
+        </div>
+
+        <div className="hx-pillars__grid">
+          <article className="hx-pillar">
+            <div className="hx-pillar__top">
+              <span className="hx-pillar__kanji">線</span>
+              <span className="hx-label">Эмбусэн · геометрия</span>
+            </div>
+            <h3>Атлас 26 ката</h3>
+            <p>
+              Пространственная геометрия шагов, скручивания бёдер коси и разворотов
+              на оси боя в 3D-зале. Интерактивные шаги и эталонные видео JKS.
+            </p>
+            <Link to="/kata" className="hx-link">
+              Перейти к атласу <span aria-hidden="true">↗</span>
+            </Link>
+          </article>
+
+          <article className="hx-pillar">
+            <div className="hx-pillar__top">
+              <span className="hx-pillar__kanji hx-pillar__kanji--red">極</span>
+              <span className="hx-label">Кимэ · биомеханика</span>
+            </div>
+            <h3>Библиотека бункай</h3>
+            <p>
+              Боевая расшифровка техник ката: дистанция ма-ай, тай-сабаки, работа
+              тори и укэ в сценах с двумя и тремя каратэками.
+            </p>
+            <Link to="/bunkai" className="hx-link">
+              Открыть бункай <span aria-hidden="true">↗</span>
+            </Link>
+          </article>
+
+          <article className="hx-pillar">
+            <div className="hx-pillar__top">
+              <span className="hx-pillar__kanji">間</span>
+              <span className="hx-label">Кан · движение</span>
+            </div>
+            <h3>AI-анализ и мокап</h3>
+            <p>
+              Захват движения со смартфонов по QR-коду и разбор собственного видео:
+              оценка техники, ошибки схемы и подсказки по исполнению.
+            </p>
+            <div className="hx-pillar__links">
+              <Link to="/kata-ai" className="hx-link">AI-разбор <span aria-hidden="true">↗</span></Link>
+              <Link to="/karate-studio" className="hx-link hx-link--muted">Мокап 3D</Link>
+            </div>
+          </article>
         </div>
       </section>
 
-      {/* 2. ТРИ СТОЛПА ПЛАТФОРМЫ */}
-      <section className="pillars-section container">
-        <div className="pillars-section__head">
-          <h2 className="pillars-section__title">Три столпа платформы</h2>
-          <span className="pillars-section__kicker">АРХИТЕКТУРА ОБУЧЕНИЯ</span>
-        </div>
-
-        <div className="pillars-grid">
-          <div className="pillar-item">
-            <div className="pillar-header">
-              <h3 className="pillar-title">Эмбусэн · Геометрия</h3>
-              <span className="pillar-kanji-box">線</span>
-            </div>
-            <p className="pillar-text">
-              Пространственная геометрия шагов, скручивания бёдер (Коси) и разворотов на оси боя в 3D-зале.
-            </p>
-            <Link to="/kata" className="pillar-link">
-              <span>Атлас 26 форм</span>
-              <span className="pillar-link-arr">→</span>
-            </Link>
-          </div>
-
-          <div className="pillar-item">
-            <div className="pillar-header">
-              <h3 className="pillar-title">Кимэ · Биомеханика</h3>
-              <span className="pillar-kanji-box pillar-kanji-box--red">極</span>
-            </div>
-            <p className="pillar-text">
-              Концентрация импульса и детальный разбор парного бункай на дистанции Ма-ай с двумя и тремя бойцами.
-            </p>
-            <Link to="/bunkai" className="pillar-link">
-              <span>Открыть Бункай</span>
-              <span className="pillar-link-arr">→</span>
-            </Link>
-          </div>
-
-          <div className="pillar-item">
-            <div className="pillar-header">
-              <h3 className="pillar-title">Мокап · Захват движений</h3>
-              <span className="pillar-kanji-box">間</span>
-            </div>
-            <p className="pillar-text">
-              Беспроводная калибровка камер смартфонов по QR-коду и ретаргетинг движений на 3D-аватара в кимоно.
-            </p>
-            <Link to="/karate-studio" className="pillar-link">
-              <span>Запустить Мокап</span>
-              <span className="pillar-link-arr">→</span>
-            </Link>
+      {/* ── KATA PREVIEW: editorial table of contents, not a card grid ────── */}
+      <section className="container hx-section hx-atlas-preview" aria-labelledby="hx-atlas-title">
+        <div className="hx-atlas__visual">
+          <img
+            src="/images/kata/kata_heian_shodan.jpg"
+            alt="Хэйан Шодан — базовая форма Шотокан"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="hx-atlas__visual-scrim" aria-hidden="true" />
+          <div className="hx-atlas__visual-copy">
+            <span className="hx-atlas__visual-kanji">平安</span>
+            <span className="hx-label">Пять форм спокойствия</span>
+            <strong>Хэйан · врата в Шотокан</strong>
           </div>
         </div>
-      </section>
 
-      {/* 3. ВИТРИНА НАЧАЛЬНЫХ ФОРМ ХЭЙАН */}
-      <LazySection minHeight="420px" rootMargin="300px">
-        <section className="showcase-section container">
-          <div className="showcase-header">
+        <div className="hx-atlas__body">
+          <div className="hx-section__head hx-section__head--compact">
             <div>
-              <span className="section-kicker">БАЗОВАЯ ШКОЛА · 平安五段</span>
-              <h2 className="showcase-title">Пять форм Хэйан (Мирный дух)</h2>
+              <span className="hx-label">型 · канон 26 форм</span>
+              <h2 id="hx-atlas-title" className="hx-section__title">Атлас ката</h2>
             </div>
-            <Link to="/kata" className="btn btn-subtle showcase-all-btn">
-              <span>Все 26 ката Шотокан</span>
-              <span className="showcase-all-arr">→</span>
-            </Link>
+            <HankoSeal text="型" size="sm" variant="gold" shape="square" />
+          </div>
+          <p className="hx-atlas__lead">
+            От белого пояса до дан-форм. Откройте каталог в формате архивного индекса:
+            выберите форму в списке — плита справа оживёт.
+          </p>
+
+          <div className="hx-atlas__list">
+            {HEIAN_FORMS.map((k) => (
+              <Link key={k.id} to={`/kata/${k.id}`} className="hx-atlas-row" style={{ '--obi': k.color }}>
+                <span className="hx-atlas-row__no">{k.no}</span>
+                <span className="hx-atlas-row__main">
+                  <strong>{k.title}</strong>
+                  <span className="hx-atlas-row__note">{k.note}</span>
+                </span>
+                <span className="hx-atlas-row__kanji">{k.kanji}</span>
+                <span className="hx-atlas-row__meta">{k.belt} · {k.steps} шагов</span>
+                <span className="hx-atlas-row__arrow" aria-hidden="true">→</span>
+              </Link>
+            ))}
           </div>
 
-          <div className="showcase-grid">
-            <Link to="/kata/1" className="showcase-card">
-              <div className="showcase-card__obi" style={{ background: 'var(--belt-white)' }} />
-              <div className="showcase-card__media">
-                <img src="/assets/budo/kata_gedan.jpg" alt="Хэйан Шодан 3D" loading="lazy" />
-                <span className="showcase-card__media-badge">01 · 9–7 КЮ</span>
-              </div>
-              <div className="showcase-card__body">
-                <div className="showcase-card__top">
-                  <h3 className="showcase-card__title">Хэйан Шодан</h3>
-                  <span className="showcase-card__kanji">平安初段</span>
-                </div>
-                <p className="showcase-card__desc">
-                  Базовые блоки гэдан-барай, выпады ой-цуки и крестообразная ось эмбусэн.
-                </p>
-                <div className="showcase-card__foot">
-                  <span className="showcase-card__meta">Белый пояс · 21 шаг</span>
-                  <span className="showcase-card__action">Открыть 3D →</span>
-                </div>
-              </div>
+          <div className="hx-atlas__foot">
+            <Link to="/kata" className="btn btn-primary hx-btn">
+              Все 26 форм <span aria-hidden="true">→</span>
             </Link>
-
-            <Link to="/kata/2" className="showcase-card">
-              <div className="showcase-card__obi" style={{ background: 'var(--belt-yellow)' }} />
-              <div className="showcase-card__media">
-                <img src="/assets/budo/mocap_kimono.jpg" alt="Хэйан Нидан 3D" loading="lazy" />
-                <span className="showcase-card__media-badge">02 · 6 КЮ</span>
-              </div>
-              <div className="showcase-card__body">
-                <div className="showcase-card__top">
-                  <h3 className="showcase-card__title">Хэйан Нидан</h3>
-                  <span className="showcase-card__kanji">平安二段</span>
-                </div>
-                <p className="showcase-card__desc">
-                  Удары ногами маэ-гэри и ёко-гэри, переход в стойку кокуцу-дати с блоком сюто-укэ.
-                </p>
-                <div className="showcase-card__foot">
-                  <span className="showcase-card__meta">Жёлтый пояс · 26 шагов</span>
-                  <span className="showcase-card__action">Открыть 3D →</span>
-                </div>
-              </div>
-            </Link>
-
-            <Link to="/kata/9" className="showcase-card">
-              <div className="showcase-card__obi" style={{ background: 'var(--belt-brown)' }} />
-              <div className="showcase-card__media">
-                <img src="/assets/budo/bunkai_combat.jpg" alt="Бассай-Дай 3D Бункай" loading="lazy" />
-                <span className="showcase-card__media-badge">09 · 1 КЮ · ДАН</span>
-              </div>
-              <div className="showcase-card__body">
-                <div className="showcase-card__top">
-                  <h3 className="showcase-card__title">Бассай-Дай</h3>
-                  <span className="showcase-card__kanji">披塞大</span>
-                </div>
-                <p className="showcase-card__desc">
-                  Мощное пробивание защиты с резкой сменой бёдер и боевым разбором моротэ-укэ.
-                </p>
-                <div className="showcase-card__foot">
-                  <span className="showcase-card__meta">Коричневый пояс · 42 шага</span>
-                  <span className="showcase-card__action">Открыть 3D →</span>
-                </div>
-              </div>
-            </Link>
+            <span className="hx-atlas__foot-note">4 павильона · 7 ступеней оби · 3D и видео</span>
           </div>
-        </section>
-      </LazySection>
+        </div>
+      </section>
 
-      {/* Японский орнаментальный разделитель */}
-      <LazySection minHeight="40px" rootMargin="250px">
-        <DojoDivider kanji="松濤館" />
-      </LazySection>
+      {/* ── AI KATA ANALYZER: embedded teaser with working route ──────────── */}
+      <section className="container hx-section" aria-labelledby="hx-ai-title">
+        <div className="hx-ai-band">
+          <div className="hx-ai-band__copy">
+            <div className="hx-ai-band__kicker">
+              <span className="hx-ai-band__kanji">解析</span>
+              <span className="hx-label">AI-лаборатория · анализ видео</span>
+            </div>
+            <h2 id="hx-ai-title" className="hx-ai-band__title">
+              Разберите своё ката
+              <span>по кадрам и смыслам.</span>
+            </h2>
+            <p className="hx-ai-band__lede">
+              Загрузите видео исполнения — модель MediaPipe Pose и экспертный банк
+              эталонов Шотокан оценят форму, схему и технику. В ответе — балл,
+              компоненты и конкретные временные интервалы ошибок.
+            </p>
+            <ul className="hx-ai-points">
+              {AI_POINTS.map((p) => (
+                <li key={p}><span className="hx-ai-points__mark" aria-hidden="true">◆</span>{p}</li>
+              ))}
+            </ul>
+            <div className="hx-ai-band__actions">
+              <Link to="/kata-ai" className="btn btn-primary hx-btn hx-btn--lg">
+                Запустить AI-разбор <span aria-hidden="true">→</span>
+              </Link>
+              <span className="hx-ai-band__hint">MP4 / MOV · до 90 секунд · 26 ката</span>
+            </div>
+          </div>
 
-      {/* 4. ТЕМАТИЧЕСКИЙ БАННЕР-СВИТОК «ЭМБУСЭН» */}
-      <LazySection minHeight="240px" rootMargin="300px">
-        <section className="container">
-          <div className="scroll-banner">
-            <div className="scroll-banner__roller scroll-banner__roller--top" />
-            <div className="scroll-banner__inner">
-              <div className="scroll-banner__left">
-                <div className="scroll-banner__stamp-row">
-                  <span className="scroll-banner__stamp">演武線の掟 · Канон перемещений</span>
-                  <HankoSeal text="演武" size="sm" variant="vermilion" shape="square" />
-                </div>
-                <h3 className="scroll-banner__title">Священная Линия «Эмбусэн»</h3>
-                <p className="scroll-banner__quote">
-                  «Ката — это не танец. Каждый шаг на линии эмбусэн — это решение реального поединка, где жизнь и смерть разделены долей секунды.»
-                </p>
-                <span className="scroll-banner__author">— Мастер Анко Итосу, реформатор окинавского каратэ</span>
+          <div className="hx-ai-mock" aria-hidden="true">
+            <div className="hx-ai-mock__top">
+              <div>
+                <span className="hx-label">Отчёт · Хэйан Шодан · ракурс +45°</span>
+                <strong>Техническая форма</strong>
               </div>
-
-              <div className="scroll-banner__axis-box">
-                <div className="scroll-banner__axis-header">
-                  <span>4 Направления боя (Сихо · 四方)</span>
-                  <HankoSeal text="方" size="sm" variant="gold" shape="square" />
-                </div>
-                <div className="scroll-banner__axis-grid">
-                  <div className="scroll-banner__axis-item">
-                    <strong>Сёмэн (正面)</strong> · Фронт (0°)
+              <span className="hx-ai-mock__status">готово</span>
+            </div>
+            <div className="hx-ai-mock__main">
+              <ScoreRingMock />
+              <div className="hx-ai-mock__bars">
+                {AI_SUBSCORES_MOCK.map((item) => (
+                  <div key={item.label}>
+                    <span>{item.label}</span>
+                    <i><b style={{ width: `${item.value}%` }} /></i>
+                    <em>{item.value}</em>
                   </div>
-                  <div className="scroll-banner__axis-item">
-                    <strong>Усиро (後ろ)</strong> · Тыл (180°)
-                  </div>
-                  <div className="scroll-banner__axis-item">
-                    <strong>Миги (右)</strong> · Правый фланг (90°)
-                  </div>
-                  <div className="scroll-banner__axis-item">
-                    <strong>Хидари (左)</strong> · Левый фланг (270°)
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-            <div className="scroll-banner__roller scroll-banner__roller--bottom" />
-          </div>
-        </section>
-      </LazySection>
-
-      {/* 5. МАСТЕРСКАЯ БОЕВОГО МОДЕЛИРОВАНИЯ (СТУДИЯ БУНКАЙ) */}
-      <LazySection minHeight="300px" rootMargin="300px">
-        <section className="studio-callout-section">
-          <div className="container studio-callout__container">
-            <div className="studio-callout__text">
-              <div className="studio-callout__crest-row">
-                <ShotokanTiger size={40} color="var(--gold)" />
+            <div className="hx-ai-mock__issues">
+              <div className="hx-ai-mock__issue">
+                <span className="hx-ai-mock__pill hx-ai-mock__pill--scheme">схема · 49–54%</span>
+                <p>Фрагмент 60.8–68.7 с расходится с эталоном — проверьте переход.</p>
               </div>
-              <span className="section-kicker">ТРЁХМЕРНАЯ СИМУЛЯЦИЯ ПОЕДИНКА · 応用分解</span>
-              <h2 className="studio-callout__title">
-                Студия боевого анализа Bunkai
-              </h2>
-              <p className="studio-callout__desc">
-                Конструируйте собственные цепочки поединка, регулируйте углы атаки нападающего и
-                дистанцию Ма-ай в трёхмерной симуляции двух и трёх каратек в реальном времени.
-              </p>
-              <div className="studio-callout__actions">
-                <Link to="/bunkai/new" className="btn btn-primary">
-                  <span>Открыть мастерскую бункай</span>
-                  <HankoSeal text="鍛" size="sm" variant="vermilion" shape="square" />
-                </Link>
+              <div className="hx-ai-mock__issue">
+                <span className="hx-ai-mock__pill hx-ai-mock__pill--exec">кимэ · акцент</span>
+                <p>18.2–22.4 с: слабая фиксация формы после пика удара.</p>
               </div>
             </div>
           </div>
-        </section>
-      </LazySection>
+        </div>
+      </section>
 
-      {/* 6. ФИЛОСОФСКОЕ НАСТАВЛЕНИЕ МАСТЕРА ФУНАКОСИ */}
-      <LazySection minHeight="200px" rootMargin="300px">
-        <section className="quote-section container">
-          <div className="quote-editorial-plaque">
-            <div className="quote-editorial-plaque__crest">
-              <ShotokanTiger size={30} color="var(--gold-soft)" />
+      {/* ── BUNKAI STUDIO: cinematic callout ──────────────────────────────── */}
+      <section className="container hx-section" aria-labelledby="hx-bunkai-title">
+        <div className="hx-bunkai">
+          <div className="hx-bunkai__media">
+            <img src="/assets/budo/bunkai_combat.jpg" alt="Сцена бункай: тори и укэ" decoding="async" />
+            <div className="hx-bunkai__media-scrim" aria-hidden="true" />
+            <div className="hx-bunkai__stamp">
+              <HankoSeal text="分解" size="md" variant="vermilion" shape="square" />
+              <span>応用 · боевое применение</span>
             </div>
-            <blockquote className="quote-editorial">
-              <p className="quote-text">
-                «Каратэ начинается и заканчивается с поклона. В каратэ нет первого нападения (Каратэ ни сэнтэ наси).»
-              </p>
-              <cite className="quote-author">
-                <span className="quote-author-name">— Гитин Фунакоси, основатель стиля Шотокан</span>
-                <span className="quote-author-jp">船越 義珍 · 二十条</span>
-              </cite>
-            </blockquote>
-            <HankoSeal text="松濤" size="md" variant="vermilion" shape="square" className="quote-editorial-plaque__seal" />
           </div>
-        </section>
-      </LazySection>
+          <div className="hx-bunkai__copy">
+            <span className="hx-label">分解 · тактика и дистанция</span>
+            <h2 id="hx-bunkai-title" className="hx-section__title">Студия бункай</h2>
+            <p>
+              Собирайте собственные боевые сценарии: атака тори, защита и контратака
+              укэ, углы ухода тай-сабаки и точная дистанция ма-ай в 3D-симуляции.
+            </p>
+            <div className="hx-bunkai__actions">
+              <Link to="/bunkai" className="btn btn-primary hx-btn">Библиотека бункай <span aria-hidden="true">→</span></Link>
+              <Link to="/bunkai/new" className="btn btn-subtle hx-btn">Создать сценарий</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Funakoshi quote / philosophy ──────────────────────────────────── */}
+      <section className="container hx-section hx-quote-section" aria-label="Наставление мастера Фунакоси">
+        <div className="hx-quote">
+          <ShotokanTiger size={34} color="var(--gold-soft)" />
+          <blockquote>
+            «Каратэ начинается и заканчивается с поклона. В каратэ нет первого нападения.»
+          </blockquote>
+          <div className="hx-quote__meta">
+            <span>Гитин Фунакоси · основатель Шотокан</span>
+            <span className="hx-quote__jp">船越 義珍 · 二十条</span>
+          </div>
+          <HankoSeal text="松濤" size="md" variant="vermilion" shape="square" className="hx-quote__seal" />
+        </div>
+      </section>
     </div>
   );
 }

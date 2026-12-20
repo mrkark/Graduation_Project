@@ -23,6 +23,8 @@ const BACKEND_HOST = process.env.BACKEND_HOST || TARGET_HOST;
 const BACKEND_PORT = process.env.BACKEND_PORT ? parseInt(process.env.BACKEND_PORT, 10) : 5000;
 const MOCAP_HOST = process.env.MOCAP_HOST || 'mocap-studio';
 const MOCAP_PORT = process.env.MOCAP_PORT ? parseInt(process.env.MOCAP_PORT, 10) : 8000;
+const KATA_AI_HOST = process.env.KATA_AI_HOST || '127.0.0.1';
+const KATA_AI_PORT = process.env.KATA_AI_PORT ? parseInt(process.env.KATA_AI_PORT, 10) : 8100;
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SSL_DIR = path.join(ROOT_DIR, 'ssl');
@@ -169,6 +171,7 @@ async function main() {
 
   // HTTPS Прокси для HTTP запросов
   const server = https.createServer(sslOptions, (clientReq, clientRes) => {
+    const isKataAi = clientReq.url.startsWith('/ai-kata');
     const isMocap =
       clientReq.url.startsWith('/cam') ||
       clientReq.url.startsWith('/ws/stream') ||
@@ -178,8 +181,8 @@ async function main() {
       clientReq.url === '/karateka_lowpoly.glb';
     const isBackend = clientReq.url.startsWith('/api') || clientReq.url.startsWith('/socket.io');
 
-    const destHost = isMocap ? MOCAP_HOST : (isBackend ? BACKEND_HOST : TARGET_HOST);
-    const destPort = isMocap ? MOCAP_PORT : (isBackend ? BACKEND_PORT : VITE_PORT);
+    const destHost = isKataAi ? KATA_AI_HOST : (isMocap ? MOCAP_HOST : (isBackend ? BACKEND_HOST : TARGET_HOST));
+    const destPort = isKataAi ? KATA_AI_PORT : (isMocap ? MOCAP_PORT : (isBackend ? BACKEND_PORT : VITE_PORT));
 
     const options = {
       hostname: destHost,

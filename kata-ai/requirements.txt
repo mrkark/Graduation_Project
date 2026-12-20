@@ -1,0 +1,7 @@
+# Runtime dependencies (already present in the bunkai-explorer-mocap-studio base image)
+numpy<2.0.0
+protobuf<5.0.0
+mediapipe==0.10.21
+opencv-python-headless
+fastapi
+uvicorn

@@ -77,36 +77,6 @@
   color: #ff6b6b;
 }
 
-/* Задача 41: Кнопка быстрого перехода в чаты */
-.navbar__chat-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: #191512;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 1.05rem;
-  transition: all 0.16s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.navbar__chat-quick-btn:hover {
-  border-color: var(--gold-border);
-  background: #211c17;
-  color: var(--gold);
-  transform: translateY(-1px);
-}
-
-@media (max-width: 520px) {
-  .navbar__chat-quick-btn {
-    display: none;
-  }
-}
-
 /* Задача 39: Иконка уведомлений у иконки профиля */
 .navbar__notifications-wrap {
   position: relative;

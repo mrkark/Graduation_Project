@@ -19,6 +19,7 @@ const FriendsPage = lazy(() => import('./pages/FriendsPage'));
 const ChatPage = lazy(() => import('./pages/ChatPage'));
 const DojoPage = lazy(() => import('./pages/DojoPage'));
 const KarateStudioPage = lazy(() => import('./pages/KarateStudioPage'));
+const KataAiPage = lazy(() => import('./pages/KataAiPage'));
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
@@ -101,6 +102,8 @@ export default function App() {
                   </RequireAdminOrModerator>
                 }
               />
+              <Route path="/kata-ai" element={<KataAiPage />} />
+              <Route path="/ai-kata" element={<Navigate to="/kata-ai" replace />} />
               <Route path="/kata/:id" element={<KataDetailPage />} />
               <Route
                 path="/kata/:id/edit"

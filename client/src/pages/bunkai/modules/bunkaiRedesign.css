@@ -1,0 +1,78 @@
+/* =========================================================
+   РЕДИЗАЙН КАТАЛОГА БУНКАЙ — МОБИЛЬНЫЙ РЕЖИМ БЕЗ СТАРТОВОГО FEATURED
+   ========================================================= */
+
+@media (max-width: 1020px) {
+  .bunkai-featured {
+    display: none !important;
+  }
+
+  .bunkai-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .bunkai-header {
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .bunkai-header__actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .bunkai-header__title {
+    font-size: 1.75rem;
+  }
+
+  .bunkai-header__total-count {
+    font-size: 1.1rem;
+  }
+
+  .bunkai-header__actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .bunkai-search-card {
+    padding: 0.8rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .bunkai-search-field-wrap {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .bunkai-sort-select {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .bunkai-kata-select {
+    width: 100% !important;
+    min-width: 0;
+    height: 38px;
+  }
+
+  .bunkai-kata-filter-wrap {
+    flex: 1 1 100%;
+  }
+
+  .bunkai-filters-toolbar__left {
+    width: 100%;
+  }
+
+  .bunkai-difficulty-pills {
+    width: 100%;
+  }
+
+  .bunkai-diff-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

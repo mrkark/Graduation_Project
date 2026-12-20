@@ -1,0 +1,345 @@
+{
+  "model_type": "Per-kata DTW template bank + full-sequence DTW kata recognizer (pure NumPy)",
+  "num_classes": 26,
+  "classes": [
+    "Bassai Dai",
+    "Bassai Sho",
+    "Chinte",
+    "Empi",
+    "Gankaku",
+    "Gojushiho Dai",
+    "Gojushiho Sho",
+    "Hangetsu",
+    "Heian Godan",
+    "Heian Nidan",
+    "Heian Sandan",
+    "Heian Shodan",
+    "Heian Yondan",
+    "Jiin",
+    "Jion",
+    "Jitte",
+    "Kanku Dai",
+    "Kanku Sho",
+    "Meikyo",
+    "Nijushiho",
+    "Sochin",
+    "Tekki Nidan",
+    "Tekki Sandan",
+    "Tekki Shodan",
+    "Unsu",
+    "Wankan"
+  ],
+  "reference_windows": 312,
+  "references_per_kata": {
+    "Bassai Dai": 12,
+    "Bassai Sho": 12,
+    "Chinte": 12,
+    "Empi": 12,
+    "Gankaku": 12,
+    "Gojushiho Dai": 12,
+    "Gojushiho Sho": 12,
+    "Hangetsu": 12,
+    "Heian Godan": 12,
+    "Heian Nidan": 12,
+    "Heian Sandan": 12,
+    "Heian Shodan": 12,
+    "Heian Yondan": 12,
+    "Jiin": 12,
+    "Jion": 12,
+    "Jitte": 12,
+    "Kanku Dai": 12,
+    "Kanku Sho": 12,
+    "Meikyo": 12,
+    "Nijushiho": 12,
+    "Sochin": 12,
+    "Tekki Nidan": 12,
+    "Tekki Sandan": 12,
+    "Tekki Shodan": 12,
+    "Unsu": 12,
+    "Wankan": 12
+  },
+  "full_sequence_templates": 65,
+  "full_templates_per_kata": {
+    "Bassai Dai": 2,
+    "Bassai Sho": 2,
+    "Chinte": 2,
+    "Empi": 3,
+    "Gankaku": 2,
+    "Gojushiho Dai": 2,
+    "Gojushiho Sho": 2,
+    "Hangetsu": 2,
+    "Heian Godan": 2,
+    "Heian Nidan": 4,
+    "Heian Sandan": 3,
+    "Heian Shodan": 3,
+    "Heian Yondan": 2,
+    "Jiin": 4,
+    "Jion": 4,
+    "Jitte": 2,
+    "Kanku Dai": 3,
+    "Kanku Sho": 2,
+    "Meikyo": 3,
+    "Nijushiho": 2,
+    "Sochin": 3,
+    "Tekki Nidan": 2,
+    "Tekki Sandan": 2,
+    "Tekki Shodan": 2,
+    "Unsu": 2,
+    "Wankan": 3
+  },
+  "viewpoint_augmentation": {
+    "stats_yaws_deg": [
+      -45.0,
+      0.0,
+      45.0
+    ],
+    "runtime_view_corrections_deg": [
+      -45.0,
+      -22.5,
+      0.0,
+      22.5,
+      45.0
+    ],
+    "method": "3D yaw rotation of MediaPipe landmarks(x,y,z) before projection; query-side camera correction selected by coarse DTW"
+  },
+  "dynamics_features": {
+    "movement": [
+      "motion_speed",
+      "foot_step_speed",
+      "foot_travel",
+      "foot_sway",
+      "arm_speed",
+      "arm_range",
+      "arm_jerk",
+      "guard_height"
+    ],
+    "kime": [
+      "kime_burst",
+      "kime_decel",
+      "kime_settle",
+      "kime_extension",
+      "kime_stance",
+      "kime_lean",
+      "kime_balance",
+      "kime_guard"
+    ]
+  },
+  "calibration": {
+    "window_dtw_lovo_p50": 0.8269,
+    "window_dtw_lovo_p90": 1.0986,
+    "window_dtw_lovo_samples": 519,
+    "full_dtw_lovo_p50": 0.8327,
+    "full_dtw_lovo_p90": 1.2888,
+    "full_dtw_lovo_samples": 65
+  },
+  "lovo_video_recognition": {
+    "total_videos": 65,
+    "top1_accuracy": 0.3846,
+    "top3_accuracy": 0.5231,
+    "top1_correct": 25,
+    "top3_correct": 34,
+    "confusions": [
+      {
+        "video": "OClDKBeycVU",
+        "true": "Kanku Dai",
+        "pred": "Tekki Nidan"
+      },
+      {
+        "video": "q1F8L-3Ukh8",
+        "true": "Kanku Dai",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "EwSrcpDFD8A",
+        "true": "Gankaku",
+        "pred": "Tekki Nidan"
+      },
+      {
+        "video": "5rrEOkjpqHM",
+        "true": "Gojushiho Sho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "YOHWJkQpZtY",
+        "true": "Gojushiho Dai",
+        "pred": "Heian Shodan"
+      },
+      {
+        "video": "dfOsazAneOM",
+        "true": "Bassai Sho",
+        "pred": "Tekki Shodan"
+      },
+      {
+        "video": "vsfB71ez11s",
+        "true": "Bassai Dai",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "qwxgNffByaM",
+        "true": "Heian Shodan",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "-UXmWkeKm6M",
+        "true": "Heian Yondan",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "ZB8fg7Za7w0",
+        "true": "Heian Yondan",
+        "pred": "Heian Nidan"
+      },
+      {
+        "video": "X-_uTscL7U8",
+        "true": "Tekki Shodan",
+        "pred": "Bassai Sho"
+      },
+      {
+        "video": "ltBLf5h3awY",
+        "true": "Tekki Shodan",
+        "pred": "Bassai Sho"
+      },
+      {
+        "video": "CM4I_8soaEQ",
+        "true": "Tekki Nidan",
+        "pred": "Gojushiho Dai"
+      },
+      {
+        "video": "eMyXJBsTnCk",
+        "true": "Tekki Nidan",
+        "pred": "Tekki Sandan"
+      },
+      {
+        "video": "zj7ebHv-Vis",
+        "true": "Heian Shodan",
+        "pred": "Gojushiho Dai"
+      },
+      {
+        "video": "EOJR64iSTuA",
+        "true": "Bassai Sho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "ZUYv_uVgLtg",
+        "true": "Jion",
+        "pred": "Tekki Shodan"
+      },
+      {
+        "video": "QB5jl0BrNqE",
+        "true": "Jiin",
+        "pred": "Heian Shodan"
+      },
+      {
+        "video": "eMsqvjRbwQo",
+        "true": "Gankaku",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "Hjki6XUSMmw",
+        "true": "Nijushiho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "8dTYy_kphWQ",
+        "true": "Nijushiho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "J3W_6_DpdmA",
+        "true": "Wankan",
+        "pred": "Tekki Sandan"
+      },
+      {
+        "video": "anjfGN5oe90",
+        "true": "Gojushiho Dai",
+        "pred": "Nijushiho"
+      },
+      {
+        "video": "0_0MMzh2E3U",
+        "true": "Gojushiho Sho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "au8V9Uy_1m4",
+        "true": "Chinte",
+        "pred": "Gojushiho Dai"
+      },
+      {
+        "video": "1Fn2COUVjGc",
+        "true": "Chinte",
+        "pred": "Tekki Nidan"
+      },
+      {
+        "video": "-bmF_F2bDoc",
+        "true": "Tekki Sandan",
+        "pred": "Tekki Nidan"
+      },
+      {
+        "video": "nZFakzpgg2M",
+        "true": "Kanku Sho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "y7kiKip70AM",
+        "true": "Kanku Sho",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "UyAWttAHv7E",
+        "true": "Hangetsu",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "fqmlZDAxZAA",
+        "true": "Sochin",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "ahT9Du6qBnM",
+        "true": "Wankan",
+        "pred": "Heian Shodan"
+      },
+      {
+        "video": "NcpWBBUcMX8",
+        "true": "Hangetsu",
+        "pred": "Heian Yondan"
+      },
+      {
+        "video": "TROppbeTuic",
+        "true": "Heian Shodan",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "x1ymE5jwrCo",
+        "true": "Heian Nidan",
+        "pred": "Heian Shodan"
+      },
+      {
+        "video": "cQD85LKU5Hk",
+        "true": "Empi",
+        "pred": "Tekki Nidan"
+      },
+      {
+        "video": "eyS0LHMAZcQ",
+        "true": "Sochin",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "sgnCyA9vdEk",
+        "true": "Meikyo",
+        "pred": "Heian Nidan"
+      },
+      {
+        "video": "zB5BGubhslo",
+        "true": "Wankan",
+        "pred": "Heian Sandan"
+      },
+      {
+        "video": "A8WOdWebtwg",
+        "true": "Jiin",
+        "pred": "Heian Sandan"
+      }
+    ]
+  },
+  "build_time_s": 189.85
+}

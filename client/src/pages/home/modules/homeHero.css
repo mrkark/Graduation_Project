@@ -165,99 +165,357 @@
   white-space: nowrap;
 }
 
-/* Правый пролёт: видео мастера в зале + настенная табличка + Кинцуги HUD */
+/* Правый пролёт: карточка живой 3D-сцены (Figma 632×424 + HUD 92px) */
 .hero-dojo__right {
   position: relative;
-  overflow: hidden;
-  background: #090705;
-  min-height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(216, 174, 86, 0.07), transparent 58%),
+    #090705;
+  min-height: 480px;
 }
 
-.hero-dojo__bg-img {
+.hero-dojo__motion-card {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.hero-dojo__stage-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 632 / 424;
+  min-height: 300px;
+  background: #0a0908;
+  overflow: hidden;
+}
+
+.hero-dojo__stage-box canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hero-dojo__vector-hud {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center 20%;
   pointer-events: none;
+  z-index: 2;
 }
 
-.hero-dojo__right-scrim {
+.hero-dojo__stage-loading {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(13, 11, 9, 0.52) 0%, transparent 28%),
-    linear-gradient(0deg, rgba(13, 11, 9, 0.78) 0%, transparent 42%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: rgba(10, 9, 8, 0.45);
+  color: var(--gold-soft);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   pointer-events: none;
 }
 
-/* Вертикальная табличка-свиток в углу */
+.hero-dojo__motion-tag {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  background: rgba(10, 9, 8, 0.86);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--gold-bright);
+  backdrop-filter: blur(6px);
+}
+
+.hero-dojo__motion-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent-red);
+  box-shadow: 0 0 8px rgba(201, 51, 43, 0.8);
+  animation: heroDojoPulse 2s ease-in-out infinite;
+}
+
+@keyframes heroDojoPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Вертикальная табличка-свиток в углу 3D-сцены */
 .hero-dojo__kakejiku-plate {
   position: absolute;
-  top: 22px;
-  right: 26px;
-  z-index: 3;
-  background: rgba(21, 17, 13, 0.92);
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  background: rgba(21, 17, 13, 0.9);
   border: 1px solid var(--wood-highlight);
-  padding: 12px 13px;
+  padding: 10px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
 }
 
 .hero-dojo__kakejiku-plate > span:first-child {
   writing-mode: vertical-rl;
   text-orientation: upright;
   font-family: var(--font-kanji);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   color: var(--text-primary);
   letter-spacing: 0.16em;
 }
 
-/* Кинцуги телеметрия в правом нижнем углу */
-.hero-dojo__kintsugi-hud {
+/* Нижняя панель управления 3D-сценой */
+.hero-dojo__motion-controls {
   position: absolute;
-  right: 26px;
-  bottom: 22px;
-  z-index: 3;
-  background: rgba(15, 12, 9, 0.9);
-  border: 1px solid var(--gold-dark);
-  padding: 14px 20px;
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: 24px;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.hero-dojo__motion-controls > * {
+  pointer-events: auto;
+}
+
+.hero-dojo__phase-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 240px;
+  max-width: min(72%, 380px);
+  padding: 9px 11px;
+  background: rgba(10, 9, 8, 0.84);
+  border: 1px solid rgba(216, 174, 86, 0.32);
+  border-radius: 6px;
   backdrop-filter: blur(8px);
 }
 
-@media (max-width: 640px) {
-  .hero-dojo__kintsugi-hud {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    gap: 12px;
-    padding: 12px 14px;
-  }
+.hero-dojo__phase-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-dojo__phase-text strong {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--gold-bright);
+}
+
+.hero-dojo__phase-text span {
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.hero-dojo__phase-progress {
+  display: grid;
+  gap: 4px;
+}
+
+.hero-dojo__phase-seg {
+  height: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: rgba(245, 240, 231, 0.14);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.hero-dojo__phase-seg.done {
+  background: var(--gold-dark);
+}
+
+.hero-dojo__phase-seg.active {
+  background: var(--gold);
+}
+
+.hero-dojo__phase-seg:hover {
+  background: var(--gold-soft);
+}
+
+.hero-dojo__motion-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-dojo__ctrl-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: rgba(10, 9, 8, 0.86);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  backdrop-filter: blur(6px);
+}
+
+.hero-dojo__ctrl-icon-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(36, 30, 23, 0.95);
+}
+
+/* Кинцуги телеметрия — нижняя полоса карточки (как в Figma: 92px) */
+.hero-dojo__kintsugi-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 1rem;
+  min-height: 88px;
+  padding: 1rem 1.75rem;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
 }
 
 .hero-dojo__hud-cell {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .hero-dojo__hud-label {
   font-size: 0.72rem;
   color: var(--text-muted);
   margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hero-dojo__hud-val {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--gold-bright);
   line-height: 1.1;
+}
+
+@media (max-width: 980px) {
+  .hero-dojo__right {
+    min-height: 0;
+    padding: 1rem;
+  }
+
+  .hero-dojo__motion-card {
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-dojo__right {
+    padding: 0.75rem;
+  }
+
+  .hero-dojo__motion-card {
+    border-radius: 8px;
+  }
+
+  .hero-dojo__stage-box {
+    aspect-ratio: 16 / 11;
+    min-height: 260px;
+  }
+
+  .hero-dojo__motion-tag {
+    top: 10px;
+    left: 10px;
+    font-size: 0.52rem;
+    padding: 5px 7px;
+  }
+
+  .hero-dojo__kakejiku-plate {
+    top: 10px;
+    right: 10px;
+    padding: 7px 7px;
+    gap: 6px;
+  }
+
+  .hero-dojo__kakejiku-plate > span:first-child {
+    font-size: 0.85rem;
+  }
+
+  .hero-dojo__motion-controls {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 0.5rem;
+  }
+
+  .hero-dojo__phase-pill {
+    min-width: 0;
+    max-width: calc(100% - 84px);
+    padding: 7px 9px;
+    gap: 5px;
+  }
+
+  .hero-dojo__phase-text strong {
+    font-size: 0.55rem;
+  }
+
+  .hero-dojo__phase-text span {
+    font-size: 0.65rem;
+  }
+
+  .hero-dojo__ctrl-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-dojo__kintsugi-hud {
+    gap: 0.6rem;
+    padding: 0.8rem 0.9rem;
+    min-height: 68px;
+  }
+
+  .hero-dojo__hud-label {
+    font-size: 0.6rem;
+  }
+
+  .hero-dojo__hud-val {
+    font-size: 1.05rem;
+  }
 }

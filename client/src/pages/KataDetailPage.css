@@ -793,3 +793,22 @@
   color: #0A0908;
 }
 
+
+/* Mobile overflow guard: allow workbench grid items to shrink below canvas min-content */
+@media (max-width: 1080px) {
+  .kata-workbench { grid-template-columns: minmax(0, 1fr) !important; }
+  .kata-workbench__stage,
+  .kata-rail,
+  .kata-study__canvas-container { min-width: 0 !important; width: 100% !important; max-width: 100% !important; }
+  .kata-workbench__stage > * { max-width: 100%; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .kata-study__canvas-container { min-height: 320px; }
+  .kata-study__canvas-container canvas { max-width: 100% !important; }
+  .kata-study__header { gap: 0.75rem; }
+  .kata-study__title { overflow-wrap: anywhere; }
+  .kata-study__actions { flex-wrap: wrap; }
+  .kata-study__actions .btn { flex: 1 1 auto; justify-content: center; }
+  .kata-study__tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 0.25rem; }
+  .kata-study__tabs .tab, .kata-study__tabs button { flex: 0 0 auto; white-space: nowrap; }
+}

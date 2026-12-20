@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Bunkai Concept — Tactical Ma-ai Map</title>
+<link rel="stylesheet" href="concept.css">
+<style>
+  .tactical-page { background: radial-gradient(ellipse at 46% 40%, rgba(216,174,86,.07), transparent 52%), var(--bg); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">虎</div>
+    <div><div class="brand-name">BUNKAI EXPLORER</div><div class="brand-sub">松濤館流 · 空手道</div></div>
+  </div>
+  <nav class="nav">
+    <span>Главная</span><span>Ката</span><span class="active">Бункай</span><span>Мокап 3D</span><span>Додзё</span><span>Студия</span>
+  </nav>
+  <div class="top-actions">
+    <div class="icon-pill">◉</div>
+    <div class="user-pill"><span class="user-dot">А</span><span>Администратор</span></div>
+  </div>
+</header>
+
+<div class="page tactical-page">
+  <div class="tactical-head">
+    <div>
+      <div class="eyebrow">Боевые сценарии · 応用分解 · интерактивная карта</div>
+      <h1 class="tactical-title">Библиотека Бункай 3D <span class="kanji" style="font-size:15px;color:var(--gold);font-weight:400;margin-left:8px">間合い</span></h1>
+    </div>
+    <div class="tactical-tools">
+      <div class="search">Поиск сценария или ката…</div>
+      <span class="pill active">Все уровни</span>
+      <span class="pill">Кю</span>
+      <span class="pill">Сэнтэй</span>
+      <span class="pill">Дан</span>
+    </div>
+  </div>
+
+  <div class="tactical-body">
+    <aside class="spine">
+      <div class="spine-label">Главы ката</div>
+      <div class="spine-item active"><span>Хэйан Шодан</span><span>20</span></div>
+      <div class="spine-item"><span>Хэйан Нидан</span><span>03</span></div>
+      <div class="spine-item"><span>Хэйан Сандан</span><span>02</span></div>
+      <div class="spine-item"><span>Бассай-Дай</span><span>01</span></div>
+      <div class="spine-item"><span>Канку-Дай</span><span>01</span></div>
+      <div class="spine-item"><span>Эмпи</span><span>01</span></div>
+      <div class="spine-item"><span>Унсу</span><span>01</span></div>
+      <div class="spine-item"><span>Ганкаку</span><span>01</span></div>
+      <div class="spine-item"><span>Все 26 ката</span><span>29</span></div>
+      <div class="spine-note">Сценарии сгруппированы по главам ката, а не разложены в безликие карточки 3-в-ряд. Активная глава подсвечивает карту Ма-ай в центре.</div>
+    </aside>
+
+    <section class="tactical-stage">
+      <div class="tactical-stage-img"></div>
+      <svg class="stage-svg" viewBox="0 0 600 690" fill="none" aria-hidden="true">
+        <circle cx="300" cy="320" r="156" stroke="#D8AE56" stroke-opacity=".28" stroke-width="1" stroke-dasharray="4 7"/>
+        <circle cx="300" cy="320" r="236" stroke="#D8AE56" stroke-opacity=".15" stroke-width="1"/>
+        <circle cx="300" cy="320" r="78" stroke="#C9332B" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 5"/>
+        <line x1="300" y1="58" x2="300" y2="592" stroke="#D8AE56" stroke-opacity=".2" stroke-width="1"/>
+        <line x1="64" y1="320" x2="536" y2="320" stroke="#D8AE56" stroke-opacity=".2" stroke-width="1"/>
+        <path d="M300 320 L 432 212" stroke="#C9332B" stroke-opacity=".85" stroke-width="1.5"/>
+        <path d="M300 320 A 132 132 0 0 1 412 242" stroke="#D8AE56" stroke-opacity=".65" stroke-width="1.2"/>
+        <circle cx="300" cy="320" r="4" fill="#F0D594"/>
+        <circle cx="432" cy="212" r="5" fill="#C9332B"/>
+        <text x="443" y="204" fill="#F0D594" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">УКЭ · -45°</text>
+        <text x="312" y="345" fill="#F5F0E7" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">ТОРИ · 0°</text>
+        <text x="332" y="268" fill="#D8AE56" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5">МА-АЙ · 0.92 М</text>
+      </svg>
+      <div class="stage-vignette-info">
+        <div>
+          <div class="sub">Активный сценарий · Хэйан Шодан · шаг 05</div>
+          <div class="title">Перехват гэдан-барай и уход<br>с линии атаки</div>
+          <a class="btn btn-gold" href="#" style="margin-top:12px;height:36px">Смотреть 3D →</a>
+        </div>
+        <div class="stage-metric-stack">
+          <div class="stage-metric"><b>0.92 м</b><span>Ма-ай</span></div>
+          <div class="stage-metric"><b>35°</b><span>Тай-сабаки</span></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stagger-col">
+      <div class="stagger-card active">
+        <div class="stagger-thumb"><img src="../../client/public/images/kata/kata_heian_shodan.jpg" alt=""></div>
+        <div class="stagger-body">
+          <div class="stagger-kicker">Хэйан Шодан · шаг 05</div>
+          <div class="stagger-title">Перехват гэдан-барай + уход с линии атаки</div>
+          <div class="stagger-meta"><span class="tag gold">Базовый</span><span>2 бойца · 1 фаза</span></div>
+        </div>
+      </div>
+      <div class="stagger-card">
+        <div class="stagger-thumb"><img src="../../client/public/images/kata/kata_heian_shodan.jpg" alt=""></div>
+        <div class="stagger-body">
+          <div class="stagger-kicker">Хэйан Шодан · шаг 09</div>
+          <div class="stagger-title">Рычаг локтя и контроль запястья через агэ-укэ</div>
+          <div class="stagger-meta"><span class="tag">Средний</span><span>0.65 м · партер</span></div>
+        </div>
+      </div>
+      <div class="stagger-card">
+        <div class="stagger-thumb"><img src="../../client/public/images/kata/kata_bassai_dai.jpg" alt=""></div>
+        <div class="stagger-body">
+          <div class="stagger-kicker">Бассай-Дай · шаг 14</div>
+          <div class="stagger-title">Защита от фланговой атаки сюто-укэ в кокуцу</div>
+          <div class="stagger-meta"><span class="tag red">Мастер</span><span>1.10 м · 3 бойца</span></div>
+        </div>
+      </div>
+      <div class="stagger-card">
+        <div class="stagger-thumb"><img src="../../client/public/images/kata/kata_heian_nidan.jpg" alt=""></div>
+        <div class="stagger-body">
+          <div class="stagger-kicker">Хэйан Нидан · шаг 04</div>
+          <div class="stagger-title">Маэ-гэри и разворот в кокуцу-дати</div>
+          <div class="stagger-meta"><span class="tag">Средний</span><span>0.88 м · 2 бойца</span></div>
+        </div>
+      </div>
+      <div class="stagger-card">
+        <div class="stagger-thumb"><img src="../../client/public/images/kata/kata_kanku_dai.jpg" alt=""></div>
+        <div class="stagger-body">
+          <div class="stagger-kicker">Канку-Дай · шаг 07</div>
+          <div class="stagger-title">Встречный сбив и контратака гяку-дзуки</div>
+          <div class="stagger-meta"><span class="tag">Средний</span><span>1.04 м · 2 бойца</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="concept-badge">Концепт D · Тактическая карта Ма-ай · 1440 × 900</div>
+</div>
+
+<a class="fab" href="#" aria-label="Чат">◌</a>
+</body>
+</html>

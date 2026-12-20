@@ -70,6 +70,7 @@ services:
       VITE_API_URL: http://localhost:5000/api
       VITE_SOCKET_URL: http://localhost:5000
       STUDIO_URL: http://mocap-studio:8000
+      KATA_AI_URL: http://kata-ai:8000
     ports:
       - '5173:5173'
     volumes:
@@ -88,11 +89,14 @@ services:
       - client
       - server
       - mocap-studio
+      - kata-ai
     environment:
       TARGET_HOST: client
       VITE_PORT: 5173
       BACKEND_HOST: server
       BACKEND_PORT: 5000
+      KATA_AI_HOST: kata-ai
+      KATA_AI_PORT: 8000
       MOCAP_HTTPS_PORT: 8443
       HOST_IP: ${HOST_IP:-10.129.167.47}
     ports:
@@ -132,6 +136,29 @@ services:
     networks:
       - bunkai-network
 
+  # 5.1. Отдельный контейнер AI Kata Analyzer (обучение/инференс, все 26 ката)
+  kata-ai:
+    build:
+      context: ./kata-ai
+      dockerfile: Dockerfile
+    container_name: bunkai-explorer-kata-ai
+    restart: unless-stopped
+    ports:
+      - '8100:8000'
+    environment:
+      PYTHONUNBUFFERED: '1'
+      KATA_MODELS_DIR: /app/models
+    volumes:
+      - ./kata-ai/models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/ai-kata/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - bunkai-network
+
   # 6. Высокопроизводительный Nginx Reverse Proxy & HTTP Кэш-сервер (порт 80 и 8080)
   nginx:
     build:
@@ -143,6 +170,7 @@ services:
       - server
       - client
       - mocap-studio
+      - kata-ai
     ports:
       - '80:80'
       - '8080:80'

@@ -1,0 +1,32 @@
+# Standalone variant for machines where bunkai-explorer-mocap-studio base image
+# is not available locally (installs MediaPipe/OpenCV/FastAPI from PyPI).
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    "numpy<2.0.0" \
+    "protobuf<5.0.0" \
+    "mediapipe==0.10.21" \
+    opencv-python-headless \
+    fastapi \
+    uvicorn
+
+COPY app ./app
+COPY main.py ./main.py
+COPY models ./models
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    KATA_MODELS_DIR=/app/models
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=5 \
+    CMD curl -fsS http://localhost:8000/ai-kata/health || exit 1
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

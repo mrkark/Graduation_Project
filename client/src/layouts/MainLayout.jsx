@@ -231,6 +231,7 @@ export default function MainLayout() {
   // Избегаем двойного подсчета: нерассмотренные заявки уже посчитаны в incomingRequestsCount
   const otherUnreadCount = unreadNotifications.filter((n) => n.type !== 'friend_request').length;
   const totalUnreadCount = incomingRequestsCount + otherUnreadCount;
+  const unreadChatCount = unreadNotifications.filter((n) => n.type === 'message').length;
 
   return (
     <div className="site-shell">
@@ -260,6 +261,9 @@ export default function MainLayout() {
             <NavLink to="/bunkai" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Бункай</span>
             </NavLink>
+            <NavLink to="/kata-ai" className={({ isActive }) => `navbar__link navbar__link--ai ${isActive ? 'active' : ''}`}>
+              <span className="navbar__link-title">AI Ката</span>
+            </NavLink>
             <NavLink to="/karate-studio" className={({ isActive }) => `navbar__link navbar__link--desktop-only ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Мокап 3D</span>
             </NavLink>
@@ -269,25 +273,12 @@ export default function MainLayout() {
             <NavLink to="/bunkai/new" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
               <span className="navbar__link-title">Студия</span>
             </NavLink>
-            <NavLink to="/chat" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
-              <span className="navbar__link-title">Чат</span>
-            </NavLink>
           </nav>
 
           {/* Действия пользователя справа */}
           <div className="navbar__actions">
             {user ? (
               <>
-                {/* Задача 41: быстрый переход в чаты в блоке действий */}
-                <Link
-                  to="/chat"
-                  className="navbar__chat-quick-btn"
-                  title="Перейти в сообщения Додзё"
-                  aria-label="Сообщения Додзё"
-                >
-                  <MessageSquare size={17} className="navbar__chat-quick-icon" />
-                </Link>
-
                 {/* Задача 39: Иконка уведомлений у иконки профиля */}
                 <div className="navbar__notifications-wrap" ref={notificationsRef}>
                   <button
@@ -419,10 +410,16 @@ export default function MainLayout() {
                     aria-expanded={userDropdownOpen}
                   >
                     <span className="navbar__user-avatar-mini">
-                      {user.Avatar_URL ? (
-                        <img src={user.Avatar_URL} alt="" className="navbar__user-img" />
-                      ) : (
-                        <span>{(user.Display_Name || user.Username)[0].toUpperCase()}</span>
+                      <span>{(user.Display_Name || user.Username || '?')[0].toUpperCase()}</span>
+                      {user.Avatar_URL && (
+                        <img
+                          src={user.Avatar_URL}
+                          alt=""
+                          className="navbar__user-img"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
                       )}
                     </span>
                     <span className="navbar__user-name">{user.Display_Name || user.Username}</span>
@@ -507,6 +504,9 @@ export default function MainLayout() {
               <NavLink to="/bunkai" className="mobile-drawer__link">
                 <span>Разборы бункай</span>
               </NavLink>
+              <NavLink to="/kata-ai" className="mobile-drawer__link">
+                <span>AI-разбор ката</span>
+              </NavLink>
               <NavLink to="/bunkai/new" className="mobile-drawer__link">
                 <span>Студия бункай</span>
               </NavLink>
@@ -517,7 +517,7 @@ export default function MainLayout() {
                     <span>Мой профиль</span>
                   </NavLink>
                   <NavLink to="/chat" className="mobile-drawer__link">
-                    <span>Сообщения</span>
+                    <span>Сообщения (Чат)</span>
                   </NavLink>
                   <NavLink to="/friends" className="mobile-drawer__link">
                     <span>Соратники</span>
@@ -585,6 +585,22 @@ export default function MainLayout() {
         </div>
       )}
 
+      {/* Плавающая кнопка чата в правом нижнем углу сайта */}
+      {user && (
+        <Link
+          to="/chat"
+          className={`chat-fab ${location.pathname === '/chat' ? 'is-active' : ''}`}
+          aria-label="Открыть чат Додзё"
+          title="Чат Додзё"
+        >
+          <MessageSquare size={23} />
+          <span className="chat-fab__tooltip">Чат</span>
+          {unreadChatCount > 0 && (
+            <span className="chat-fab__badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>
+          )}
+        </Link>
+      )}
+
       {/* АРХИТЕКТУРНЫЙ ФУТЕР В СТИЛИСТИКЕ ТРАДИЦИОННОГО ДОДЗЁ ХОНБУ */}
       <footer className="dojo-footer">
         <div className="dojo-footer__beam-top" />
@@ -620,6 +636,7 @@ export default function MainLayout() {
               </h4>
               <ul className="dojo-footer__list">
                 <li><Link to="/kata">Атлас 26 Ката (型)</Link></li>
+                <li><Link to="/kata-ai">AI-разбор ката по видео (解析)</Link></li>
                 <li><Link to="/bunkai">Боевые сценарии Бункай (分解)</Link></li>
                 <li><Link to="/karate-studio" className="footer-desktop-link">Мокап 3D (Каратэ Студия · ПК)</Link></li>
                 <li><Link to="/bunkai/new">Мастерская симуляции боя</Link></li>

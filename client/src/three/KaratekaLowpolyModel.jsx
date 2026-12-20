@@ -13,6 +13,7 @@ import {
   hasRootDisplacement,
   synthesizeReiBowClip,
   synthesizeKumiteKamaeClips,
+  mirrorClipLeftRight,
 } from './modularAnimationEngine.js';
 import { generateUnsuJump360Clip, fetchAndConvertMocapClip } from './customMotionManager.js';
 import { resolveComposedClip } from './kataCompositionEngine.js';
@@ -441,16 +442,26 @@ function registerRawV4Clips(rawAnimations) {
     });
     if (reiBowClip) rawV4Cache.set('rei_bow', reiBowClip);
   }
-  // Однократный медленный выход в боевую стойку кумитэ (Камаэ) и её удержание
+  // Однократный медленный выход в боевую стойку Миги-камаэ (правая нога и рука впереди) и её удержание
   if (rawV4Cache.has('idle_shizentai') && rawV4Cache.has('stance_moto_left')) {
     const { enterClip, holdClip } = synthesizeKumiteKamaeClips({
       idleClip: rawV4Cache.get('idle_shizentai'),
       motoClip: rawV4Cache.get('stance_moto_left'),
       enterDuration: 3.8,
-      holdDuration: 3.4,
+      holdDuration: 3.8,
+      enterName: 'hidari_kamae_enter',
+      holdName: 'hidari_kamae',
     });
-    if (enterClip) rawV4Cache.set('kumite_kamae_enter', enterClip);
-    if (holdClip) rawV4Cache.set('kumite_kamae', holdClip);
+    // Исходная синтезированная стойка — Хидари-камаэ (левая нога впереди).
+    // Зеркалим её в каноническую Миги-камаэ для главной 3D-сцены.
+    if (enterClip) {
+      const migiEnter = mirrorClipLeftRight(enterClip, 'kumite_kamae_enter');
+      if (migiEnter) rawV4Cache.set('kumite_kamae_enter', migiEnter);
+    }
+    if (holdClip) {
+      const migiHold = mirrorClipLeftRight(holdClip, 'kumite_kamae');
+      if (migiHold) rawV4Cache.set('kumite_kamae', migiHold);
+    }
   }
 
   rawV4Cache.forEach((rawClip, key) => {

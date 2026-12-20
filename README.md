@@ -119,6 +119,23 @@
 
 ---
 
+### 🥋 AI Kata Analyzer (отдельный контейнер `bunkai-explorer-kata-ai`)
+* Анализ исполнения ката Шотокан по видео: все **26 ката**, общая техническая оценка 0–100, автоопределение ката (с опциональной фиксацией `kata`), подсказки и структурированные ошибки — расхождения схемы по времени и фазе эталона (`issues.scheme`) и недочёты исполнения (`issues.execution`: стойки, корпус, руки, равновесие, кимэ, перемещения, пластика/тайминг).
+* **Устойчивость к ракурсу:** MediaPipe Pose извлекает 3D-скелет (`x,y,z`); модель обучена с 3D-аугментацией по рысканью (0° и ±45°), а при анализе подбирается поправка камеры (кандидаты ±45°, ±22.5°, 0°) по DTW-шаблонам — видео с камеры под углом ~45° компенсируется до фронтального вида.
+* **6 компонентов оценки:** `expert_normality` (30%), `template_similarity` (20%), `full_sequence_similarity` (10%), `biomechanics` (15%), `kime` (15% — акцент, торможение и фиксация формы), `movement` (10% — шаги, амплитуда и траектории рук).
+* Работает в **отдельном контейнере `bunkai-explorer-kata-ai`** (сервис `kata-ai` в `docker-compose.yml`, FastAPI + MediaPipe + OpenCV): код в `kata-ai/app/` и `kata-ai/main.py`, модели в `kata-ai/models/`.
+* API доступен напрямую на порту `8100`, через Vite (`/ai-kata`), Nginx (порты `80`/`8080`) и HTTPS-шлюз (`8443`):
+  * `GET /ai-kata/health` — статус моделей;
+  * `GET /ai-kata/model-info` — карточки моделей и банка эталонов;
+  * `POST /ai-kata/analyze?filename=kata.mp4&max_seconds=90&kata=Kanku%20Dai` — body: raw binary видео (`Content-Type: video/mp4`).
+
+```bash
+curl -X POST "http://localhost:8100/ai-kata/analyze?filename=kata.mp4&max_seconds=30&kata=Heian%20Shodan" \
+  -H "Content-Type: video/mp4" --data-binary @clip.mp4
+```
+
+---
+
 ### 💬 Real-Time Сообщество, Соратники и Залы Додзё
 * **Общий чат Додзё**, **чаты клубов (Додзё)** и **приватные диалоги 1-на-1** на базе **Socket.IO** с JWT-аутентификацией и индикаторами набора текста.
 * **Система соратников (друзей)**: поиск пользователей, отправка/принятие/отклонение заявок, уведомления в реальном времени.
@@ -233,13 +250,14 @@ docker compose up -d --build
 npm run docker:up
 ```
 
-Поднимаются 6 контейнеров:
+Поднимаются 7 контейнеров:
 1. `bunkai-explorer-mssql` — Microsoft SQL Server 2025 (порт `1433`)
 2. `bunkai-explorer-server` — Node.js Express + Socket.IO API (порт `5000`)
 3. `bunkai-explorer-client` — React + Three.js фронтенд (порт `5173`)
 4. `bunkai-explorer-nginx` — Nginx Reverse Proxy & HTTP Cache (порты `80`, `8080`)
 5. `bunkai-explorer-gateway` — локальный HTTPS-шлюз для камер смартфонов (порт `8443`)
 6. `bunkai-explorer-mocap-studio` — Python AI MoCap Studio (порты `8000`, `8088`)
+7. `bunkai-explorer-kata-ai` — отдельный AI Kata Analyzer (порт `8100` → `8000`, также `/ai-kata` через Nginx/Vite/gateway)
 
 * **Основной вход (Nginx Production + Cache):** `http://localhost` (или `http://localhost:8080`)
 * **Dev-сервер Vite (HMR):** `http://localhost:5173`

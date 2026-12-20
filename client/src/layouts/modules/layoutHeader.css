@@ -302,6 +302,7 @@
 }
 
 .navbar__user-avatar-mini {
+  position: relative;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -318,6 +319,8 @@
 }
 
 .navbar__user-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

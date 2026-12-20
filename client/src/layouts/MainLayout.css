@@ -7,4 +7,5 @@
 @import './modules/layoutNotifications.css';
 @import './modules/layoutToast.css';
 @import './modules/layoutMobile.css';
+@import './modules/layoutChatFab.css';
 @import './modules/layoutFooter.css';

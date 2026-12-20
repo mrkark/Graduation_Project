@@ -89,7 +89,11 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // Статика загруженных файлов (аватары/видео/превью) — раздел 16 ТЗ
 const fs = require('fs');
-const uploadsPath = path.join(__dirname, '..', 'uploads');
+// Локальный запуск: server/src/app.js -> <project>/uploads (общая папка с client public и docker-volume).
+// Docker: /app/src/app.js -> /app/uploads (смонтированный volume).
+const rootUploadsPath = path.join(__dirname, '..', '..', 'uploads');
+const serverUploadsPath = path.join(__dirname, '..', 'uploads');
+const uploadsPath = fs.existsSync(rootUploadsPath) ? rootUploadsPath : serverUploadsPath;
 if (!fs.existsSync(uploadsPath)) {
   fs.mkdirSync(uploadsPath, { recursive: true });
 }

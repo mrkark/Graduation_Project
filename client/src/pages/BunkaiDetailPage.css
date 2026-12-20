@@ -531,3 +531,19 @@
   text-overflow: ellipsis;
 }
 
+
+/* Mobile overflow guard: allow workbench grid items to shrink below canvas min-content */
+@media (max-width: 1080px) {
+  .bunkai-workbench-detail { grid-template-columns: minmax(0, 1fr) !important; }
+  .bunkai-workbench-detail__stage,
+  .bunkai-rail,
+  .bunkai-workbench-detail__stage > div { min-width: 0 !important; width: 100% !important; max-width: 100% !important; }
+  .bunkai-workbench-detail__stage > * { max-width: 100%; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .bunkai-detail__title { overflow-wrap: anywhere; }
+  .bunkai-detail__arena-roles { flex-wrap: wrap; gap: 0.4rem; }
+  .bunkai-workbench-detail__stage canvas { max-width: 100% !important; }
+  .bunkai-detail__actions { flex-wrap: wrap; }
+  .bunkai-detail__actions .btn { flex: 1 1 auto; justify-content: center; }
+}

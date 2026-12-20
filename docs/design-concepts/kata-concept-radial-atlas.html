@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Kata Concept — Radial Tatami Atlas</title>
+<link rel="stylesheet" href="concept.css">
+<style>
+  .radial-layout { background: radial-gradient(circle at 53% 46%, rgba(216,174,86,.06), transparent 46%), var(--bg); }
+  .rail-title em { display: block; color: var(--gold-soft); font-style: normal; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">虎</div>
+    <div><div class="brand-name">BUNKAI EXPLORER</div><div class="brand-sub">松濤館流 · 空手道</div></div>
+  </div>
+  <nav class="nav">
+    <span>Главная</span><span class="active">Ката</span><span>Бункай</span><span>Мокап 3D</span><span>Додзё</span><span>Студия</span>
+  </nav>
+  <div class="top-actions">
+    <div class="icon-pill">◉</div>
+    <div class="user-pill"><span class="user-dot">А</span><span>Администратор</span></div>
+  </div>
+</header>
+
+<div class="page radial-layout">
+  <aside class="rail">
+    <div>
+      <div class="eyebrow">Шотокан каратэдо · канон 26 форм</div>
+      <h1 class="rail-title">Атлас<br>26 Ката<em>円環図</em></h1>
+    </div>
+    <p class="rail-copy">Не сетка карточек, а живой компас школы: 26 форм на кольце эмбусэн, от белого пояса до мастерских дан.</p>
+    <div class="search">Поиск ката или кандзи…</div>
+    <div class="chapter-list">
+      <div class="chapter-item active"><span>Все 26 ката</span><span class="count">26</span></div>
+      <div class="chapter-item"><span>Хэйан · базовые</span><span class="count">05</span></div>
+      <div class="chapter-item"><span>Сэнтэй · главные</span><span class="count">04</span></div>
+      <div class="chapter-item"><span>Юданся · высшие</span><span class="count">17</span></div>
+      <div class="chapter-item"><span>♥ Избранное</span><span class="count">03</span></div>
+    </div>
+    <div class="rail-foot">
+      <div class="eyebrow">Градация оби</div>
+      <div class="belt-dots"><span style="background:#efeae1"></span><span style="background:#d9a426"></span><span style="background:#2e7d4b"></span><span style="background:#2b66a1"></span><span style="background:#c9332b"></span><span style="background:#824d25"></span><span style="background:#171411"></span></div>
+      <div class="tiny-note">Фильтры сведены к поиску, главе канона и одному селектору пояса — всё остальное решает само кольцо.</div>
+    </div>
+  </aside>
+
+  <div class="wheel-wrap">
+    <div class="wheel" id="wheel">
+      <div class="wheel-ring r1"></div>
+      <div class="wheel-ring r2"></div>
+      <div class="wheel-ring r3"></div>
+      <div class="wheel-arc" style="background:conic-gradient(from -90deg, rgba(201,51,43,.78) 0 3.846%, rgba(216,174,86,.55) 3.846% 23.076%, rgba(63,184,132,.5) 23.076% 30.769%, rgba(43,102,161,.55) 30.769% 38.461%, rgba(201,51,43,.55) 38.461% 46.153%, rgba(130,77,37,.62) 46.153% 80.769%, rgba(148,140,128,.6) 80.769% 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));"></div>
+      <div class="wheel-center">
+        <img src="../../client/public/images/kata/kata_heian_shodan.jpg" alt="Хэйан Шодан">
+        <div class="wheel-center-label">
+          <div class="name">Хэйан Шодан</div>
+          <div class="meta">平安初段 · 01 / 26 · 21 ШАГ</div>
+        </div>
+      </div>
+      <div class="arc-label" style="transform:translate(-50%,-50%) translateY(-278px);">Хэйан · 5</div>
+      <div class="arc-label" style="transform:translate(-50%,-50%) rotate(90deg) translateY(-278px) rotate(-90deg);">Сэнтэй · 4</div>
+      <div class="arc-label" style="transform:translate(-50%,-50%) rotate(180deg) translateY(-278px) rotate(-180deg);">Юданся · 17</div>
+      <div class="arc-label" style="transform:translate(-50%,-50%) rotate(-90deg) translateY(-278px) rotate(90deg);">Эмбусэн</div>
+    </div>
+    <div class="wheel-caption"><span><b>Клик по сектору</b> — фокус ката</span><span>Прокрутка / перетаскивание кольца</span><span>26 форм · 7 рангов</span></div>
+  </div>
+
+  <aside class="detail-card">
+    <div class="detail-top">
+      <span class="eyebrow">Фокус · 01 / 26</span>
+      <span class="seal">平安</span>
+    </div>
+    <h2 class="detail-title">Хэйан Шодан<small>平安初段 · Heian Shodan</small></h2>
+    <div class="belt-line"></div>
+    <p class="detail-desc">Первая каноническая форма спокойствия: гэдан-барай, агэ-укэ, ой-цуки и развороты по I-образному эмбусэн.</p>
+    <div class="stats-row">
+      <div class="stat-box"><b>21</b><span>шаг</span></div>
+      <div class="stat-box"><b>9–7 кю</b><span>белый пояс</span></div>
+      <div class="stat-box"><b>3D</b><span>симуляция</span></div>
+    </div>
+    <div class="detail-actions">
+      <a class="btn btn-gold" href="#">Открыть в 3D Додзё →</a>
+      <a class="btn btn-subtle" href="#">Смотреть разборы Бункай</a>
+    </div>
+    <div class="tiny-note">Кольцо заменяет 3 ряда фильтров и 26 одинаковых карточек: форма читается как часть канона, а не как товар в каталоге.</div>
+  </aside>
+
+  <div class="concept-badge">Концепт A · Радиальный атлас татами · 1440 × 900</div>
+</div>
+
+<a class="fab" href="#" aria-label="Чат">◌</a>
+
+<script>
+  const wheel = document.getElementById('wheel');
+  for (let i = 0; i < 26; i++) {
+    const angle = (360 / 26) * i;
+    const t = document.createElement('div');
+    t.className = 'tick' + (i === 0 ? ' active' : (i % 5 === 0 ? ' big' : ''));
+    t.style.transform = `rotate(${angle}deg)`;
+    t.innerHTML = '<i></i>';
+    wheel.appendChild(t);
+  }
+</script>
+</body>
+</html>
