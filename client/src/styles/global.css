@@ -24,8 +24,8 @@ body {
   overflow-x: clip;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(59, 95, 143, 0.14) 0%, transparent 65%),
-    linear-gradient(180deg, #0b1017 0%, #080c12 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(5, 150, 105, 0.14) 0%, transparent 65%),
+    linear-gradient(180deg, #090b0a 0%, #070908 100%);
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -44,13 +44,13 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0d131b;
+  background: #0c0f0e;
   border-left: 1px solid var(--border-subtle);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #243244;
-  border: 2px solid #0d131b;
+  background: #232b27;
+  border: 2px solid #0c0f0e;
   border-radius: var(--radius-xs);
 }
 
@@ -145,19 +145,19 @@ a:hover {
   position: relative;
 }
 
-/* Основная кнопка (чистый хлопок каратэги на ночном индиго) */
+/* Основная кнопка (нефрит Хисуи на глубоком угле) */
 .btn-primary {
-  background: var(--text-primary);
+  background: var(--accent-jade);
   color: var(--text-ink);
-  border: 1px solid #ffffff;
-  box-shadow: 0 4px 16px rgba(4, 8, 14, 0.45), 0 0 18px rgba(143, 168, 198, 0.16);
+  border: 1px solid #34d399;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 20px rgba(16, 185, 129, 0.22);
 }
 
 .btn-primary:hover {
-  background: #ffffff;
-  color: #0b1017;
-  border-color: #ffffff;
-  box-shadow: var(--glow-gold);
+  background: #34d399;
+  color: #07120e;
+  border-color: #6ee7b7;
+  box-shadow: 0 6px 24px rgba(16, 185, 129, 0.36);
   transform: translateY(-1px);
 }
 
@@ -203,18 +203,18 @@ a:hover {
   color: var(--gold-bright);
 }
 
-/* Светлая платиновая акцентная кнопка */
+/* Нефритовая акцентная кнопка */
 .btn-gold {
-  background: var(--text-primary);
+  background: var(--accent-jade);
   color: var(--text-ink);
-  border: 1px solid #ffffff;
+  border: 1px solid #34d399;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(111, 149, 198, 0.2);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.26);
 }
 
 .btn-gold:hover {
-  background: #ffffff;
-  box-shadow: var(--glow-gold);
+  background: #34d399;
+  box-shadow: 0 6px 24px rgba(16, 185, 129, 0.36);
   transform: translateY(-1px);
 }
 
@@ -249,8 +249,8 @@ select, .custom-select {
   font-size: 0.92rem;
   color: var(--text-primary);
   background-color: var(--bg-surface);
-  /* Серебряная японская стрелка */
-  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%239cb1c9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Нефритовая стрелка */
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%235ed9a9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1.1rem center;
   border: 1px solid var(--border);
@@ -272,7 +272,7 @@ select:focus, .custom-select:focus {
   outline: none;
   border-color: var(--gold);
   background-color: var(--bg-surface);
-  box-shadow: 0 0 0 1px var(--gold-soft), 0 3px 14px rgba(59, 95, 143, 0.28);
+  box-shadow: 0 0 0 1px var(--gold-soft), 0 3px 14px rgba(5, 150, 105, 0.28);
 }
 
 select:disabled, .custom-select:disabled {
@@ -283,7 +283,7 @@ select:disabled, .custom-select:disabled {
 
 /* Оформление опций выпадающего списка */
 select option {
-  background-color: #111822;
+  background-color: #131715;
   color: var(--text-primary);
   padding: 0.75rem 1rem;
   font-size: 0.92rem;
@@ -322,15 +322,15 @@ textarea {
 input:not([type='checkbox']):not([type='radio']):hover,
 textarea:hover {
   border-color: var(--border-highlight);
-  background: #16202d;
+  background: #181e1b;
 }
 
 input:not([type='checkbox']):not([type='radio']):focus,
 textarea:focus {
   outline: none;
   border-color: var(--gold-soft);
-  background: #141d29;
-  box-shadow: 0 0 0 1px var(--gold-soft), 0 2px 12px rgba(59, 95, 143, 0.26);
+  background: #161c19;
+  box-shadow: 0 0 0 1px var(--gold-soft), 0 2px 12px rgba(5, 150, 105, 0.26);
 }
 
 input::placeholder, textarea::placeholder {
@@ -366,7 +366,7 @@ input::placeholder, textarea::placeholder {
 
 /* Панель со стилизацией под пергамент васи */
 .washi-panel {
-  background: #131c28;
+  background: #141917;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
@@ -526,7 +526,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .lazy-section--placeholder {
-  background: rgba(17, 24, 34, 0.4);
+  background: rgba(19, 23, 21, 0.4);
   border-radius: var(--radius-md, 8px);
   overflow: hidden;
 }
@@ -538,7 +538,7 @@ input::placeholder, textarea::placeholder {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(111, 149, 198, 0.06) 50%,
+    rgba(16, 185, 129, 0.06) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   background-size: 200% 100%;
@@ -573,7 +573,7 @@ input::placeholder, textarea::placeholder {
 .dojo-spinner {
   width: 28px;
   height: 28px;
-  border: 2.5px solid rgba(156, 177, 201, 0.2);
+  border: 2.5px solid rgba(16, 185, 129, 0.2);
   border-top-color: var(--gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;

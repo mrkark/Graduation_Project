@@ -1,0 +1,431 @@
+/* ==========================================================================
+   BUNKAI CINEMA + GRID — Charcoal & Jade (炭と翡翠)
+   Full-width cinematic featured duel stage + compact toolbar + 16:9 card grid
+   ========================================================================== */
+
+.bc-page {
+  padding-top: 0.4rem;
+  padding-bottom: 3.5rem;
+}
+
+/* ── Full-width Cinematic Hero Showcase ──────────────────────────────────── */
+.bc-hero {
+  position: relative;
+  min-height: clamp(340px, 48vh, 460px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--gold-border);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.65);
+}
+
+.bc-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 36%;
+  filter: saturate(0.7) contrast(1.06) brightness(0.72);
+  transition: transform 0.6s ease;
+}
+
+.bc-hero:hover .bc-hero__bg { transform: scale(1.025); }
+
+.bc-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(9, 11, 10, 0.96) 0%, rgba(9, 11, 10, 0.78) 44%, rgba(9, 11, 10, 0.22) 100%),
+    linear-gradient(0deg, rgba(9, 11, 10, 0.94) 0%, transparent 55%);
+}
+
+.bc-hero__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: clamp(1.3rem, 3.2vw, 2.6rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.bc-hero__copy {
+  max-width: 620px;
+  min-width: 0;
+}
+
+.bc-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.bc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-highlight);
+  background: rgba(9, 11, 10, 0.65);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  backdrop-filter: blur(6px);
+}
+
+.bc-pill--red {
+  border-color: rgba(209, 56, 48, 0.45);
+  color: #f29d98;
+}
+
+.bc-hero__title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #f2f5f3;
+}
+
+.bc-hero__desc {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bc-hero__duel {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.bc-hero__duel strong { color: var(--text-primary); font-weight: 600; }
+
+.bc-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.bc-hero__pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 999px;
+  background: rgba(9, 11, 10, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.bc-pager-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.bc-pager-btn:hover { border-color: var(--accent-jade); color: var(--gold-bright); }
+
+.bc-pager-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--gold-soft);
+  min-width: 48px;
+  text-align: center;
+}
+
+/* ── Compact Filter Toolbar ──────────────────────────────────────────────── */
+.bc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  margin-bottom: 1.5rem;
+}
+
+.bc-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.bc-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  height: 38px;
+  flex: 1 1 210px;
+  max-width: 280px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-canvas);
+}
+
+.bc-search:focus-within { border-color: var(--accent-jade); }
+
+.bc-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+.bc-search input:focus { outline: none; }
+
+.bc-search__clear {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+}
+
+.bc-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.bc-chip {
+  height: 34px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+.bc-chip:hover { border-color: var(--border-highlight); color: var(--text-primary); }
+.bc-chip.is-active {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: var(--accent-jade);
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.bc-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.bc-select {
+  height: 38px !important;
+  padding: 0 2.1rem 0 0.75rem !important;
+  width: auto !important;
+  min-width: 150px;
+  font-size: 0.78rem !important;
+  border-radius: 8px !important;
+}
+
+/* ── Clean 16:9 Card Grid ────────────────────────────────────────────────── */
+.bc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.bc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bc-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-border);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+}
+
+.bc-card.is-active {
+  border-color: var(--accent-jade);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.bc-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.bc-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.8) brightness(0.88);
+  transition: transform 0.38s ease, filter 0.3s ease;
+}
+
+.bc-card:hover .bc-card__media img {
+  transform: scale(1.06);
+  filter: saturate(0.95) brightness(0.96);
+}
+
+.bc-card__media-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 11, 10, 0.08) 0%, rgba(9, 11, 10, 0.66) 100%);
+}
+
+.bc-card__top {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-card__fav {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 11, 10, 0.66);
+  color: #f2f5f3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.bc-card__fav:hover { border-color: #d13830; }
+
+.bc-card__body {
+  flex: 1;
+  padding: 1rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.bc-card__meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.bc-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.bc-card__desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bc-card__foot {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.bc-card__open {
+  color: var(--gold-soft);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.bc-card__open:hover { color: var(--gold-bright); }
+
+.bc-empty {
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .bc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .bc-hero { min-height: 360px; }
+  .bc-grid { grid-template-columns: 1fr; }
+  .bc-search { max-width: none; width: 100%; }
+  .bc-bar__right { width: 100%; flex-direction: column; align-items: stretch; }
+  .bc-select { width: 100% !important; min-width: 0; }
+  .bc-bar__right .btn { width: 100%; justify-content: center; }
+}

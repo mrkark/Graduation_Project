@@ -90,9 +90,9 @@ export default function HeroVideoStage() {
 
       {/* Тонкая рамка HUD без WebGL */}
       <svg className="hero-dojo__vector-hud" viewBox="0 0 632 424" fill="none" aria-hidden="true">
-        <path d="M 24 44 L 24 24 L 44 24" stroke="#c8d6e6" strokeOpacity="0.68" strokeWidth="1.5" />
-        <path d="M 24 380 L 24 400 L 44 400" stroke="#c8d6e6" strokeOpacity="0.68" strokeWidth="1.5" />
-        <path d="M 588 400 L 608 400 L 608 380" stroke="#c8d6e6" strokeOpacity="0.68" strokeWidth="1.5" />
+        <path d="M 24 44 L 24 24 L 44 24" stroke="#10b981" strokeOpacity="0.68" strokeWidth="1.5" />
+        <path d="M 24 380 L 24 400 L 44 400" stroke="#10b981" strokeOpacity="0.68" strokeWidth="1.5" />
+        <path d="M 588 400 L 608 400 L 608 380" stroke="#10b981" strokeOpacity="0.68" strokeWidth="1.5" />
       </svg>
 
       {/* Верхний левый бейдж */}

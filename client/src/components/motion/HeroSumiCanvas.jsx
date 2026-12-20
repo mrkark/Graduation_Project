@@ -69,12 +69,11 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
       const baseR = Math.min(width * 0.34, height * 0.39);
       if (baseR < 10) return;
 
-      // 1. Deep Aizome indigo wash behind the figure
+      // 1. Subtle emerald-jade wash behind the figure
       const wash = ctx.createRadialGradient(cx, cy, baseR * 0.12, cx, cy, baseR * 1.95);
-      wash.addColorStop(0, 'rgba(72, 114, 170, 0.16)');
-      wash.addColorStop(0.42, 'rgba(32, 56, 92, 0.10)');
-      wash.addColorStop(0.75, 'rgba(201, 59, 50, 0.022)');
-      wash.addColorStop(1, 'rgba(11, 16, 23, 0)');
+      wash.addColorStop(0, 'rgba(16, 185, 129, 0.13)');
+      wash.addColorStop(0.45, 'rgba(5, 150, 105, 0.06)');
+      wash.addColorStop(1, 'rgba(9, 11, 10, 0)');
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, width, height);
 
@@ -94,8 +93,8 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
         ctx.lineCap = 'round';
         ctx.lineWidth = (baseR * 0.028) * mark.width;
         ctx.strokeStyle = idx < 6
-          ? `rgba(238, 242, 246, ${mark.alpha * 0.55})`
-          : `rgba(201, 59, 50, ${mark.alpha * 0.95})`;
+          ? `rgba(242, 245, 243, ${mark.alpha * 0.42})`
+          : `rgba(16, 185, 129, ${mark.alpha * 0.72})`;
         ctx.stroke();
       });
       // dry-brush tail at the gap of the enso
@@ -103,7 +102,7 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
       ctx.beginPath();
       ctx.arc(0, 0, ensoR * 1.015, tailAngle, tailAngle + 0.16);
       ctx.lineWidth = baseR * 0.045;
-      ctx.strokeStyle = 'rgba(238, 242, 246, 0.07)';
+      ctx.strokeStyle = 'rgba(242, 245, 243, 0.07)';
       ctx.stroke();
       ctx.restore();
 
@@ -120,16 +119,16 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
         const pulse = 0.72 + 0.28 * Math.sin(t * 0.55 + i * 1.7);
         const a0 = a.start + t * a.speed;
         const grad = ctx.createLinearGradient(-a.r, -a.r, a.r, a.r);
-        grad.addColorStop(0, `rgba(111, 149, 198, 0)`);
-        grad.addColorStop(0.35, `rgba(220, 231, 243, ${a.alpha * pulse})`);
-        grad.addColorStop(0.72, `rgba(92, 134, 186, ${a.alpha * pulse * 0.85})`);
-        grad.addColorStop(1, `rgba(111, 149, 198, 0)`);
+        grad.addColorStop(0, `rgba(16, 185, 129, 0)`);
+        grad.addColorStop(0.35, `rgba(167, 243, 208, ${a.alpha * pulse})`);
+        grad.addColorStop(0.72, `rgba(52, 211, 153, ${a.alpha * pulse * 0.85})`);
+        grad.addColorStop(1, `rgba(16, 185, 129, 0)`);
         ctx.beginPath();
         ctx.arc(0, 0, a.r, a0, a0 + a.len);
         ctx.lineCap = 'round';
         ctx.lineWidth = a.width;
         ctx.strokeStyle = grad;
-        ctx.shadowColor = 'rgba(92, 134, 186, 0.55)';
+        ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
         ctx.shadowBlur = 12;
         ctx.stroke();
       });
@@ -147,7 +146,7 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
       ];
       ctx.save();
       ctx.lineWidth = 0.8;
-      ctx.strokeStyle = 'rgba(156, 177, 201, 0.14)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
       ctx.beginPath();
       points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.closePath();
@@ -162,9 +161,9 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
       const lx = p0.x + (p1.x - p0.x) * local;
       const ly = p0.y + (p1.y - p0.y) * local;
       const trail = ctx.createRadialGradient(lx, ly, 0, lx, ly, 36);
-      trail.addColorStop(0, 'rgba(220, 231, 243, 0.42)');
-      trail.addColorStop(0.35, 'rgba(156, 177, 201, 0.14)');
-      trail.addColorStop(1, 'rgba(156, 177, 201, 0)');
+      trail.addColorStop(0, 'rgba(167, 243, 208, 0.42)');
+      trail.addColorStop(0.35, 'rgba(16, 185, 129, 0.14)');
+      trail.addColorStop(1, 'rgba(16, 185, 129, 0)');
       ctx.fillStyle = trail;
       ctx.beginPath();
       ctx.arc(lx, ly, 36, 0, Math.PI * 2);
@@ -176,8 +175,8 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = isLit ? 'rgba(156, 177, 201, 0.72)' : 'rgba(17, 24, 34, 0.85)';
-        ctx.strokeStyle = isLit ? 'rgba(220, 231, 243, 0.65)' : 'rgba(156, 177, 201, 0.30)';
+        ctx.fillStyle = isLit ? 'rgba(16, 185, 129, 0.72)' : 'rgba(19, 23, 21, 0.85)';
+        ctx.strokeStyle = isLit ? 'rgba(167, 243, 208, 0.65)' : 'rgba(16, 185, 129, 0.30)';
         ctx.lineWidth = 1;
         const size = 4;
         ctx.fillRect(-size / 2, -size / 2, size, size);
@@ -198,8 +197,8 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
         ctx.beginPath();
         ctx.arc(px, py, d.r, 0, Math.PI * 2);
         ctx.fillStyle = d.warm
-          ? `rgba(180, 201, 224, ${d.alpha * twinkle * 0.85})`
-          : `rgba(238, 242, 246, ${d.alpha * twinkle * 0.42})`;
+          ? `rgba(110, 231, 183, ${d.alpha * twinkle * 0.85})`
+          : `rgba(242, 245, 243, ${d.alpha * twinkle * 0.42})`;
         ctx.fill();
       });
       ctx.restore();
@@ -211,8 +210,8 @@ export default function HeroSumiCanvas({ className = '', paused = false }) {
         const py = height * (((i * 0.219 + t * 0.004) % 1));
         const rr = 26 + (i % 3) * 18;
         const g = ctx.createRadialGradient(px, py, 0, px, py, rr);
-        g.addColorStop(0, 'rgba(238, 242, 246, 0.025)');
-        g.addColorStop(1, 'rgba(238, 242, 246, 0)');
+        g.addColorStop(0, 'rgba(242, 245, 243, 0.025)');
+        g.addColorStop(1, 'rgba(242, 245, 243, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(px, py, rr, 0, Math.PI * 2);

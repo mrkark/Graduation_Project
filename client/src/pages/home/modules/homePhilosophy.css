@@ -20,7 +20,7 @@
   font-family: var(--font-kanji);
   font-size: 7.5rem;
   font-weight: 700;
-  color: rgba(111, 149, 198, 0.04);
+  color: rgba(16, 185, 129, 0.04);
   line-height: 1;
   pointer-events: none;
 }
@@ -30,7 +30,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #182436 0%, #6f95c6 50%, #182436 100%);
+  background: linear-gradient(90deg, #18211d 0%, #10b981 50%, #18211d 100%);
 }
 
 .scroll-banner__roller--top { top: 0; }
@@ -93,7 +93,7 @@
 
 /* Схема осей перемещения (Сихо · 四方) */
 .scroll-banner__axis-box {
-  background: #0e141e;
+  background: #0d100f;
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   padding: 1.5rem;
@@ -135,7 +135,7 @@
 .studio-callout-section {
   background:
     linear-gradient(90deg, var(--shoji-grid) 1px, transparent 1px),
-    linear-gradient(180deg, #111822 0%, #0b1017 100%);
+    linear-gradient(180deg, #131715 0%, #090b0a 100%);
   background-size: 140px 100%, 100% 100%;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);

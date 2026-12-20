@@ -4,8 +4,8 @@
 .atlas-spotlight {
   position: sticky;
   top: 88px;
-  background: #111822;
-  border: 1px solid #40546f;
+  background: #131715;
+  border: 1px solid #1f5e48;
   border-radius: 8px;
   padding: 1.25rem;
   display: flex;
@@ -49,8 +49,8 @@
   position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 6px;
   overflow: hidden;
 }
@@ -70,8 +70,8 @@
   width: 30px;
   height: 30px;
   border-radius: 5px;
-  background: rgba(11, 16, 23, 0.9);
-  border: 1px solid #243244;
+  background: rgba(9, 11, 10, 0.9);
+  border: 1px solid #232b27;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +82,7 @@
 .atlas-spotlight__fav-btn:hover,
 .atlas-spotlight__fav-btn.active {
   border-color: var(--accent-red);
-  background: #261317;
+  background: #241414;
 }
 
 .atlas-spotlight__desc {
@@ -106,8 +106,8 @@
   text-align: center;
   gap: 0.12rem;
   padding: 0.6rem 0.5rem;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 5px;
 }
 

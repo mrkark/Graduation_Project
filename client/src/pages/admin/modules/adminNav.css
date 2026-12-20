@@ -26,7 +26,7 @@
   left: 0;
   width: 90px;
   height: 2px;
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
 }
 
 .admin-page-header__badge {
@@ -37,7 +37,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
   margin-bottom: 0.4rem;
 }
 
@@ -45,8 +45,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--gold, #c8d6e6);
-  box-shadow: 0 0 8px var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
+  box-shadow: 0 0 8px var(--gold, #10b981);
 }
 
 .admin-page-header h1 {
@@ -88,8 +88,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  background: linear-gradient(180deg, #182230 0%, #111822 100%);
-  border: 1px solid rgba(156, 177, 201, 0.28);
+  background: linear-gradient(180deg, #1a201d 0%, #131715 100%);
+  border: 1px solid rgba(16, 185, 129, 0.28);
   border-radius: 8px;
   padding: 0.85rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -121,14 +121,14 @@
 .admin-nav a:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary, #fff);
-  border-color: rgba(156, 177, 201, 0.2);
+  border-color: rgba(16, 185, 129, 0.2);
 }
 
 .admin-nav a.active {
-  background: linear-gradient(90deg, rgba(156, 177, 201, 0.15) 0%, rgba(156, 177, 201, 0.04) 100%);
-  color: var(--gold, #c8d6e6);
-  border: 1px solid rgba(156, 177, 201, 0.4);
-  border-left: 3px solid var(--gold, #c8d6e6);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.04) 100%);
+  color: var(--gold, #10b981);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-left: 3px solid var(--gold, #10b981);
   font-weight: 600;
 }
 

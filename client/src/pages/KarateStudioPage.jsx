@@ -506,31 +506,31 @@ export default function KarateStudioPage() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '2rem 1.5rem',
-        background: '#0b1017',
-        color: '#eef2f6',
+        background: '#090b0a',
+        color: '#f2f5f3',
         textAlign: 'center',
       }}>
         <div style={{
           maxWidth: '520px',
-          background: '#111822',
-          border: '1px solid #243244',
-          borderTop: '3px solid #c8d6e6',
+          background: '#131715',
+          border: '1px solid #232b27',
+          borderTop: '3px solid #10b981',
           borderRadius: '10px',
           padding: '2.5rem 1.8rem',
           boxShadow: '0 16px 44px rgba(0, 0, 0, 0.7)',
         }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.2rem' }}>
-            <Monitor size={56} color="#c8d6e6" />
+            <Monitor size={56} color="#10b981" />
           </div>
-          <h2 style={{ fontSize: '1.55rem', fontWeight: 700, fontFamily: 'var(--font-display)', color: '#c8d6e6', margin: '0 0 0.8rem' }}>
+          <h2 style={{ fontSize: '1.55rem', fontWeight: 700, fontFamily: 'var(--font-display)', color: '#10b981', margin: '0 0 0.8rem' }}>
             Доступно только на компьютерах
           </h2>
-          <p style={{ color: '#b4c0cf', fontSize: '0.95rem', lineHeight: 1.6, margin: '0 0 1.6rem' }}>
+          <p style={{ color: '#b8c4be', fontSize: '0.95rem', lineHeight: 1.6, margin: '0 0 1.6rem' }}>
             Страница <strong>Мокап 3D (Додзё Лаборатория)</strong> предназначена для мониторов ПК и ноутбуков. На смартфонах и планшетах открывайте QR-код камеры.
           </p>
           <div style={{
-            background: 'rgba(156, 177, 201, 0.08)',
-            border: '1px solid rgba(156, 177, 201, 0.3)',
+            background: 'rgba(16, 185, 129, 0.08)',
+            border: '1px solid rgba(16, 185, 129, 0.3)',
             borderRadius: '6px',
             padding: '1rem',
             marginBottom: '1.8rem',
@@ -539,7 +539,7 @@ export default function KarateStudioPage() {
             gap: '10px',
             alignItems: 'flex-start',
           }}>
-            <Smartphone size={20} color="#c8d6e6" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Smartphone size={20} color="#10b981" style={{ flexShrink: 0, marginTop: '2px' }} />
             <p style={{ fontSize: '0.88rem', color: '#f4efe6', margin: 0, lineHeight: 1.5 }}>
               <strong>Как подключить телефон:</strong> откройте эту страницу на ПК и отсканируйте камерой телефона QR-код — телефон сразу подключится как камера захвата!
             </p>
@@ -560,7 +560,7 @@ export default function KarateStudioPage() {
   }
 
   return (
-    <div style={{ width: '100%', height: 'calc(100vh - 70px)', display: 'flex', flexDirection: 'column', background: '#0b1017', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: 'calc(100vh - 70px)', display: 'flex', flexDirection: 'column', background: '#090b0a', overflow: 'hidden' }}>
       
       {/* SINGLE UNIFIED TOP TOOLBAR */}
       <div className="studio-topbar">
@@ -569,9 +569,9 @@ export default function KarateStudioPage() {
           <Link to="/kata" className="studio-btn-back">
             <span>←</span> <span>Ката</span>
           </Link>
-          <span style={{ color: '#243244' }}>|</span>
+          <span style={{ color: '#232b27' }}>|</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Video size={17} color="#c8d6e6" />
+            <Video size={17} color="#10b981" />
             <span className="studio-title-badge">
               MoCap 3D Dojo Lab
             </span>
@@ -801,13 +801,13 @@ export default function KarateStudioPage() {
           <div style={{
             width: '100%',
             maxWidth: '860px',
-            background: 'radial-gradient(ellipse at center, #182230 0%, #0b1017 100%)',
-            border: '1px solid #243244',
+            background: 'radial-gradient(ellipse at center, #1a201d 0%, #090b0a 100%)',
+            border: '1px solid #232b27',
             borderRadius: '8px',
             padding: '14px 18px',
           }}>
             <div style={{ textAlign: 'center', marginBottom: '10px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: '#b4c0cf', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#b8c4be', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                 Нажмите на камеру на схеме, чтобы сгенерировать QR-код:
               </span>
             </div>
@@ -820,24 +820,24 @@ export default function KarateStudioPage() {
                 onClick={() => setSelectedCam('cam1')}
                 className={`studio-t-cam-card cam1 ${selectedCam === 'cam1' ? 'active' : ''}`}
               >
-                <div style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#c8d6e6', boxShadow: '0 0 8px #c8d6e6' }} />
+                <div style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981' }} />
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ color: '#c8d6e6', fontWeight: 800, fontSize: '12px' }}>
+                  <div style={{ color: '#10b981', fontWeight: 800, fontSize: '12px' }}>
                     КАМЕРА 1 (ФРОНТ · 0°)
                   </div>
-                  <div style={{ color: '#74859a', fontSize: '10px' }}>
+                  <div style={{ color: '#7a8a82', fontSize: '10px' }}>
                     Основание T · Во весь рост спереди (X/Y оси, лицо, кулаки)
                   </div>
                 </div>
                 {selectedCam === 'cam1' && (
-                  <span style={{ background: '#c8d6e6', color: '#0b1017', fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                  <span style={{ background: '#10b981', color: '#090b0a', fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
                     ВЫБРАНА
                   </span>
                 )}
               </button>
 
               {/* Vertical connector line */}
-              <div style={{ width: '2px', height: '18px', background: 'linear-gradient(to bottom, #c8d6e6, #40546f)' }} />
+              <div style={{ width: '2px', height: '18px', background: 'linear-gradient(to bottom, #10b981, #1f5e48)' }} />
 
               {/* Middle row: Cam 2 (Left) --- Karateka Center --- Cam 3 (Right) */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', width: '100%', flexWrap: 'wrap' }}>
@@ -847,44 +847,44 @@ export default function KarateStudioPage() {
                   onClick={() => setSelectedCam('cam2')}
                   className={`studio-t-cam-card cam2 ${selectedCam === 'cam2' ? 'active' : ''}`}
                 >
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#eef4fa', boxShadow: '0 0 6px #eef4fa' }} />
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#a7f3d0', boxShadow: '0 0 6px #a7f3d0' }} />
                   <div style={{ textAlign: 'left' }}>
-                    <div style={{ color: '#eef4fa', fontWeight: 800, fontSize: '11.5px' }}>
+                    <div style={{ color: '#a7f3d0', fontWeight: 800, fontSize: '11.5px' }}>
                       КАМЕРА 2 (СЛЕВА · +90°)
                     </div>
-                    <div style={{ color: '#74859a', fontSize: '9.5px' }}>
+                    <div style={{ color: '#7a8a82', fontSize: '9.5px' }}>
                       Левый 3D профиль Z · Заведение за голову
                     </div>
                   </div>
                   {selectedCam === 'cam2' && (
-                    <span style={{ background: '#eef4fa', color: '#0b1017', fontSize: '8.5px', fontWeight: 800, padding: '2px 5px', borderRadius: '4px' }}>
+                    <span style={{ background: '#a7f3d0', color: '#090b0a', fontSize: '8.5px', fontWeight: 800, padding: '2px 5px', borderRadius: '4px' }}>
                       ВЫБРАНА
                     </span>
                   )}
                 </button>
 
                 {/* Horizontal Connector Left */}
-                <div style={{ width: '22px', height: '2px', background: 'linear-gradient(to right, #eef4fa, #c8d6e6)' }} />
+                <div style={{ width: '22px', height: '2px', background: 'linear-gradient(to right, #a7f3d0, #10b981)' }} />
 
                 {/* Center: Dojo Athlete */}
                 <div style={{
-                  background: 'rgba(156, 177, 201, 0.1)',
-                  border: '1px dashed #c8d6e6',
+                  background: 'rgba(16, 185, 129, 0.1)',
+                  border: '1px dashed #10b981',
                   borderRadius: '6px',
                   padding: '6px 14px',
                   textAlign: 'center',
                 }}>
-                  <User size={20} color="#c8d6e6" style={{ margin: '0 auto 2px' }} />
-                  <div style={{ color: '#eef2f6', fontWeight: 800, fontSize: '10.5px' }}>
+                  <User size={20} color="#10b981" style={{ margin: '0 auto 2px' }} />
+                  <div style={{ color: '#f2f5f3', fontWeight: 800, fontSize: '10.5px' }}>
                     Каратист
                   </div>
-                  <div style={{ color: '#c8d6e6', fontSize: '9px' }}>
+                  <div style={{ color: '#10b981', fontSize: '9px' }}>
                     Лицом к Камере 1
                   </div>
                 </div>
 
                 {/* Horizontal Connector Right */}
-                <div style={{ width: '22px', height: '2px', background: 'linear-gradient(to right, #c8d6e6, #c93b32)' }} />
+                <div style={{ width: '22px', height: '2px', background: 'linear-gradient(to right, #10b981, #d13830)' }} />
 
                 {/* Cam 3 Right */}
                 <button
@@ -892,7 +892,7 @@ export default function KarateStudioPage() {
                   onClick={() => setSelectedCam('cam3')}
                   className={`studio-t-cam-card cam3 ${selectedCam === 'cam3' ? 'active' : ''}`}
                 >
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#c93b32', boxShadow: '0 0 6px #c93b32' }} />
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#d13830', boxShadow: '0 0 6px #d13830' }} />
                   <div style={{ textAlign: 'left' }}>
                     <div style={{ color: '#f87171', fontWeight: 800, fontSize: '11.5px' }}>
                       КАМЕРА 3 (СПРАВА · -90°)
@@ -996,15 +996,15 @@ export default function KarateStudioPage() {
                 Чтобы телефон подключался по мобильному интернету (4G/LTE) из другой сети, запустите туннель на компьютере:
                 <div style={{
                   marginTop: '6px',
-                  background: '#0b1017',
-                  border: '1px solid #243244',
+                  background: '#090b0a',
+                  border: '1px solid #232b27',
                   padding: '6px 10px',
                   fontFamily: 'var(--font-mono)',
-                  color: '#eef4fa',
+                  color: '#a7f3d0',
                   fontSize: '11.5px',
                   borderRadius: '6px',
                 }}>
-                  start_mocap_tunnel.bat &nbsp; <span style={{ color: '#74859a' }}>(или node scripts/start-mocap-tunnel.js)</span>
+                  start_mocap_tunnel.bat &nbsp; <span style={{ color: '#7a8a82' }}>(или node scripts/start-mocap-tunnel.js)</span>
                 </div>
               </div>
 
@@ -1017,10 +1017,10 @@ export default function KarateStudioPage() {
                   style={{
                     flex: 1,
                     minWidth: '240px',
-                    background: '#0b1017',
-                    border: '1px solid #243244',
+                    background: '#090b0a',
+                    border: '1px solid #232b27',
                     borderRadius: '6px',
-                    color: '#eef2f6',
+                    color: '#f2f5f3',
                     padding: '6px 10px',
                     fontSize: '11.5px',
                     fontFamily: 'var(--font-mono)',
@@ -1031,7 +1031,7 @@ export default function KarateStudioPage() {
                   onClick={handleSaveTunnelUrl}
                   disabled={isSavingTunnel || !/^https?:\/\//i.test(customTunnelInput.trim())}
                   className="studio-btn-copy idle"
-                  style={{ background: '#c8d6e6', color: '#0b1017', fontWeight: 800 }}
+                  style={{ background: '#10b981', color: '#090b0a', fontWeight: 800 }}
                 >
                   <Check size={11} />
                   <span>{isSavingTunnel ? 'Сохранение...' : 'Применить 4G URL'}</span>
@@ -1046,7 +1046,7 @@ export default function KarateStudioPage() {
             gap: '20px',
             flexWrap: 'wrap',
             maxWidth: '800px',
-            background: '#111822',
+            background: '#131715',
             border: `1px solid ${camDescriptions[selectedCam].badgeColor}55`,
             borderRadius: '8px',
             padding: '14px 18px',
@@ -1157,18 +1157,18 @@ export default function KarateStudioPage() {
       {/* SAVED RECORDING NOTIFICATION TOAST */}
       {lastSavedFile && (
         <div style={{
-          background: 'rgba(156, 177, 201, 0.12)',
-          borderBottom: '1px solid #c8d6e6',
+          background: 'rgba(16, 185, 129, 0.12)',
+          borderBottom: '1px solid #10b981',
           padding: '7px 16px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          color: '#eef2f6',
+          color: '#f2f5f3',
           fontSize: '12px',
           zIndex: 8,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle2 size={15} color="#c8d6e6" />
+            <CheckCircle2 size={15} color="#10b981" />
             <span>
               <strong>Ката анимация сохранена:</strong> {lastSavedFile.filename} ({lastSavedFile.frames || 0} кадров{lastSavedFile.duration ? ', ' + lastSavedFile.duration + ' сек' : ''})
             </span>
@@ -1181,8 +1181,8 @@ export default function KarateStudioPage() {
                 setActiveStudioTab('mixer');
               }}
               style={{
-                background: '#5da89a',
-                color: '#0b1017',
+                background: '#10b981',
+                color: '#090b0a',
                 border: 'none',
                 padding: '4px 10px',
                 borderRadius: '5px',
@@ -1194,15 +1194,15 @@ export default function KarateStudioPage() {
                 gap: '4px',
               }}
             >
-              <Play size={11} fill="#0b1017" />
+              <Play size={11} fill="#090b0a" />
               <span>Воспроизвести в 3D</span>
             </button>
             <a
               href={`/api/record/download/${encodeURIComponent(lastSavedFile.filename)}`}
               download={lastSavedFile.filename}
               style={{
-                background: '#c8d6e6',
-                color: '#0b1017',
+                background: '#10b981',
+                color: '#090b0a',
                 padding: '4px 10px',
                 borderRadius: '5px',
                 fontWeight: 800,
@@ -1219,7 +1219,7 @@ export default function KarateStudioPage() {
             <button
               type="button"
               onClick={() => setLastSavedFile(null)}
-              style={{ background: 'transparent', border: 'none', color: '#74859a', cursor: 'pointer', padding: '2px' }}
+              style={{ background: 'transparent', border: 'none', color: '#7a8a82', cursor: 'pointer', padding: '2px' }}
             >
               <X size={13} />
             </button>
@@ -1229,7 +1229,7 @@ export default function KarateStudioPage() {
 
       {/* MAIN VIEWPORT: Clean, Full-Height 3D Dojo Viewport */}
       {activeStudioTab === 'live_mocap' ? (
-        <div style={{ flex: 1, position: 'relative', background: '#0b1017', overflow: 'hidden' }}>
+        <div style={{ flex: 1, position: 'relative', background: '#090b0a', overflow: 'hidden' }}>
           <iframe
             src={studioEmbeddedUrl}
             title="Karate Motion Studio Viewport"
@@ -1237,13 +1237,13 @@ export default function KarateStudioPage() {
               width: '100%',
               height: '100%',
               border: 'none',
-              background: '#0b1017',
+              background: '#090b0a',
             }}
             allow="camera; microphone; accelerometer; gyroscope"
           />
         </div>
       ) : (
-        <div style={{ flex: 1, overflow: 'auto', padding: '16px', background: '#0b1017' }}>
+        <div style={{ flex: 1, overflow: 'auto', padding: '16px', background: '#090b0a' }}>
           <Suspense fallback={<div style={{ height: '100%', minHeight: 480, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold)' }}>Загрузка 3D микшера…</div>}>
             <ModularMotionMixer
               onSwitchToMocap={() => setActiveStudioTab('live_mocap')}

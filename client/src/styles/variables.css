@@ -1,60 +1,59 @@
 /* =========================================================
-   VARIABLES.CSS — Aizome Night Indigo (藍染 · 紺碧)
-   Глубокий японский индиго (#0B1017), индиго-лак (#111822),
-   хлопок каратэги (#EEF2F6), матовое серебро Гин (#C8D6E6),
-   индиго-акцент (#3B5F8F), киноварная печать Ханко (#C93B32)
-   и спокойный селадон Сэйдзи (#5DA89A).
+   VARIABLES.CSS — Charcoal & Jade (炭と翡翠 · E)
+   Нейтральный глубокий уголь (#090B0A), поверхности (#131715),
+   чистый белый хлопок (#F2F5F3), благородный нефрит (#10B981)
+   и точечная киноварная печать Ханко (#D13830).
    ========================================================= */
 
 :root {
-  /* --- Поверхности: Ночной Индиго (Айзоме) --- */
-  --bg-canvas: #0b1017;           /* Холст Айзоме */
-  --bg-surface: #111822;          /* Карточка / Индиго-лак */
-  --bg-subtle: #182230;           /* Приподнятые панели и поля */
-  --bg-hover: #202c3d;            /* Активное наведение */
-  --bg-panel: #111822;
-  --bg-panel-light: #182230;
-  --bg-panel-elevated: #182230;
-  --bg-surface-translucent: rgba(11, 16, 23, 0.90);
+  /* --- Поверхности: Уголь и тёмный сланец --- */
+  --bg-canvas: #090b0a;
+  --bg-surface: #131715;
+  --bg-subtle: #1a201d;
+  --bg-hover: #222a26;
+  --bg-panel: #131715;
+  --bg-panel-light: #1a201d;
+  --bg-panel-elevated: #1a201d;
+  --bg-surface-translucent: rgba(9, 11, 10, 0.92);
 
-  /* --- Архитектурные материалы Додзё (холодный сланец и индиго) --- */
-  --wood-dark: #0d131b;
-  --wood-medium: #182230;
-  --wood-border: #243244;         /* Тонкий контур 1px */
-  --wood-grain: #2e4057;
-  --wood-highlight: #32455e;
-  --wood-frame: #202c3d;
-  --wood-lacquer: #111822;
-  --timber-medium: #243244;
+  /* --- Архитектурные материалы Додзё --- */
+  --wood-dark: #0c0f0e;
+  --wood-medium: #1a201d;
+  --wood-border: #232b27;
+  --wood-grain: #2f3b35;
+  --wood-highlight: #32423a;
+  --wood-frame: #222a26;
+  --wood-lacquer: #131715;
+  --timber-medium: #232b27;
 
-  /* Татами (холодный сланцево-индиговый) */
-  --tatami-base: #111822;
-  --tatami-straw: #1e2b3d;
-  --tatami-border: #243244;
-  --tatami-accent: #7f97b4;
-  --tatami-heriborder: #182230;
+  /* Татами */
+  --tatami-base: #131715;
+  --tatami-straw: #1d2621;
+  --tatami-border: #232b27;
+  --tatami-accent: #5ed9a9;
+  --tatami-heriborder: #1a201d;
 
   /* Хлопок доги и светлая бумага васи */
-  --paper-washi: #eef2f6;
-  --paper-washi-dim: #cbd5e1;
-  --paper-parchment: #d7e0ea;
-  --paper-aged: #c4d0df;
-  --paper-dark: #182230;
-  --paper-card-bg: #111822;
-  --paper-card-border: #243244;
+  --paper-washi: #f2f5f3;
+  --paper-washi-dim: #cdd8d2;
+  --paper-parchment: #dce4df;
+  --paper-aged: #c4d1ca;
+  --paper-dark: #1a201d;
+  --paper-card-bg: #131715;
+  --paper-card-border: #232b27;
 
-  /* Решётка Сёдзи и Кумико */
-  --shoji-frame: #243244;
-  --shoji-grid: rgba(143, 168, 198, 0.08);
-  --shoji-paper: rgba(238, 242, 246, 0.04);
-  --shoji-paper-glow: rgba(238, 242, 246, 0.07);
+  /* Решётка Сёдзи */
+  --shoji-frame: #232b27;
+  --shoji-grid: rgba(16, 185, 129, 0.08);
+  --shoji-paper: rgba(242, 245, 243, 0.04);
+  --shoji-paper-glow: rgba(242, 245, 243, 0.07);
 
   /* --- Типографика --- */
-  --text-primary: #eef2f6;        /* Основной текст — чистый хлопок */
-  --text-secondary: #b4c0cf;      /* Вторичный текст — лунное серебро */
-  --text-muted: #74859a;          /* Приглушённый текст (WCAG AA ≥ 4.6:1) */
-  --text-ink: #0b1017;            /* Текст на светлой кнопке */
-  --text-faint: #4d5e74;
+  --text-primary: #f2f5f3;
+  --text-secondary: #b8c4be;
+  --text-muted: #7a8a82;          /* WCAG AA ≥ 5.0:1 на #090B0A и #131715 */
+  --text-ink: #07120e;            /* Текст на нефритовой кнопке */
+  --text-faint: #4c5c54;
   --text-main: var(--text-primary);
   --paper: var(--bg-canvas);
   --bg-void: var(--bg-canvas);
@@ -65,58 +64,58 @@
   --washi-dim: var(--text-secondary);
   --washi-muted: var(--text-muted);
 
-  /* --- Индиго-акцент (Асаги / Ай) --- */
-  --accent-indigo: #3b5f8f;
-  --accent-indigo-soft: #162336;
-  --accent-indigo-bright: #6f95c6;
-  --accent-indigo-border: #324a6b;
+  /* --- Нефрит (翡翠 / Хисуи — главный акцент) --- */
+  --accent-jade: #10b981;
+  --accent-jade-bright: #34d399;
+  --accent-jade-soft: #0f241c;
+  --accent-jade-border: #1f5e48;
 
-  /* --- Киноварная печать Ханко (строго точечный акцент) --- */
-  --accent-red: #c93b32;
-  --accent-red-hover: #df5047;
-  --accent-red-subtle: #261317;   /* Холодный бордово-индиговый фон */
-  --accent-red-border: #c93b32;
+  /* --- Киноварная печать Ханко (только печати / ошибки) --- */
+  --accent-red: #d13830;
+  --accent-red-hover: #e54d45;
+  --accent-red-subtle: #241414;
+  --accent-red-border: #d13830;
   --crimson: var(--accent-red);
-  --crimson-bright: #df5047;
-  --crimson-glow: rgba(201, 59, 50, 0.28);
+  --crimson-bright: #e54d45;
+  --crimson-glow: rgba(209, 56, 48, 0.28);
   --red: var(--accent-red);
-  --red-light: #f29a94;
-  --red-seal: #c93b32;
-  --hanko-bg: #c93b32;
-  --hanko-border: #df5047;
+  --red-light: #f29d98;
+  --red-seal: #d13830;
+  --hanko-bg: #d13830;
+  --hanko-border: #e54d45;
 
-  /* --- Серебро Гин (совместимые алиасы прежних --gold-* токенов) --- */
-  --vector-line: #243244;
-  --vector-active: #c93b32;
-  --gold: #c8d6e6;
-  --gold-soft: #9cb1c9;
-  --gold-bright: #eef4fa;
-  --gold-dark: #667b94;
-  --gold-border: #40546f;
-  --gold-glow: rgba(143, 168, 198, 0.18);
-  --gold-subtle: rgba(143, 168, 198, 0.09);
+  /* --- Совместимые алиасы --gold-* → Нефрит (Хисуи) --- */
+  --vector-line: #232b27;
+  --vector-active: #d13830;
+  --gold: #10b981;
+  --gold-soft: #5ed9a9;
+  --gold-bright: #a7f3d0;
+  --gold-dark: #059669;
+  --gold-border: #1f5e48;
+  --gold-glow: rgba(16, 185, 129, 0.24);
+  --gold-subtle: rgba(16, 185, 129, 0.10);
 
   /* --- Границы и фокусы --- */
-  --border: #243244;
-  --border-subtle: #1a2433;
-  --border-faint: #141c28;
-  --border-focus: #9cb1c9;
-  --border-highlight: #40546f;
+  --border: #232b27;
+  --border-subtle: #1b221f;
+  --border-faint: #141a17;
+  --border-focus: #10b981;
+  --border-highlight: #2f5b48;
 
   /* --- Пояса Шотокан (Оби / 帯) --- */
-  --belt-white: #eef2f6;
+  --belt-white: #f2f5f3;
   --belt-yellow: #d9b54a;
   --belt-orange: #d97a3a;
-  --belt-green: #3c8669;
-  --belt-blue: #3b6ea5;
-  --belt-red: #c93b32;
+  --belt-green: #22a06b;
+  --belt-blue: #3b82f6;
+  --belt-red: #d13830;
   --belt-brown: #8a5e3c;
-  --belt-black: #161d26;
+  --belt-black: #161b18;
 
   /* --- Статусы --- */
-  --danger: #df5047;
-  --success: #5da89a;             /* Японский селадон Сэйдзи */
-  --warning: #8ba8cc;             /* Спокойный небесно-индиговый */
+  --danger: #e54d45;
+  --success: #10b981;
+  --warning: #eab308;
 
   /* --- Шрифты (Cormorant Garamond + Inter + JetBrains Mono + Noto Serif JP) --- */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -128,7 +127,7 @@
   --font-brush: 'Yuji Boku', 'Noto Serif JP', serif;
   --font-body: var(--font-sans);
 
-  /* --- Скругления и отступы UI Kit --- */
+  /* --- Скругления и отступы --- */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -140,12 +139,12 @@
   --space-lg: 24px;
   --space-xl: 32px;
 
-  --shadow-subtle: 0 2px 10px rgba(4, 8, 14, 0.50);
-  --shadow-card: 0 14px 32px rgba(4, 8, 14, 0.52);
-  --shadow-lift: 0 18px 40px rgba(4, 8, 14, 0.65);
-  --shadow-dojo: 0 22px 56px rgba(4, 8, 14, 0.78);
-  --glow-gold: 0 0 22px rgba(111, 149, 198, 0.22);
-  --glow-hanko: 0 4px 16px rgba(201, 59, 50, 0.28);
+  --shadow-subtle: 0 2px 10px rgba(0, 0, 0, 0.50);
+  --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.52);
+  --shadow-lift: 0 18px 40px rgba(0, 0, 0, 0.65);
+  --shadow-dojo: 0 22px 56px rgba(0, 0, 0, 0.78);
+  --glow-gold: 0 0 22px rgba(16, 185, 129, 0.28);
+  --glow-hanko: 0 4px 16px rgba(209, 56, 48, 0.28);
 
   /* --- Z-индексы --- */
   --z-header: 1000;

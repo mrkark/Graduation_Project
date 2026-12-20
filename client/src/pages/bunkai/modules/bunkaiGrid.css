@@ -163,9 +163,9 @@
 }
 
 .bunkai-tile {
-  background: #111822;
-  border: 1px solid #243244;
-  border-top: 2px solid #40546f;
+  background: #131715;
+  border: 1px solid #232b27;
+  border-top: 2px solid #1f5e48;
   border-radius: 8px;
   padding: 0.95rem 1.05rem;
   display: flex;
@@ -183,8 +183,8 @@
   width: 100%;
   border-radius: 6px;
   overflow: hidden;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
 }
 
 .bunkai-tile__preview img {
@@ -202,7 +202,7 @@
 .bunkai-tile__preview-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 16, 23, 0.05) 35%, rgba(11, 16, 23, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(9, 11, 10, 0.05) 35%, rgba(9, 11, 10, 0.85) 100%);
 }
 
 .bunkai-tile__preview-pill {
@@ -211,24 +211,24 @@
   bottom: 8px;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(11, 16, 23, 0.88);
-  border: 1px solid #243244;
+  background: rgba(9, 11, 10, 0.88);
+  border: 1px solid #232b27;
   font-family: var(--font-mono, monospace);
   font-size: 0.65rem;
   font-weight: 700;
-  color: #c8d6e6;
+  color: #10b981;
 }
 
 .bunkai-tile:hover {
   border-color: rgba(210, 168, 78, 0.72);
-  background: #141d29;
+  background: #161c19;
   transform: translateY(-2px);
 }
 
 .bunkai-tile.active {
   border-color: var(--gold);
   border-top: 2px solid var(--accent-red);
-  background: #141d29;
+  background: #161c19;
 }
 
 .bunkai-tile__top {

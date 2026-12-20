@@ -9,12 +9,12 @@ export const STYLES = {
   },
   uke: {
     giColor: '#252321',
-    beltColor: '#111822',
+    beltColor: '#131715',
     skinColor: '#363331',
   },
   uke2: {
     giColor: '#53221f',
-    beltColor: '#141d29',
+    beltColor: '#161c19',
     skinColor: '#363331',
   },
 };

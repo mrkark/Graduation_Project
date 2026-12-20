@@ -656,7 +656,7 @@ export default function DojoPage() {
                                 key={f.User_ID}
                                 style={{
                                   flexShrink: 0,
-                                  background: '#141d29',
+                                  background: '#161c19',
                                   border: '1px solid var(--border-subtle)',
                                   borderRadius: '6px',
                                   padding: '8px 10px',

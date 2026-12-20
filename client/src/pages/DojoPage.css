@@ -52,7 +52,7 @@
 .dojo-card__preview-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 16, 23, 0.18) 0%, rgba(11, 16, 23, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(9, 11, 10, 0.18) 0%, rgba(9, 11, 10, 0.85) 100%);
   pointer-events: none;
 }
 
@@ -63,7 +63,7 @@
   z-index: 2;
   padding: 4px 10px;
   border-radius: var(--radius-xs);
-  background: rgba(11, 16, 23, 0.88);
+  background: rgba(9, 11, 10, 0.88);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -303,7 +303,7 @@
 }
 
 .dojo-member-role--student {
-  background: rgba(156, 177, 201, 0.12);
+  background: rgba(16, 185, 129, 0.12);
   border: 1px solid var(--gold-border);
   color: var(--gold-soft);
 }

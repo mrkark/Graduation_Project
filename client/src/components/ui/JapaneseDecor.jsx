@@ -35,7 +35,7 @@ export function HankoSeal({
 /**
  * ShotokanTiger — Канонический векторный герб школы Шотокан из дизайн-системы Figma
  */
-export function ShotokanTiger({ size = 32, color = '#c8d6e6', className = '' }) {
+export function ShotokanTiger({ size = 32, color = '#10b981', className = '' }) {
   return (
     <svg
       width={size}
@@ -49,13 +49,13 @@ export function ShotokanTiger({ size = 32, color = '#c8d6e6', className = '' }) 
       <circle cx="16" cy="16" r="11.2" stroke={color} strokeOpacity="0.32" strokeWidth="0.8" strokeDasharray="2 2" />
       <path
         d="M10.5 13C12 10.2 14 9.2 16 9.2C18 9.2 20 10.2 21.5 13L20.2 19.2C19.2 21.8 18 22.8 16 22.8C14 22.8 12.8 21.8 11.8 19.2L10.5 13Z"
-        stroke="#eef4fa"
+        stroke="#a7f3d0"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
       <path
         d="M12.5 14.5H14.5M17.5 14.5H19.5M14.5 18.5L16 19.5L17.5 18.5"
-        stroke="#c93b32"
+        stroke="#d13830"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -68,7 +68,7 @@ export function ShotokanTiger({ size = 32, color = '#c8d6e6', className = '' }) 
  * DojoToriiIcon — Традиционная иконка зала Додзё (врата Тории / Синдэн-дзукури)
  * вместо стандартного домика Home.
  */
-export function DojoToriiIcon({ size = 18, color = 'currentColor', accent = '#c93b32', className = '' }) {
+export function DojoToriiIcon({ size = 18, color = 'currentColor', accent = '#d13830', className = '' }) {
   return (
     <svg
       width={size}
@@ -271,7 +271,7 @@ export const BELT_GRADATION = [
     kanji: '白帯',
     colorHex: '#f8fafc',
     textColor: '#0f172a',
-    borderColor: '#cbd5e1',
+    borderColor: '#cdd8d2',
     description: 'Начало пути. Чистота помыслов, базовые стойки и удары.',
   },
   {
@@ -331,7 +331,7 @@ export const BELT_GRADATION = [
     kanji: '黒帯',
     colorHex: '#111111',
     textColor: '#e6c37a',
-    borderColor: '#c8d6e6',
+    borderColor: '#10b981',
     description: 'Круг замкнулся: начало истинного постижения искусства каратэдо.',
   },
 ];

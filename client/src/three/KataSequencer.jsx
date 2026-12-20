@@ -77,7 +77,7 @@ function EmbusenTrajectory({ points = [], currentIdx = 0, onSelectStep = null, e
         const isCurrent = idx === currentIdx;
         const isKiai = Boolean(events[idx]?.kiai);
         const isYoi = Boolean(events[idx]?.isYoi || idx === 0 || idx === points.length - 1);
-        const markerColor = isCurrent ? '#eef4fa' : (isKiai ? '#c93b32' : (isYoi ? '#ede6d8' : '#c8d6e6'));
+        const markerColor = isCurrent ? '#a7f3d0' : (isKiai ? '#d13830' : (isYoi ? '#ede6d8' : '#10b981'));
         const markerRadius = isCurrent ? 0.085 : (isYoi ? 0.06 : 0.045);
 
         return (
@@ -475,17 +475,17 @@ export default function KataSequencer({
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0b1017',
+        background: '#090b0a',
         borderRadius: 0,
         overflow: 'hidden',
-        border: '1px solid #243244',
+        border: '1px solid #232b27',
       } : {
         position: 'relative',
         width: '100%',
-        background: '#0b1017',
+        background: '#090b0a',
         borderRadius: 8,
         overflow: 'hidden',
-        border: '1px solid #243244',
+        border: '1px solid #232b27',
         boxShadow: '0 8px 32px rgba(0,0,0,0.65)',
       }}
     >
@@ -507,7 +507,7 @@ export default function KataSequencer({
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.0002}
           />
-          <directionalLight position={[-3.5, 3.5, -2.5]} intensity={0.95} color="#eef4fa" />
+          <directionalLight position={[-3.5, 3.5, -2.5]} intensity={0.95} color="#a7f3d0" />
 
           {/* Традиционное деревянное додзё и татами */}
           <TraditionalDojo />
@@ -693,12 +693,12 @@ export default function KataSequencer({
               data-testid="kata-fullscreen-toggle"
               onClick={toggleFullscreen}
               style={{
-                background: isFullscreen ? '#c93b32' : 'rgba(17, 24, 34, 0.94)',
+                background: isFullscreen ? '#d13830' : 'rgba(19, 23, 21, 0.94)',
                 backdropFilter: 'blur(8px)',
-                border: isFullscreen ? '1px solid #e0473f' : '1px solid #c8d6e6',
+                border: isFullscreen ? '1px solid #e0473f' : '1px solid #10b981',
                 borderRadius: 6,
                 padding: '6px 11px',
-                color: isFullscreen ? '#ffffff' : '#c8d6e6',
+                color: isFullscreen ? '#ffffff' : '#10b981',
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -737,11 +737,11 @@ export default function KataSequencer({
       </div>
 
       {/* Панель управления 3D-воспроизведением (Стиль Будо-минимализм) */}
-      <div style={{ background: '#111822', padding: '12px 16px', borderTop: '1px solid #243244', flexShrink: 0 }}>
+      <div style={{ background: '#131715', padding: '12px 16px', borderTop: '1px solid #232b27', flexShrink: 0 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
           {/* Режимы: Пошагово / Всё ката */}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 4, background: '#0b1017', border: '1px solid #243244', padding: 3, borderRadius: 6 }}>
+            <div style={{ display: 'flex', gap: 4, background: '#090b0a', border: '1px solid #232b27', padding: 3, borderRadius: 6 }}>
               <button
                 type="button"
                 className="btn"
@@ -757,9 +757,9 @@ export default function KataSequencer({
                   padding: '5px 12px',
                   fontSize: '0.8rem',
                   borderRadius: 5,
-                  border: playbackMode === 'steps' ? '1px solid #c8d6e6' : '1px solid transparent',
-                  background: playbackMode === 'steps' ? 'rgba(156, 177, 201, 0.16)' : 'transparent',
-                  color: playbackMode === 'steps' ? '#c8d6e6' : '#74859a',
+                  border: playbackMode === 'steps' ? '1px solid #10b981' : '1px solid transparent',
+                  background: playbackMode === 'steps' ? 'rgba(16, 185, 129, 0.16)' : 'transparent',
+                  color: playbackMode === 'steps' ? '#10b981' : '#7a8a82',
                   fontWeight: playbackMode === 'steps' ? 700 : 500,
                 }}
               >
@@ -784,9 +784,9 @@ export default function KataSequencer({
                   padding: '5px 12px',
                   fontSize: '0.8rem',
                   borderRadius: 5,
-                  border: playbackMode === 'full' ? '1px solid #c93b32' : '1px solid transparent',
-                  background: playbackMode === 'full' ? 'rgba(201, 59, 50, 0.2)' : 'transparent',
-                  color: playbackMode === 'full' ? '#ff9e96' : '#74859a',
+                  border: playbackMode === 'full' ? '1px solid #d13830' : '1px solid transparent',
+                  background: playbackMode === 'full' ? 'rgba(209, 56, 48, 0.2)' : 'transparent',
+                  color: playbackMode === 'full' ? '#ff9e96' : '#7a8a82',
                   fontWeight: playbackMode === 'full' ? 700 : 500,
                 }}
               >
@@ -806,9 +806,9 @@ export default function KataSequencer({
                     padding: '5px 10px',
                     fontSize: '0.8rem',
                     borderRadius: 6,
-                    background: '#0b1017',
-                    border: '1px solid #243244',
-                    color: '#eef2f6',
+                    background: '#090b0a',
+                    border: '1px solid #232b27',
+                    color: '#f2f5f3',
                     opacity: currentIdx <= 0 ? 0.45 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -822,10 +822,10 @@ export default function KataSequencer({
                   value={currentIdx}
                   onChange={(e) => selectStep(Number(e.target.value))}
                   style={{
-                    background: '#0b1017',
-                    border: '1px solid #c8d6e6',
+                    background: '#090b0a',
+                    border: '1px solid #10b981',
                     borderRadius: 6,
-                    color: '#c8d6e6',
+                    color: '#10b981',
                     fontSize: '0.8rem',
                     fontWeight: 700,
                     padding: '5px 8px',
@@ -856,9 +856,9 @@ export default function KataSequencer({
                     padding: '5px 10px',
                     fontSize: '0.8rem',
                     borderRadius: 6,
-                    background: '#0b1017',
-                    border: '1px solid #243244',
-                    color: '#eef2f6',
+                    background: '#090b0a',
+                    border: '1px solid #232b27',
+                    color: '#f2f5f3',
                     opacity: currentIdx >= totalStepsCount - 1 ? 0.45 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1036,7 +1036,7 @@ export default function KataSequencer({
 
           {/* Селектор скорости (Slow-Mo / Fast) — Задача 10: четкий контрастный дизайн, без "черного на черном" */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '0.8rem', color: '#cbd5e1', marginRight: 2, fontWeight: 600 }}>Скорость:</span>
+            <span style={{ fontSize: '0.8rem', color: '#cdd8d2', marginRight: 2, fontWeight: 600 }}>Скорость:</span>
             {[0.5, 1.0, 1.5, 2.0].map((s) => {
               const isActive = speed === s;
               return (
@@ -1050,7 +1050,7 @@ export default function KataSequencer({
                     borderRadius: 6,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
-                    border: isActive ? '1px solid #c8d6e6' : '1px solid rgba(255, 255, 255, 0.2)',
+                    border: isActive ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.2)',
                     background: isActive ? '#c5a059' : 'rgba(255, 255, 255, 0.08)',
                     color: isActive ? '#14110b' : '#f1f5f9',
                     boxShadow: isActive ? '0 0 10px rgba(197, 160, 89, 0.5)' : 'none',

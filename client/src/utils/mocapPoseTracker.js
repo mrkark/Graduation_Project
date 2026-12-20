@@ -1269,7 +1269,7 @@ export function drawNeonHandSkeleton(ctx, handLandmarks, handednessLabel = 'Righ
   if (pts[0]) {
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.strokeStyle = 'rgba(156, 177, 201, 0.65)';
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
     ctx.lineWidth = 1;
     const isL = handednessLabel === 'Left' || handednessLabel === 'left';
     const tag = isL ? 'Кисть L' : 'Кисть R';
@@ -1463,7 +1463,7 @@ export function drawNeonKarateSkeleton(ctx, landmarks, width, height, biomechani
     [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 31, 32].forEach((idx) => {
       const isLeft = [11, 13, 15, 23, 25, 27, 31].includes(idx);
       const isWristOrAnkle = [15, 16, 27, 28].includes(idx);
-      const color = idx === 0 ? '#eef4fa' : isLeft ? '#06b6d4' : '#ef4444';
+      const color = idx === 0 ? '#a7f3d0' : isLeft ? '#06b6d4' : '#ef4444';
       drawJoint(idx, color, isWristOrAnkle ? 6 : 5, isWristOrAnkle);
     });
 
@@ -1502,7 +1502,7 @@ export function drawNeonKarateSkeleton(ctx, landmarks, width, height, biomechani
   if (showDiagnostics) {
     ctx.save();
     ctx.fillStyle = 'rgba(15, 11, 8, 0.88)';
-    ctx.strokeStyle = 'rgba(156, 177, 201, 0.55)';
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
     ctx.lineWidth = 1;
     const badgeH = 26;
     if (ctx.roundRect) ctx.roundRect(10, 10, w - 20, badgeH, 6);

@@ -86,8 +86,8 @@ export default function TatamiRadarWidget({
   return (
     <div
       style={{
-        background: '#111822',
-        border: '1px solid #243244',
+        background: '#131715',
+        border: '1px solid #232b27',
         borderRadius: 8,
         padding: compact ? '10px 12px' : '12px 14px',
       }}
@@ -137,9 +137,9 @@ export default function TatamiRadarWidget({
             userSelect: 'none',
           }}
         >
-          <circle cx={cx} cy={cy} r={maxR * 1.04} fill="#0b1017" stroke="#243244" strokeWidth="1" />
-          <circle cx={cx} cy={cy} r={maxR * 0.72} fill="none" stroke="#243244" strokeDasharray="3 3" strokeWidth="1" />
-          <circle cx={cx} cy={cy} r={maxR * 0.42} fill="none" stroke="#243244" strokeWidth="1" />
+          <circle cx={cx} cy={cy} r={maxR * 1.04} fill="#090b0a" stroke="#232b27" strokeWidth="1" />
+          <circle cx={cx} cy={cy} r={maxR * 0.72} fill="none" stroke="#232b27" strokeDasharray="3 3" strokeWidth="1" />
+          <circle cx={cx} cy={cy} r={maxR * 0.42} fill="none" stroke="#232b27" strokeWidth="1" />
           <line x1={cx} y1={4} x2={cx} y2={size - 4} stroke="#231E18" strokeWidth="1" />
           <line x1={4} y1={cy} x2={size - 4} y2={cy} stroke="#231E18" strokeWidth="1" />
 
@@ -147,7 +147,7 @@ export default function TatamiRadarWidget({
           <path
             d={curvePath}
             fill="none"
-            stroke="#5da89a"
+            stroke="#10b981"
             strokeWidth="1.5"
             strokeDasharray="3 2"
             opacity="0.88"
@@ -159,7 +159,7 @@ export default function TatamiRadarWidget({
             y1={cy}
             x2={ukePt.x}
             y2={ukePt.y}
-            stroke="#c8d6e6"
+            stroke="#10b981"
             strokeWidth="1.25"
             strokeDasharray="3 3"
             opacity="0.7"
@@ -179,28 +179,28 @@ export default function TatamiRadarWidget({
                 opacity="0.7"
               />
               <circle cx={uke2Pt.x} cy={uke2Pt.y} r={5.5} fill="rgba(76, 123, 217, 0.25)" />
-              <circle cx={uke2Pt.x} cy={uke2Pt.y} r={3.5} fill="#4C7BD9" stroke="#0b1017" strokeWidth="1" />
+              <circle cx={uke2Pt.x} cy={uke2Pt.y} r={3.5} fill="#4C7BD9" stroke="#090b0a" strokeWidth="1" />
             </>
           )}
 
           {/* Укэ 1 (Ханко красный) */}
-          <circle cx={ukePt.x} cy={ukePt.y} r={6.5} fill="rgba(201, 59, 50, 0.28)" />
-          <circle cx={ukePt.x} cy={ukePt.y} r={4} fill="#c93b32" stroke="#0b1017" strokeWidth="1.2" />
+          <circle cx={ukePt.x} cy={ukePt.y} r={6.5} fill="rgba(209, 56, 48, 0.28)" />
+          <circle cx={ukePt.x} cy={ukePt.y} r={4} fill="#d13830" stroke="#090b0a" strokeWidth="1.2" />
 
           {/* Тори (Кинпаку золото) */}
-          <circle cx={cx} cy={cy} r={6} fill="rgba(156, 177, 201, 0.24)" />
-          <circle cx={cx} cy={cy} r={4} fill="#c8d6e6" stroke="#0b1017" strokeWidth="1.2" />
+          <circle cx={cx} cy={cy} r={6} fill="rgba(16, 185, 129, 0.24)" />
+          <circle cx={cx} cy={cy} r={4} fill="#10b981" stroke="#090b0a" strokeWidth="1.2" />
         </svg>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.72rem', color: '#E8E3DC' }}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: '#c8d6e6', flexShrink: 0 }} />
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: '#10b981', flexShrink: 0 }} />
             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {toriLabel} · {formatSignedDeg(toriYawDeg)}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.72rem', color: '#E8E3DC' }}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: '#c93b32', flexShrink: 0 }} />
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: '#d13830', flexShrink: 0 }} />
             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {ukeLabel} · {dirLabel} ({formatSignedDeg(ukeYawDeg)})
             </span>
@@ -214,7 +214,7 @@ export default function TatamiRadarWidget({
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.72rem', color: '#9A9082' }}>
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: '#5da89a', flexShrink: 0 }} />
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: '#10b981', flexShrink: 0 }} />
               <span>Вектор Тай-сабаки</span>
             </div>
           )}

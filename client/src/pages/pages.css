@@ -41,8 +41,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg-surface, #111822);
-  border: 1px solid var(--border, #243244);
+  background: var(--bg-surface, #131715);
+  border: 1px solid var(--border, #232b27);
   border-radius: 8px;
   text-decoration: none;
   color: inherit;
@@ -50,7 +50,7 @@
 }
 .kata-card:hover {
   transform: translateY(-2px);
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 .kata-card-obi {
@@ -63,13 +63,13 @@
   aspect-ratio: 16 / 9;
   background-size: cover;
   background-position: center;
-  background-color: var(--bg-void, #0b1017);
-  border-bottom: 1px solid var(--border, #243244);
+  background-color: var(--bg-void, #090b0a);
+  border-bottom: 1px solid var(--border, #232b27);
 }
 .kata-card-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 16, 23, 0.08) 0%, rgba(11, 16, 23, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(9, 11, 10, 0.08) 0%, rgba(9, 11, 10, 0.72) 100%);
 }
 .kata-card-badge {
   position: absolute;
@@ -78,13 +78,13 @@
   z-index: 1;
   padding: 3px 8px;
   border-radius: 4px;
-  background: rgba(11, 16, 23, 0.85);
-  border: 1px solid var(--border, #243244);
+  background: rgba(9, 11, 10, 0.85);
+  border: 1px solid var(--border, #232b27);
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
 }
 .kata-card-body {
   padding: 14px 16px 16px;
@@ -107,7 +107,7 @@
 }
 .kata-card-jp {
   font-family: var(--font-jp, serif);
-  color: var(--gold-soft, #c8d6e6);
+  color: var(--gold-soft, #10b981);
   font-size: 0.82rem;
   white-space: nowrap;
 }
@@ -121,7 +121,7 @@
   margin: 0;
 }
 .kata-card-cta {
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
   font-weight: 600;
 }
 

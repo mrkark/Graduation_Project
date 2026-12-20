@@ -4,10 +4,10 @@
 
 /* Top Bar Container */
 .studio-topbar {
-  background: #0d131b;
+  background: #0c0f0e;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border, #243244);
+  border-bottom: 1px solid var(--border, #232b27);
   padding: 8px 18px;
   display: flex;
   align-items: center;
@@ -25,9 +25,9 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 5px;
-  background: var(--bg-subtle, #182230);
-  border: 1px solid var(--border, #243244);
-  color: var(--gold, #c8d6e6);
+  background: var(--bg-subtle, #1a201d);
+  border: 1px solid var(--border, #232b27);
+  color: var(--gold, #10b981);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
@@ -36,7 +36,7 @@
 }
 .studio-btn-back:hover {
   background: rgba(210, 168, 78, 0.14);
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   transform: translateX(-2px);
   color: var(--gold-bright, #eccf8c);
 }
@@ -80,20 +80,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #0b1017;
+  background: #090b0a;
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
 /* Mode Switcher Segment (Целиком vs По слоям) */
 .studio-mode-deck {
   display: inline-flex;
-  background: #111822;
+  background: #131715;
   border-radius: 5px;
   padding: 3px;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   gap: 2px;
 }
 .studio-mode-pill {
@@ -120,7 +120,7 @@
   border-color: var(--hanko-border, #d94138);
 }
 .studio-mode-pill.active.layered {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
   border-color: var(--gold-bright, #eccf8c);
 }
@@ -162,7 +162,7 @@
 }
 
 .studio-rec-btn.recording {
-  background: #16202e;
+  background: #181f1c;
   border: 2px solid #ef4444;
   color: #ef4444;
   box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
@@ -183,10 +183,10 @@
 .studio-layers-deck {
   display: inline-flex;
   align-items: center;
-  background: #111822;
+  background: #131715;
   border-radius: 6px;
   padding: 2px;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   gap: 2px;
 }
 .studio-layer-chip {
@@ -223,7 +223,7 @@
   border-radius: 6px;
   font-size: 11.5px;
   font-weight: 700;
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
   border: 1px solid var(--gold-bright, #eccf8c);
   cursor: pointer;
@@ -244,7 +244,7 @@
   align-items: center;
   justify-content: center;
   background: #1a140f;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   color: var(--text-muted, #8b8071);
   border-radius: 6px;
   padding: 6px 10px;
@@ -261,10 +261,10 @@
 /* Top Right Studio Tab Switcher & QR Button */
 .studio-tab-deck {
   display: inline-flex;
-  background: #0b1017;
+  background: #090b0a;
   border-radius: 6px;
   padding: 2px;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   gap: 2px;
 }
 .studio-tab-btn {
@@ -286,7 +286,7 @@
   background: rgba(255, 255, 255, 0.04);
 }
 .studio-tab-btn.active.dojo {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
   font-weight: 700;
 }
@@ -312,12 +312,12 @@
 }
 .studio-btn-qr:hover {
   background: #271e15;
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   color: #fffaf4;
   transform: translateY(-1px);
 }
 .studio-btn-qr.active {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
   border-color: var(--gold-bright, #eccf8c);
 }
@@ -327,8 +327,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #111822;
-  border: 1px solid var(--border, #243244);
+  background: #131715;
+  border: 1px solid var(--border, #232b27);
   color: var(--text-secondary, #c9bfb0);
   border-radius: 6px;
   padding: 6px 10px;
@@ -339,7 +339,7 @@
 }
 .studio-btn-external:hover {
   background: #211a13;
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   color: var(--text-primary, #f4efe6);
 }
 
@@ -351,8 +351,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #111822;
-  border: 1px solid var(--border, #243244);
+  background: #131715;
+  border: 1px solid var(--border, #232b27);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   user-select: none;
 }
@@ -361,7 +361,7 @@
 }
 .studio-t-cam-card.cam1:hover,
 .studio-t-cam-card.cam1.active {
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   background: rgba(210, 168, 78, 0.14);
 }
 .studio-t-cam-card.cam2:hover,
@@ -387,10 +387,10 @@
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
 }
 .studio-btn-copy.copied {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
   border-color: var(--gold-bright, #eccf8c);
 }
@@ -401,7 +401,7 @@
 .studio-btn-copy.idle:hover {
   background: #271e15;
   color: var(--text-primary, #f4efe6);
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
 }
 
 /* Network Mode Switcher Pills */
@@ -423,14 +423,14 @@
   color: var(--text-primary, #f4efe6);
 }
 .studio-net-pill.active {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
 }
 
 /* Modal Close Button */
 .studio-modal-close-btn {
   background: #1a140f;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   color: var(--text-secondary, #c9bfb0);
   border-radius: 6px;
   padding: 5px 12px;
@@ -445,5 +445,5 @@
 .studio-modal-close-btn:hover {
   background: #271e15;
   color: var(--text-primary, #f4efe6);
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
 }

@@ -239,11 +239,11 @@ export default function BunkaiDetailPage() {
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#0b1017',
-                    color: 'var(--gold, #c8d6e6)',
+                    background: '#090b0a',
+                    color: 'var(--gold, #10b981)',
                   }}
                 >
-                  <ShotokanTiger size={36} color="var(--gold, #c8d6e6)" />
+                  <ShotokanTiger size={36} color="var(--gold, #10b981)" />
                   <p style={{ marginTop: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted, #a8a29e)' }}>
                     Инициализация 3D моделей Тори и Укэ…
                   </p>
@@ -421,7 +421,7 @@ export default function BunkaiDetailPage() {
                         style={{
                           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                           background: isActive
-                            ? 'rgba(156, 177, 201, 0.14)'
+                            ? 'rgba(16, 185, 129, 0.14)'
                             : (step.stepNumber || idx + 1) % 2 === 0
                             ? 'rgba(255, 255, 255, 0.02)'
                             : 'transparent',
@@ -437,7 +437,7 @@ export default function BunkaiDetailPage() {
                         <td style={{ padding: '9px 10px', color: '#e2e8f0' }}>
                           {ukeText || '—'}
                         </td>
-                        <td style={{ padding: '9px 10px', color: '#cbd5e1', fontSize: '0.82rem' }}>
+                        <td style={{ padding: '9px 10px', color: '#cdd8d2', fontSize: '0.82rem' }}>
                           {step.notes || `${step.optimalDistance || 1.45}м`}
                         </td>
                       </tr>

@@ -78,7 +78,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
 }
 
 .bunkai-studio__error {
@@ -96,9 +96,9 @@
 
 /* 2. КОМПАКТНАЯ СТРОКА МЕТАДАННЫХ */
 .bunkai-studio__meta-strip {
-  background: #111822;
+  background: #131715;
   border: 1px solid var(--wood-highlight, #5a442e);
-  border-top: 2px solid var(--gold, #c8d6e6);
+  border-top: 2px solid var(--gold, #10b981);
   border-radius: 6px;
   padding: 0.85rem 1rem;
   margin-bottom: 1rem;
@@ -140,8 +140,8 @@
 .bunkai-meta-field textarea {
   width: 100%;
   padding: 0.45rem 0.65rem;
-  background: #0b1017;
-  border: 1px solid var(--border, #243244);
+  background: #090b0a;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   color: var(--text-primary, #f4efe6);
   font-size: 0.84rem;
@@ -151,13 +151,13 @@
 .bunkai-meta-field select:focus,
 .bunkai-meta-field textarea:focus {
   outline: none;
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
 }
 
 .bunkai-participants-seg {
   display: inline-flex;
-  background: #0b1017;
-  border: 1px solid var(--border, #243244);
+  background: #090b0a;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   padding: 2px;
   gap: 2px;
@@ -175,7 +175,7 @@
 }
 
 .bunkai-participants-seg button.active {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
 }
 
@@ -231,7 +231,7 @@
 }
 
 .bunkai-studio__arena-wrap {
-  background: #0b1017;
+  background: #090b0a;
   border: 1px solid var(--wood-highlight, #5a442e);
   border-radius: 6px;
   overflow: hidden;
@@ -240,8 +240,8 @@
 
 /* ЛЕНТА ШАГОВ ПОД 3D */
 .bunkai-timeline-bar {
-  background: #111822;
-  border: 1px solid var(--border, #243244);
+  background: #131715;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   padding: 0.75rem;
   display: flex;
@@ -261,8 +261,8 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.65rem;
-  background: #0b1017;
-  border: 1px solid var(--border, #243244);
+  background: #090b0a;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   color: var(--text-secondary, #c9bfb0);
   font-size: 0.78rem;
@@ -271,13 +271,13 @@
 }
 
 .bunkai-step-tab:hover {
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   color: #fff;
 }
 
 .bunkai-step-tab.active {
   background: rgba(210, 168, 78, 0.16);
-  border-color: var(--gold, #c8d6e6);
+  border-color: var(--gold, #10b981);
   color: var(--gold-bright, #eccf8c);
   font-weight: 700;
 }
@@ -295,7 +295,7 @@
 }
 
 .bunkai-step-tab.active .bunkai-step-tab__num {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
 }
 
@@ -318,7 +318,7 @@
 
 .bunkai-step-tab--add {
   border-style: dashed;
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
 }
 
 .bunkai-timeline-actions {
@@ -349,14 +349,14 @@
 }
 
 .bunkai-timeline-summary strong {
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
 }
 
 /* ПРАВЫЙ ТАБ-ИНСПЕКТОР */
 .bunkai-inspector-panel {
-  background: #111822;
+  background: #131715;
   border: 1px solid var(--wood-highlight, #5a442e);
-  border-top: 3px solid var(--gold, #c8d6e6);
+  border-top: 3px solid var(--gold, #10b981);
   border-radius: 6px;
   padding: 1rem;
   display: flex;
@@ -379,7 +379,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
 }
 
 .bunkai-inspector-title {
@@ -412,7 +412,7 @@
 .maai-zone--toma {
   background: rgba(148, 163, 184, 0.14);
   border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
+  color: #cdd8d2;
 }
 
 .bunkai-inspector-nav {
@@ -434,9 +434,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  background: #0b1017;
+  background: #090b0a;
   padding: 3px;
-  border: 1px solid var(--border, #243244);
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
 }
 
@@ -456,7 +456,7 @@
 }
 
 .bunkai-inspector-tabs button.active {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #14100b;
 }
 
@@ -485,21 +485,21 @@
   font-size: 0.8rem;
   font-weight: 700;
   border-radius: var(--radius-xs, 4px);
-  border: 1px solid var(--border, #243244);
-  background: var(--bg-canvas, #0b1017);
-  color: var(--text-secondary, #b4c0cf);
+  border: 1px solid var(--border, #232b27);
+  background: var(--bg-canvas, #090b0a);
+  color: var(--text-secondary, #b8c4be);
   cursor: pointer;
 }
 
 .bunkai-fighter-switch button.tori.active {
-  border-color: var(--gold, #c8d6e6);
-  background: var(--bg-hover, #202c3d);
-  color: var(--gold-bright, #eef4fa);
+  border-color: var(--gold, #10b981);
+  background: var(--bg-hover, #222a26);
+  color: var(--gold-bright, #a7f3d0);
 }
 
 .bunkai-fighter-switch button.uke.active {
-  border-color: var(--accent-red, #c93b32);
-  background: var(--accent-red-subtle, #261317);
+  border-color: var(--accent-red, #d13830);
+  background: var(--accent-red-subtle, #241414);
   color: #f8fafc;
 }
 
@@ -516,8 +516,8 @@
 .bunkai-kick-box,
 .bunkai-trio-box {
   padding: 0.65rem;
-  background: #0b1017;
-  border: 1px solid var(--border, #243244);
+  background: #090b0a;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -531,21 +531,21 @@
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: 6px;
-  border: 1px solid var(--border, #243244);
-  background: #111822;
+  border: 1px solid var(--border, #232b27);
+  background: #131715;
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .bunkai-kick-box button.active {
-  background: var(--gold, #c8d6e6);
-  border-color: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
+  border-color: var(--gold, #10b981);
   color: #14100b;
 }
 
 .bunkai-slider-card {
-  background: #0b1017;
-  border: 1px solid var(--border, #243244);
+  background: #090b0a;
+  border: 1px solid var(--border, #232b27);
   border-radius: 6px;
   padding: 0.65rem 0.75rem;
   display: flex;
@@ -555,7 +555,7 @@
 
 .bunkai-slider-card input[type="range"] {
   width: 100%;
-  accent-color: var(--gold, #c8d6e6);
+  accent-color: var(--gold, #10b981);
   cursor: pointer;
 }
 
@@ -598,15 +598,15 @@
   font-size: 0.68rem;
   font-weight: 700;
   border-radius: 6px;
-  border: 1px solid var(--border, #243244);
-  background: #111822;
+  border: 1px solid var(--border, #232b27);
+  background: #131715;
   color: var(--text-secondary, #c9bfb0);
   cursor: pointer;
 }
 
 .bunkai-angle-chips button.active {
-  background: var(--gold, #c8d6e6);
-  border-color: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
+  border-color: var(--gold, #10b981);
   color: #14100b;
 }
 
@@ -626,7 +626,7 @@
   border-radius: 6px;
   background: #1a140f;
   border: 1px solid var(--wood-highlight, #5a442e);
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
   cursor: pointer;
 }
 
@@ -648,9 +648,9 @@
 }
 
 .bunkai-modal-card {
-  background: #111822;
+  background: #131715;
   border: 1px solid var(--wood-highlight, #5a442e);
-  border-top: 3px solid var(--gold, #c8d6e6);
+  border-top: 3px solid var(--gold, #10b981);
   border-radius: 6px;
   padding: 1.5rem;
   max-width: 440px;
@@ -686,7 +686,7 @@
   width: 100%;
   height: calc(100vh - 64px);
   min-height: 700px;
-  background: #0b1017;
+  background: #090b0a;
   color: #F4EFE6;
   overflow: hidden;
 }
@@ -698,8 +698,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 16px;
-  background: #0f1620;
-  border-bottom: 1px solid #243244;
+  background: #0f1311;
+  border-bottom: 1px solid #232b27;
   flex-wrap: wrap;
 }
 
@@ -715,8 +715,8 @@
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 6px;
   color: #E8E3DC;
   font-size: 0.78rem;
@@ -725,8 +725,8 @@
   white-space: nowrap;
 }
 .bunkai-ide-back-btn:hover {
-  border-color: #c8d6e6;
-  color: #c8d6e6;
+  border-color: #10b981;
+  color: #10b981;
 }
 
 .bunkai-ide-title-wrap {
@@ -759,8 +759,8 @@
   align-items: center;
   gap: 4px;
   padding: 3px;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 6px;
 }
 .bunkai-ide-mode-seg button {
@@ -778,8 +778,8 @@
   white-space: nowrap;
 }
 .bunkai-ide-mode-seg button.active {
-  background: #c8d6e6;
-  color: #0b1017;
+  background: #10b981;
+  color: #090b0a;
   font-weight: 700;
 }
 
@@ -794,8 +794,8 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 6px;
   color: #E8E3DC;
   font-size: 0.78rem;
@@ -804,8 +804,8 @@
 }
 .bunkai-ide-params-btn:hover,
 .bunkai-ide-params-btn.needs-attention {
-  border-color: #c8d6e6;
-  color: #c8d6e6;
+  border-color: #10b981;
+  color: #10b981;
 }
 
 .bunkai-ide-publish-btn {
@@ -813,10 +813,10 @@
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  background: #c8d6e6;
-  border: 1px solid #c8d6e6;
+  background: #10b981;
+  border: 1px solid #10b981;
   border-radius: 6px;
-  color: #0b1017;
+  color: #090b0a;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -835,8 +835,8 @@
   align-items: center;
   gap: 10px;
   padding: 7px 16px;
-  background: rgba(201, 59, 50, 0.16);
-  border-bottom: 1px solid #c93b32;
+  background: rgba(209, 56, 48, 0.16);
+  border-bottom: 1px solid #d13830;
   color: #FCD5D2;
   font-size: 0.8rem;
 }
@@ -844,9 +844,9 @@
   margin-left: auto;
   padding: 3px 10px;
   border-radius: 4px;
-  border: 1px solid #c8d6e6;
-  background: #0b1017;
-  color: #c8d6e6;
+  border: 1px solid #10b981;
+  background: #090b0a;
+  color: #10b981;
   font-size: 0.74rem;
   cursor: pointer;
 }
@@ -859,7 +859,7 @@
 }
 
 .bunkai-ide-rail {
-  background: #0f1620;
+  background: #0f1311;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -869,10 +869,10 @@
   min-height: 0;
 }
 .bunkai-ide-rail--left {
-  border-right: 1px solid #243244;
+  border-right: 1px solid #232b27;
 }
 .bunkai-ide-rail--right {
-  border-left: 1px solid #243244;
+  border-left: 1px solid #232b27;
 }
 
 .bunkai-rail-header {
@@ -890,7 +890,7 @@
 .bunkai-rail-kanji {
   font-family: var(--font-jp, serif);
   font-size: 0.82rem;
-  color: #c8d6e6;
+  color: #10b981;
 }
 
 .bunkai-arsenal-search {
@@ -907,22 +907,22 @@
 .bunkai-arsenal-search input {
   width: 100%;
   padding: 7px 40px 7px 34px !important;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 6px;
   color: #F4EFE6;
   font-size: 0.78rem;
 }
 .bunkai-arsenal-search input:focus {
   outline: none;
-  border-color: #c8d6e6;
+  border-color: #10b981;
 }
 .bunkai-arsenal-search kbd {
   position: absolute;
   right: 8px;
   padding: 1px 5px;
-  background: #141d29;
-  border: 1px solid #243244;
+  background: #161c19;
+  border: 1px solid #232b27;
   border-radius: 4px;
   font-family: var(--font-mono, monospace);
   font-size: 0.65rem;
@@ -936,8 +936,8 @@
 }
 .bunkai-arsenal-tabs button {
   padding: 5px 4px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 5px;
   color: #9A9082;
   font-size: 0.71rem;
@@ -945,16 +945,16 @@
   cursor: pointer;
 }
 .bunkai-arsenal-tabs button.active {
-  border-color: #c8d6e6;
-  color: #c8d6e6;
-  background: rgba(156, 177, 201, 0.10);
+  border-color: #10b981;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.10);
 }
 
 .bunkai-arsenal-target-hint {
   font-size: 0.72rem;
   color: #9A9082;
   padding: 4px 8px;
-  background: #111822;
+  background: #131715;
   border: 1px solid #231E18;
   border-radius: 5px;
 }
@@ -975,18 +975,18 @@
   width: 100%;
   text-align: left;
   padding: 9px 10px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .bunkai-arsenal-card:hover {
-  border-color: #40546f;
+  border-color: #1f5e48;
 }
 .bunkai-arsenal-card.active {
-  border-color: #c93b32;
-  background: rgba(201, 59, 50, 0.10);
+  border-color: #d13830;
+  background: rgba(209, 56, 48, 0.10);
 }
 
 .bunkai-arsenal-card__info {
@@ -1015,24 +1015,24 @@
   flex-shrink: 0;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   font-family: var(--font-mono, monospace);
   font-size: 0.62rem;
   font-weight: 700;
   color: #C9BFB0;
 }
-.bunkai-arsenal-badge.badge-укэ { border-color: #c93b32; color: #E05A52; }
-.bunkai-arsenal-badge.badge-тори { border-color: #40546f; color: #c8d6e6; }
-.bunkai-arsenal-badge.badge-контра { border-color: #5da89a; color: #5da89a; }
+.bunkai-arsenal-badge.badge-укэ { border-color: #d13830; color: #E05A52; }
+.bunkai-arsenal-badge.badge-тори { border-color: #1f5e48; color: #10b981; }
+.bunkai-arsenal-badge.badge-контра { border-color: #10b981; color: #10b981; }
 
 .bunkai-arsenal-empty {
   padding: 18px 12px;
   text-align: center;
   font-size: 0.76rem;
   color: #9A9082;
-  background: #111822;
-  border: 1px dashed #243244;
+  background: #131715;
+  border: 1px dashed #232b27;
   border-radius: 6px;
 }
 
@@ -1041,7 +1041,7 @@
   min-width: 0;
   height: 100%;
   min-height: 400px;
-  background: #0b1017;
+  background: #090b0a;
   display: flex;
   flex-direction: column;
 }
@@ -1051,8 +1051,8 @@
   grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
   gap: 4px;
   padding: 3px;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 6px;
 }
 .bunkai-fighter-seg button {
@@ -1066,12 +1066,12 @@
   cursor: pointer;
 }
 .bunkai-fighter-seg button.active.red {
-  background: #c93b32;
+  background: #d13830;
   color: #FFFFFF;
 }
 .bunkai-fighter-seg button.active.gold {
-  background: #c8d6e6;
-  color: #0b1017;
+  background: #10b981;
+  color: #090b0a;
 }
 .bunkai-fighter-seg button.active.blue {
   background: #4C7BD9;
@@ -1079,8 +1079,8 @@
 }
 
 .bunkai-vector-box {
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 8px;
   padding: 10px 12px;
 }
@@ -1105,8 +1105,8 @@
 }
 .bunkai-vector-btn {
   padding: 6px 4px;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 5px;
   color: #C9BFB0;
   font-family: var(--font-mono, monospace);
@@ -1115,17 +1115,17 @@
   cursor: pointer;
 }
 .bunkai-vector-btn:hover {
-  border-color: #40546f;
+  border-color: #1f5e48;
 }
 .bunkai-vector-btn.active {
-  border-color: #c93b32;
-  background: rgba(201, 59, 50, 0.14);
+  border-color: #d13830;
+  background: rgba(209, 56, 48, 0.14);
   color: #FFFFFF;
 }
 
 .bunkai-sliders-box {
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 8px;
   padding: 10px 12px;
   display: flex;
@@ -1148,7 +1148,7 @@
 }
 .bunkai-slider-row input[type='range'] {
   width: 100%;
-  accent-color: #c8d6e6;
+  accent-color: #10b981;
   cursor: pointer;
 }
 
@@ -1168,8 +1168,8 @@
 }
 .bunkai-micro-grid select,
 .bunkai-micro-grid input {
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 5px;
   padding: 4px 6px;
   color: #F4EFE6;
@@ -1180,8 +1180,8 @@
 .bunkai-ide-timeline {
   flex-shrink: 0;
   min-height: 162px;
-  background: #0f1620;
-  border-top: 1px solid #243244;
+  background: #0f1311;
+  border-top: 1px solid #232b27;
   display: flex;
   flex-direction: column;
 }
@@ -1207,10 +1207,10 @@
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  background: #c8d6e6;
-  border: 1px solid #c8d6e6;
+  background: #10b981;
+  border: 1px solid #10b981;
   border-radius: 5px;
-  color: #0b1017;
+  color: #090b0a;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -1221,8 +1221,8 @@
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 5px;
   color: #E8E3DC;
   font-size: 0.74rem;
@@ -1231,11 +1231,11 @@
 }
 .bunkai-tl-tool-btn:hover,
 .bunkai-tl-icon-btn:hover {
-  border-color: #c8d6e6;
-  color: #c8d6e6;
+  border-color: #10b981;
+  color: #10b981;
 }
 .bunkai-tl-icon-btn.danger:hover {
-  border-color: #c93b32;
+  border-color: #d13830;
   color: #E05A52;
 }
 
@@ -1245,7 +1245,7 @@
   color: #C9BFB0;
 }
 .bunkai-timeline-bar__status .sync-ok {
-  color: #5da89a;
+  color: #10b981;
   font-weight: 700;
 }
 
@@ -1278,10 +1278,10 @@
   height: 7px;
   border-radius: 99px;
 }
-.bunkai-track-label .dot.gold { background: #c8d6e6; }
-.bunkai-track-label .dot.red { background: #c93b32; }
+.bunkai-track-label .dot.gold { background: #10b981; }
+.bunkai-track-label .dot.red { background: #d13830; }
 .bunkai-track-label .dot.blue { background: #4C7BD9; }
-.bunkai-track-label .dot.jade { background: #5da89a; }
+.bunkai-track-label .dot.jade { background: #10b981; }
 
 .bunkai-track-cells {
   display: flex;
@@ -1296,8 +1296,8 @@
   gap: 6px;
   min-width: 110px;
   padding: 6px 10px;
-  background: #111822;
-  border: 1px solid #243244;
+  background: #131715;
+  border: 1px solid #232b27;
   border-radius: 5px;
   color: #9A9082;
   font-size: 0.71rem;
@@ -1317,19 +1317,19 @@
   opacity: 0.78;
 }
 .bunkai-track-clip.active.gold {
-  border-color: #c8d6e6;
-  background: rgba(156, 177, 201, 0.14);
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
   color: #F4EFE6;
 }
 .bunkai-track-clip.active.red {
-  border-color: #c93b32;
-  background: rgba(201, 59, 50, 0.14);
+  border-color: #d13830;
+  background: rgba(209, 56, 48, 0.14);
   color: #F4EFE6;
 }
 .bunkai-track-clip.active.kime {
-  border-color: #40546f;
-  background: rgba(156, 177, 201, 0.08);
-  color: #eef4fa;
+  border-color: #1f5e48;
+  background: rgba(16, 185, 129, 0.08);
+  color: #a7f3d0;
 }
 
 /* Modal */
@@ -1347,9 +1347,9 @@
 .bunkai-ide-modal {
   width: 100%;
   max-width: 620px;
-  background: #111822;
-  border: 1px solid #243244;
-  border-top: 3px solid #c8d6e6;
+  background: #131715;
+  border: 1px solid #232b27;
+  border-top: 3px solid #10b981;
   border-radius: 8px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
 }
@@ -1358,7 +1358,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  border-bottom: 1px solid #243244;
+  border-bottom: 1px solid #232b27;
 }
 .bunkai-ide-modal__head h3 {
   margin: 0;
@@ -1390,8 +1390,8 @@
 .bunkai-ide-modal__body textarea {
   width: 100%;
   padding: 8px 10px;
-  background: #0b1017;
-  border: 1px solid #243244;
+  background: #090b0a;
+  border: 1px solid #232b27;
   border-radius: 6px;
   color: #F4EFE6;
   font-size: 0.82rem;

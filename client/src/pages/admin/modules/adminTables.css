@@ -1,7 +1,7 @@
 /* 7. ТАБЛИЦЫ АДМИНКИ */
 .admin-table-wrap {
-  background: linear-gradient(180deg, #182230 0%, #111822 100%);
-  border: 1px solid rgba(156, 177, 201, 0.28);
+  background: linear-gradient(180deg, #1a201d 0%, #131715 100%);
+  border: 1px solid rgba(16, 185, 129, 0.28);
   border-radius: 8px;
   overflow-x: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -190,7 +190,7 @@
   font-size: 0.78rem;
   font-weight: 500;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(156, 177, 201, 0.38);
+  border: 1px solid rgba(16, 185, 129, 0.38);
   color: #f3f4f6;
   border-radius: 4px;
   text-decoration: none;
@@ -201,8 +201,8 @@
 }
 
 .admin-kata-actions-row .btn-edit-kata:hover {
-  background: rgba(156, 177, 201, 0.2);
-  border-color: var(--gold, #c8d6e6);
+  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--gold, #10b981);
   color: #fff;
 }
 
@@ -291,12 +291,12 @@
 .admin-table th {
   padding: 0.9rem 1.2rem;
   background: rgba(0, 0, 0, 0.45);
-  border-bottom: 1px solid rgba(156, 177, 201, 0.2);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.2);
   font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--gold, #c8d6e6);
+  color: var(--gold, #10b981);
   white-space: nowrap;
 }
 
@@ -308,7 +308,7 @@
 }
 
 .admin-table tr:hover td {
-  background: rgba(156, 177, 201, 0.04);
+  background: rgba(16, 185, 129, 0.04);
 }
 
 .admin-table tr:last-child td {
@@ -326,9 +326,9 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(156, 177, 201, 0.15);
-  border: 1px solid rgba(156, 177, 201, 0.35);
-  color: var(--gold, #c8d6e6);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--gold, #10b981);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,9 +363,9 @@
 }
 
 .admin-role-badge--admin {
-  background: rgba(156, 177, 201, 0.15);
-  border: 1px solid rgba(156, 177, 201, 0.4);
-  color: var(--gold, #c8d6e6);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: var(--gold, #10b981);
 }
 
 .admin-role-badge--moderator {
@@ -424,9 +424,9 @@
 }
 
 .admin-action-badge--info {
-  background: rgba(156, 177, 201, 0.14);
-  border: 1px solid rgba(156, 177, 201, 0.35);
-  color: #eef4fa;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #a7f3d0;
 }
 
 .admin-action-badge--success {
@@ -483,9 +483,9 @@
 }
 
 .btn-gold {
-  background: rgba(156, 177, 201, 0.15);
-  border: 1px solid rgba(156, 177, 201, 0.4);
-  color: var(--gold, #c8d6e6);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: var(--gold, #10b981);
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
   border-radius: 4px;
@@ -494,7 +494,7 @@
 }
 
 .btn-gold:hover {
-  background: var(--gold, #c8d6e6);
+  background: var(--gold, #10b981);
   color: #120f0d;
 }
 
@@ -567,7 +567,7 @@
 /* 10. ПУСТОЙ БЛОК */
 .admin-empty-box {
   background: rgba(0, 0, 0, 0.25);
-  border: 1px dashed rgba(156, 177, 201, 0.25);
+  border: 1px dashed rgba(16, 185, 129, 0.25);
   border-radius: 8px;
   padding: 3rem 1.5rem;
   text-align: center;

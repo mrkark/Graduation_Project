@@ -57,10 +57,10 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(11, 16, 23, 0.88) 0%,
-    rgba(11, 16, 23, 0.22) 34%,
-    rgba(11, 16, 23, 0.30) 65%,
-    rgba(11, 16, 23, 0.94) 100%
+    rgba(9, 11, 10, 0.88) 0%,
+    rgba(9, 11, 10, 0.22) 34%,
+    rgba(9, 11, 10, 0.30) 65%,
+    rgba(9, 11, 10, 0.94) 100%
   );
   pointer-events: none;
 }
@@ -94,7 +94,7 @@
 .auth-sanctuary__card {
   position: relative;
   z-index: 2;
-  background: rgba(11, 16, 23, 0.82);
+  background: rgba(9, 11, 10, 0.82);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

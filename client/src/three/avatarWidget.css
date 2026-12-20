@@ -5,7 +5,7 @@
 .avatar-widget {
   position: relative;
   border: 1px solid var(--border);
-  background: #080c12;
+  background: #070908;
   padding: 0;
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.95);
@@ -43,7 +43,7 @@
   width: 100%;
   height: 100%;
   border: none;
-  background: radial-gradient(circle at center, #181310 0%, #080c12 80%);
+  background: radial-gradient(circle at center, #181310 0%, #070908 80%);
 }
 
 .avatar-controls {

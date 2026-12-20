@@ -876,7 +876,7 @@ export default function ModularMotionMixer({
             castShadow
             shadow-mapSize={[1024, 1024]}
           />
-          <directionalLight position={[-3, 4, -3]} intensity={0.9} color="#eef4fa" />
+          <directionalLight position={[-3, 4, -3]} intensity={0.9} color="#a7f3d0" />
 
           <TraditionalDojo />
 
@@ -932,7 +932,7 @@ export default function ModularMotionMixer({
             </>
           ) : (
             <>
-              <Layers size={14} color="#c8d6e6" />
+              <Layers size={14} color="#10b981" />
               <span>
                 Модульный синтез: <strong>{stanceObj.name}</strong> + <strong>{techObj.name}</strong>
               </span>
@@ -1350,7 +1350,7 @@ export default function ModularMotionMixer({
               </div>
             ) : filteredPresets.length === 0 ? (
               <div className="presets-empty-box">
-                <Sparkles size={28} color="#c8d6e6" style={{ margin: '0 auto 8px' }} />
+                <Sparkles size={28} color="#10b981" style={{ margin: '0 auto 8px' }} />
                 <p>Пресеты по данному фильтру не найдены.</p>
                 <button
                   type="button"
@@ -1525,7 +1525,7 @@ export default function ModularMotionMixer({
                     )}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '11px', color: '#cbd5e1' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '11px', color: '#cdd8d2' }}>
                   <label className="modular-checkbox-label" style={{ margin: 0 }}>
                     <input
                       type="checkbox"
@@ -1710,7 +1710,7 @@ export default function ModularMotionMixer({
             </div>
 
             <div className="form-group" style={{ marginBottom: '10px' }}>
-              <label style={{ fontSize: '11px', color: '#cbd5e1', fontWeight: 700 }}>
+              <label style={{ fontSize: '11px', color: '#cdd8d2', fontWeight: 700 }}>
                 Выберите анимацию для обрезки таймлайна:
               </label>
               <select
